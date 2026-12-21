@@ -33,6 +33,7 @@ create table public.collection (
   first_at timestamptz not null default now(),
   primary key (user_id, card_id)
 );
+create index on public.collection(card_id);
 
 create table public.openings (
   id        bigserial primary key,
@@ -41,6 +42,7 @@ create table public.openings (
   cards     text[] not null,
   opened_at timestamptz not null default now()
 );
+create index on public.openings(user_id);
 
 alter table public.cards      enable row level security;
 alter table public.profiles   enable row level security;
@@ -48,9 +50,9 @@ alter table public.collection enable row level security;
 alter table public.openings   enable row level security;
 
 create policy "cartas visibles" on public.cards      for select using (active);
-create policy "mi perfil"       on public.profiles   for select using (auth.uid() = user_id);
-create policy "mi colección"    on public.collection for select using (auth.uid() = user_id);
-create policy "mis aperturas"   on public.openings   for select using (auth.uid() = user_id);
+create policy "mi perfil"       on public.profiles   for select using ((select auth.uid()) = user_id);
+create policy "mi colección"    on public.collection for select using ((select auth.uid()) = user_id);
+create policy "mis aperturas"   on public.openings   for select using ((select auth.uid()) = user_id);
 -- Sin políticas de insert/update: solo las funciones de abajo escriben.
 
 -- Perfil automático al crear la cuenta
@@ -64,8 +66,8 @@ create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.on_new_user();
 
 -- Recarga de la reserva: 1 sobre cada 2 h, máx. 6; con la reserva llena el reloj se detiene
-create function public.refill(p profiles) returns profiles
-language plpgsql as $$
+create function public.refill(p public.profiles) returns public.profiles
+language plpgsql set search_path = public as $$
 declare gained int;
 begin
   if p.reserve >= 6 then
@@ -82,13 +84,13 @@ begin
 end $$;
 
 create function public.random_card(r text) returns text
-language sql volatile as $$
+language sql volatile set search_path = public as $$
   select id from cards where active and rarity = r order by random() limit 1
 $$;
 
 -- Un sobre: 3 Común, 1 Rara, 1 especial (UR 55 %, Mística 33 %, Legendaria 10 %, UL 2 %)
 create function public.draw_pack(forced text default null) returns text[]
-language plpgsql volatile as $$
+language plpgsql volatile set search_path = public as $$
 declare x float := random(); special text;
 begin
   special := coalesce(forced, case when x < 0.55 then 'UR' when x < 0.88 then 'M'
@@ -99,7 +101,7 @@ begin
 end $$;
 
 create function public.add_cards(uid uuid, ids text[]) returns void
-language sql as $$
+language sql set search_path = public as $$
   insert into collection(user_id, card_id, qty)
   select uid, c, count(*) from unnest(ids) c group by c
   on conflict (user_id, card_id) do update set qty = collection.qty + excluded.qty
@@ -111,6 +113,7 @@ language plpgsql security definer set search_path = public as $$
 declare p profiles;
 begin
   select * into p from profiles where user_id = auth.uid() for update;
+  if not found then raise exception 'sin_perfil'; end if;
   p := refill(p);
   update profiles set reserve = p.reserve, reserve_since = p.reserve_since where user_id = p.user_id;
   return json_build_object('ambar', p.ambar, 'amatista', p.amatista, 'reserve', p.reserve,
@@ -124,6 +127,7 @@ language plpgsql security definer set search_path = public as $$
 declare p profiles; got text[];
 begin
   select * into p from profiles where user_id = auth.uid() for update;
+  if not found then raise exception 'sin_perfil'; end if;
   p := refill(p);
   if p.reserve < 1 then raise exception 'sin_sobres'; end if;
   if p.reserve = 6 then p.reserve_since := now(); end if;  -- el reloj arranca al abrir
@@ -140,6 +144,7 @@ language plpgsql security definer set search_path = public as $$
 declare p profiles; got text[] := '{}'; i int;
 begin
   select * into p from profiles where user_id = auth.uid() for update;
+  if not found then raise exception 'sin_perfil'; end if;
   if p.welcome_done then raise exception 'ya_abierta'; end if;
   for i in 1..10 loop
     got := got || draw_pack(case i when 1 then 'UL' when 2 then 'L' when 3 then 'L' end);
@@ -151,4 +156,5 @@ begin
 end $$;
 
 revoke execute on function public.refill, public.random_card, public.draw_pack, public.add_cards from public, anon, authenticated;
+revoke execute on function public.my_state, public.open_free_pack, public.open_welcome, public.on_new_user from public, anon;
 grant execute on function public.my_state, public.open_free_pack, public.open_welcome to authenticated;
