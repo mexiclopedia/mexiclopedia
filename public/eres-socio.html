@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mexiclopedia · eres socio</title>
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@600&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E8E1D6;color:#1B1817;font-family:Rubik,sans-serif}
+main{max-width:1320px;margin:0 auto;padding:28px 24px 60px}
+h1{font:600 46px/1 Teko;margin:10px 0 6px}.lead{max-width:860px;font-size:15px;line-height:1.5;color:#3a3431}
+.row{display:flex;gap:34px;flex-wrap:wrap;margin-top:26px;align-items:flex-start}
+.op{width:390px}.op h2{font:700 17px Rubik;margin:0 0 4px}.op h2 .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1B1817;color:#F2EEE7;font-size:13px;margin-right:8px}
+.op h2 .rec{font:700 10px Rubik;letter-spacing:.1em;background:#E4007C;color:#fff;border-radius:99px;padding:3px 8px;margin-left:8px;vertical-align:middle}
+.op p{font-size:13px;line-height:1.45;color:#4a423e;margin:0 0 12px;min-height:96px}
+.ph{position:relative;width:390px;height:844px;border-radius:34px;overflow:hidden;background:#1B1817 url(pa/home.png) 0 0/390px 844px;box-shadow:0 0 0 9px #111,0 24px 60px rgba(0,0,0,.35);color:#F2EEE7}
+.ph *{box-sizing:border-box}
+.ring{position:absolute;left:12.5px;top:12.5px;width:37px;height:37px;border-radius:50%;padding:2.5px;background:conic-gradient(from 200deg,#FFE7A8,#C9962E,#FFF1C9,#B07A1E,#FFE7A8);box-shadow:0 0 12px rgba(232,194,114,.55)}
+.ring:after{content:'';position:absolute;inset:2.5px;border-radius:50%;background:url(cartas/avatar.webp) center/cover;box-shadow:0 0 0 1.5px #1B1817}
+.mc{position:absolute;display:block}
+.pill{position:absolute;left:168px;top:16px;width:174px;height:31px;border-radius:99px;box-shadow:0 0 0 1.5px #E8C272,0 0 10px rgba(232,194,114,.35)}
+.tag{position:absolute;left:54px;top:21px;display:flex;align-items:center;gap:5px;font:800 9.5px Rubik;letter-spacing:.12em;color:#E8C272}
+.dim{position:absolute;inset:0;background:rgba(10,8,7,.6)}
+.dr{position:absolute;top:0;right:0;bottom:0;width:318px;background:#1f1b19;padding:22px 18px;box-shadow:-20px 0 50px rgba(0,0,0,.5)}
+.dr .me{display:flex;align-items:center;gap:12px;margin-bottom:16px}.dr .me .av{position:relative;width:52px;height:52px;flex:none}
+.dr .me b{display:block;font:700 15px Rubik}.dr .me small{font:500 12px Rubik;color:#9a918a}
+.card{position:relative;border-radius:16px;padding:16px;background:linear-gradient(135deg,#FFE7A8,#D8A944 40%,#F6D98C 62%,#B07A1E);color:#1B1817;box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.4)}
+.card .k{font:800 11px Rubik;letter-spacing:.22em}.card h4{font:800 20px Rubik;margin:6px 0 10px}.card .l{display:flex;justify-content:space-between;font:600 11.5px Rubik;padding:5px 0;border-top:1px solid rgba(27,24,23,.2)}
+.card .em{position:absolute;right:14px;top:12px}
+.li{display:flex;justify-content:space-between;padding:14px 2px;border-bottom:1px solid #322c2a;font:500 14px Rubik;color:#d9d1c9}.li span{color:#7d746d}
+.shop{margin-top:16px;display:flex;align-items:center;gap:10px;border-radius:14px;padding:11px 12px;background:#1B1817;border:1.5px solid #E8C272;box-shadow:0 0 14px rgba(232,194,114,.25)}
+.shop b{display:block;font:700 13px Rubik}.shop small{font:500 11px Rubik;color:#b9ada2}
+.nt2{margin-top:34px;max-width:900px;font-size:13.5px;line-height:1.55;color:#3a3431;background:#F2EEE7;border-radius:14px;padding:16px 18px}
+</style></head><body><main>
+<a href="index.html" style="color:#8a8077;font-size:12.5px;text-decoration:none;font-weight:700">‹ Volver a la demo</a>
+<h1>Eres socio Mexiclopedia</h1>
+<p class="lead">Cuando eres <b>Socio Mexiclopedia</b>, algo de la interfaz cambia para recordártelo. Se usa el <b>dorado de la tarjeta de socio</b> (el mismo de su línea en la tienda), nunca el rosa (reservado a la acción principal). Base = la pantalla de inicio real. Valores y fechas = relleno.</p>
+<div class="row" id="row"></div>
+<div class="nt2"><b>En las tres:</b> en la tienda, la línea del socio pasa de «Hazte socio» a <b>«Eres socio · se renueva el 8 ene»</b> (abre la página del socio con tus beneficios y la opción de administrar la suscripción). Si la suscripción termina, el dorado desaparece y vuelve el avatar normal.</div>
+</main>
+<script>
+function scard(w){return '<svg width="'+w+'" height="'+(w*.66)+'" viewBox="0 0 30 20"><defs><linearGradient id="g'+w+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE7A8"/><stop offset=".45" stop-color="#D8A944"/><stop offset=".7" stop-color="#F6D98C"/><stop offset="1" stop-color="#B07A1E"/></linearGradient></defs><rect x=".5" y=".5" width="29" height="19" rx="3" fill="url(#g'+w+')" stroke="#1B1817" stroke-width=".8"/><g fill="#1B1817"><rect x="4" y="5" width="2.6" height="4.2"/><rect x="4" y="10" width="2.6" height="2"/><rect x="7.3" y="5" width="2.6" height="2"/><rect x="7.3" y="7.7" width="2.6" height="4.3"/><rect x="10.6" y="5" width="2.6" height="7" opacity=".85"/></g><rect x="15" y="7" width="10" height="1.6" rx=".8" fill="#1B1817" opacity=".7"/><rect x="15" y="10.4" width="7" height="1.6" rx=".8" fill="#1B1817" opacity=".45"/></svg>'}
+var A='<div class="ph"><div class="ring"></div><span class="mc" style="left:36px;top:36px">'+scard(20)+'</span><div class="tag">SOCIO</div></div>';
+var B='<div class="ph"><div class="pill"></div><span class="mc" style="left:146px;top:21px">'+scard(26)+'</span></div>';
+var C='<div class="ph"><div class="dim"></div><div class="dr"><div class="me"><div class="av"><div class="ring" style="left:0;top:0;width:52px;height:52px"></div></div><div><b>@ajolote_viajero</b><small>Ver mi perfil</small></div></div>'+
+ '<div class="card"><span class="em">'+scard(44)+'</span><div class="k">SOCIO</div><h4>Mexiclopedia</h4><div class="l"><span>Socio desde</span><span>8 dic 2026</span></div><div class="l"><span>Se renueva</span><span>8 ene 2027</span></div><div class="l"><span>Plan</span><span>Mensual</span></div></div>'+
+ ['Mi cuenta','Notificaciones','Mis códigos y QR','Ayuda','Términos y privacidad'].map(function(x){return '<div class="li">'+x+'<span>›</span></div>'}).join('')+
+ '<div class="shop">'+scard(34)+'<div><b>Eres socio</b><small>Así se ve tu línea en la tienda</small></div></div></div></div>';
+function op(n,t,rec,d,h){return '<div class="op"><h2><span class="n">'+n+'</span>'+t+(rec?'<span class="rec">RECOMENDADA</span>':'')+'</h2><p>'+d+'</p>'+h+'</div>'}
+document.getElementById('row').innerHTML=
+ op('A','Aro dorado en tu avatar',1,'Tu foto en el header lleva un aro dorado con la mini tarjeta de socio en la esquina, y la palabra SOCIO al lado. Se ve en todas las pantallas que tienen el header (inicio, álbum, tienda). Discreto y siempre presente.',A)+
+ op('B','Saldos con borde dorado',0,'La cápsula de reserva, ámbar y amatista lleva un borde dorado y la mini tarjeta de socio delante. Recuerda que tus beneficios (más sobres, más retos) están activos justo donde ves tu reserva.',B)+
+ op('C','Tarjeta de socio en el menú',0,'En el menú, arriba de todo: tu avatar con aro dorado y tu tarjeta de socio (desde cuándo, cuándo se renueva, plan). Es el lugar para consultar y administrar la suscripción. Combina bien con A.',C);
+</script></body></html>
