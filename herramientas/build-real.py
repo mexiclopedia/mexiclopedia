@@ -3,8 +3,8 @@
 # - bo-game.js → bo-real.js (mismo puente de avisos/misiones, sin leer los datos simulados del back office)
 import re, sys
 ROOT = '/home/user/repo/public/'
-PAGES = sys.argv[1:] or ['escena.html', 'album.html', 'mialbum.html', 'wrapped.html', 'retos-app.html', 'tienda-app.html']
-SIN_CARTAS = {'retos-app.html'}  # páginas sin vpool.js ni bloque CIFRAS
+PAGES = sys.argv[1:] or ['escena.html', 'album.html', 'mialbum.html', 'wrapped.html', 'retos-app.html', 'tienda-app.html', 'mercado-app.html']
+SIN_CARTAS = {'retos-app.html', 'mercado-app.html'}  # páginas sin vpool.js ni bloque CIFRAS
 # Cambios por página: datos reales en lugar de los de ejemplo
 UN = "((location.hash.match(/-un[A-Za-z0-9_.%]*/)||[''])[0])+((location.hash.match(/-rk\\d+-pop\\d+(-dt[^-&/]*)?/)||[''])[0])"
 PATCH = {
@@ -37,7 +37,49 @@ PATCH = {
     # ámbar por pregunta según la hoja (2·2·3·3·4·5·6·7·8) y racha real de los 6 días anteriores (-wk: 0 sin jugar, 1 jugado, 2 perfecto)
     ("var WK=[['M',2],['J',0],['V',0],['S',2],['D',1],['L',2]];", "var WK=[['M',2],['J',0],['V',0],['S',2],['D',1],['L',2]];(function(){var w=(location.hash.match(/-wk([012]{6})/)||[])[1]||'000000';WK.forEach(function(x,k){x[1]=+w.charAt(k)})})();DIA.forEach(function(q,k){q.v=[2,2,3,3,4,5,6,7,8][k]});"),
   ],
+  'mercado-app.html': [
+    ('<script src="bo-real.js"></script>', '<script src="bo-real.js"></script><script src="mercado-real.js"></script>'),
+    # carta del día real (y la carta que te falta) en lugar de Jaguar/Coyote/Gila
+    ("if(window.BOMKIDX)BOMKIDX(DAYS,null,null,CDS);", "MKSET(CDS,DAYS);"),
+    # cotización real del servidor: puntos cada 5 min desde las 9:00, apertura, media histórica y previsión de la misma rareza
+    ("var NOW=15+(ORD.length?ORD.length*0.25:0);if(NOW>18.5)NOW=18.5;", "var NOW=MKNOW();"),
+    ("var HIST=[];for(var t=9;t<=NOW+1e-6;t+=1/12)HIST.push([t,t<=15?lerp(RT,t):80+(t-15)*6+Math.sin(t*7)*3]);", "var HIST=MKHIST();"),
+    ("HIST=HIST.map(function(p){return [p[0],p[1]*K]});MD=MD.map(function(p){return [p[0],p[1]*K]});var COT=HIST[HIST.length-1][1];",
+     "MD=MKMD();var COT=+MKDAT().cot;"),
+    ("var CW=339,CH=120,MX=160*K;", "var CW=339,CH=120,MX=160*K;function mxR(){var v=MKDAT().apertura*1.3;HIST.forEach(function(p){v=Math.max(v,p[1]*1.2)});if(MDOK)MD.forEach(function(p){v=Math.max(v,p[1]*1.2)});return v}MX=mxR();"),
+    ("var OPEN=HIST[0][1];", "var OPEN=+MKDAT().apertura;"),
+    ("[[9,10.5],[15,17]].forEach", "MKWIN().forEach"),
+    ("g+='<path d=\"'+m+'\" fill=\"none\" stroke=\"#E8C272\" stroke-width=\"2\" stroke-dasharray=\"0.1 4.5\" stroke-linecap=\"round\"/>",
+     "g+=(MDOK?'<path d=\"'+m+'\" fill=\"none\" stroke=\"#E8C272\" stroke-width=\"2\" stroke-dasharray=\"0.1 4.5\" stroke-linecap=\"round\"/>':'')+'"),
+    ("var fy=Y(Math.min(MX,fc(19)));g+=", "var fy=Y(Math.min(MX,fc(19)));if(MDOK)g+="),
+    ("<i class=\"p\"></i>previsión", "'+(MDOK?'<i class=\"p\"></i>previsión':'')+'"),
+    # sin historia de la misma rareza no hay media: no se inventa una señal
+    ("function signal(){", "function signal(){if(!MDOK)return '';"),
+    # precio bloqueado por el servidor 1 minuto; la orden la ejecuta el servidor
+    ("function confirmOrder(){var lock=COT,", "function confirmOrder(){var LK=window.__lk;window.__lk=0;if(!LK){MKLOCK(function(c){window.__lk=c;confirmOrder()});return}var lock=LK,"),
+    ("Jaguar · carta del día", "'+CN()+' · carta del día"),
+    ("$('#ok').onclick=function(){if(V<=0)return;var m=[V,0,0,0,0,0,0];execute(m,pcOf(V))}",
+     "$('#ok').onclick=function(){if(V<=0)return;var ok=$('#ok');if(ok.dataset.busy)return;ok.dataset.busy=1;MKBUY(V,function(r){AVM=r.gano?0:+r.avance_m;REP[0]=+r.saldo_m+r.m;execute([r.m,0,0,0,0,0,0],r.gano?100-P:+r.pct)},function(){delete ok.dataset.busy})}"),
+    ("COT*=1.012;HIST[HIST.length-1][1]=COT;", ""),
+    ("toast('¡Carta completa! Es tuya al cierre')", "setTimeout(claim,900)"),
+    ("Es tuya: la recibes al cierre (19:00).", "Ya está en tu álbum."),
+    # la carta que te falta: la compra el servidor
+    ("b.onclick=function(){closeSheet();REP[0]-=pz;", "b.onclick=function(){if(b.dataset.busy)return;b.dataset.busy=1;MKTF(function(){closeSheet();REP[0]-=pz;"),
+    ("$('#rva').onclick=function(){closeOv(o);TFB=true;render()}}}", "$('#rva').onclick=function(){closeOv(o);TFB=true;render()}},function(){delete b.dataset.busy})}}"),
+    # juego real: sin «Simular el día siguiente»; textos de horario según la hora real
+    ("<button class=\"lk\" id=\"nxt\">Simular el día siguiente</button>", ""),
+    ("Mañana a las 9:00", "'+MKMAN()+'"),
+    ("(closed?'19:00':cdTxt())", "(closed?MKCL():cdTxt())"),
+  ],
 }
+# Menú (capa común de la demo): usuario y colección reales que manda el shell (un, own, tot)
+MENU = [("<div><b>@ajolote_viajero</b><i>Colección '+String(ST&&ST.own!=null?ST.own:662)", "<div><b>@'+(ST&&ST.un||'')+'</b><i>Colección '+String(ST&&ST.own!=null?ST.own:0)"),
+        ("' / 2,552</i>", "' / '+String(ST&&ST.tot||0).replace(/\\B(?=(\\d{3})+(?!\\d))/g,',')+'</i>"),
+        ("b.textContent='@ajolote_viajero'", "b.textContent='@'+(ST&&ST.un||'jugador')")]
+LIVE = ("function live(){if(CLO)return;MKPOLL(function(d){if(!d.abierto){parent.postMessage('mercado','*');return}NOW=MKNOW();window.__cdx=0;HIST=MKHIST();COT=+d.cot;MX=mxR();"
+        "var qv=$('#qv');if(qv){qv.innerHTML=am(th(COT));qv.animate([{color:'#FF5FA8'},{color:'#fff'}],{duration:700})}"
+        "var tr=$('#trd');if(tr)tr.outerHTML=trendPill();var sg=$('#sig');if(sg)sg.outerHTML=signal();var ch=$('#ch');if(ch)ch.innerHTML=chart();"
+        "var bq=$('#bq');if(bq)bq.innerHTML=am(th(COT));if(P<100&&!$('.mk-sh'))refreshBar()})}\nsetInterval(live,30000);")
 for p in PAGES:
     s = open(ROOT + p, encoding='utf8').read()
     n0 = len(s)
@@ -50,9 +92,15 @@ for p in PAGES:
       tail = m.group(1)[m.group(1).rfind('nf:nf}})();') + 11:]  # código propio de la página que va después de CIF
       s = s[:m.start()] + '<script src="cifras-real.js"></script>' + ('<script>' + tail + '</script>' if tail.strip() else '') + s[m.end():]
     s = s.replace('<head>', '<head><!-- copia generada por herramientas/build-real.py: no editar a mano -->', 1)
+    for a, b in MENU:
+        s = s.replace(a, b)
     for a, b in PATCH.get(p, []):
         assert a in s, (p, a)
         s = s.replace(a, b)
+    if p == 'mercado-app.html':
+        # cotización en vivo: se vuelve a pedir al servidor cada 30 s (en vez del precio simulado)
+        i, j = s.index('function live(){'), s.index('setInterval(live,2600);') + len('setInterval(live,2600);')
+        s = s[:i] + LIVE + s[j:]
     open(ROOT + 'r-' + p.replace('-app', ''), 'w', encoding='utf8').write(s)
     print(p, n0, '→', len(s))
 

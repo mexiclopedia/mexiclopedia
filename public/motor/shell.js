@@ -37,7 +37,7 @@ const res = () => (ST ? ST.reserve + (ST.extra || 0) : 0);
 function clk() { if (!ST || !ST.next_at) return -1; return Math.max(0, Math.round((new Date(ST.next_at).getTime() - (Date.now() + skew)) / 1000)); }
 function shState() {
   const mi = ST && ST.mision;
-  return JSON.stringify({ clk: clk(), own: ownIds().length, sal: ST ? ST.saldo_m : 0, amb: ST ? ST.ambar : 0, amt: ST ? ST.amatista : 0,
+  return JSON.stringify({ clk: clk(), own: ownIds().length, un: ST ? ST.username || '' : '', tot: window.VP ? Object.keys(VP).length : 0, sal: ST ? ST.saldo_m : 0, amb: ST ? ST.ambar : 0, amt: ST ? ST.amatista : 0,
     soc: false, res: res(), gx: 0, rnt: '', pend: 0, rfp: 0, step: STEP, nof: [], ud: !!(ST && ST.uni_hoy), // ud: ya usó hoy su sobre de universo con ámbar
     // Pantallas aún no conectadas (Mercado, Amigos): sin avisos de ejemplo en la campana
     rd: rdStr(), mk: { r: 1 }, ag: '{"i":0,"o":[],"p":[],"f":[],"r":0,"c":[]}',
@@ -52,6 +52,15 @@ function url(k) {
   if (k === 'tienda') return 'r-tienda.html#a' + ST.ambar + '-m' + ST.amatista + (ST.uni_hoy ? '-ud' : '') + '-r' + res() + (ST.uni_libre > 0 ? '-fu' : '') + '-tp0';
   if (k === 'retos') return 'r-retos.html#a' + ST.ambar + '-m' + ST.amatista + '-r' + Math.min(res(), 6) + '-rd' + rdStr().replace(/^a$/, '') +
     (RT && RT.primero ? '-f1' : '') + '-wk' + wkStr() + '-ag0' + (ST.uni_hoy ? '-ud' : '');
+  if (k === 'mercado' && MKD) { // datos reales en parent.MKD; el hash usa el formato de la pantalla de la demo
+    const o = (MKD.ordenes || []).map(x => x.h + '~' + Math.round(x.pct * 10) + '~' + x.m + '~0').join('.');
+    const c = MKD.cierre, f = MKD.falta;
+    let seen = false; try { seen = localStorage.getItem('mxmks') === '1'; } catch (e) {}
+    return 'r-mercado.html#a' + ST.ambar + '-m' + ST.amatista + '-p' + (+MKD.avance_pct || 0) + (o ? '-o' + enc(o) : '') + (seen ? '-sn' : '') +
+      (MKD.abierto ? '' : '-c') + '-rp' + (MKD.saldo_m || 0) + (MKD.ya_la_tienes && !c ? '-yt' : '') + '-d0-v' + (MKD.avance_m || 0) +
+      (f ? '-tf' + f.carta.id + (f.comprada ? '-tb' : '') : '') + (c ? '-au' + c.card + '_' + c.pct + '_' + c.v + '_' + c.sobrante : '') +
+      '-sm' + (MKD.saldo_m || 0) + '-r' + res();
+  }
   if (k === 'mialbum') return 'r-mialbum.html#demo-o0-am' + ST.ambar + '-m' + ST.amatista + '-rs' + res() + '-ow' + ownIds().join('~');
   if (k === 'album') {
     const c = RES ? RES.cartas : [];
@@ -83,6 +92,12 @@ function preload(k) { // carga la pantalla siguiente en el iframe oculto (como l
   const n = fr[1 - fi]; n.onload = null; n.src = url(k) + '&t=' + Date.now(); PRE = n;
 }
 
+let MKD = null; window.MKD = null;
+const MKERR = { saldo_insuficiente: 'No te alcanza el saldo', ya_la_tienes: 'Ya tienes esta carta', precio_vencido: 'Pasó el minuto · vuelve a ver el precio', mercado_cerrado: 'El Mercado ya cerró · abre a las 9:00' };
+async function toMercado() {
+  try { await refresh(); MKD = window.MKD = await rpc('mercado_estado'); await loadState(); } catch (e) { toast('Sin conexión'); return; }
+  go('mercado');
+}
 async function loadReto() { try { RT = await rpc('reto_estado'); } catch (e) { RT = null; } }
 async function refresh() { await Promise.all([loadState(), loadOwn(), loadReto()]); pushSh(); }
 function rdStr() { // respuestas de hoy en el formato de la pantalla: o acierto, x error, aaaaaaaaa = se salió
@@ -115,7 +130,7 @@ async function toAbrirUni(ix) { // sobre de universo (40 ámbar 1 al día, o el 
   PACK.uix = ix; go('abrir');
 }
 const PAGO = { 'buy:u': 1, 'buy:s1': 1, 'tienda:amatista': 1 }; // se pagan con amatista: pagos aún no conectados
-const PRONTO = { mercado: 1, perfil: 1, ranking: 1, codigos: 1, amigos: 1, ajustes: 1, como: 1, 'tienda:amatista': 1, 'buy:s1': 1 };
+const PRONTO = { perfil: 1, ranking: 1, codigos: 1, amigos: 1, ajustes: 1, como: 1, 'tienda:amatista': 1, 'buy:s1': 1 };
 
 window.addEventListener('message', async e => {
   const m = e.data; if (typeof m !== 'string') return;
@@ -146,6 +161,12 @@ window.addEventListener('message', async e => {
   if (m === 'home') { toInicio(); return; }
   if (m === 'album') { await refresh().catch(() => {}); go('mialbum'); return; }
   if (m === 'again' || m === 'pay' || m === 'sobre:ambar') { if (STEP === 'album' || STEP === 'retos') toAbrir(); return; }
+  if (m === 'mercado') { toMercado(); return; }
+  if (m === 'mk:seen') { try { localStorage.setItem('mxmks', '1'); } catch (_) {} return; }
+  if (m.indexOf('mk:buy:') === 0 || m.indexOf('mk:tf:') === 0 || m.indexOf('mk:own:') === 0) { refresh().catch(() => {}); return; }
+  if (m.indexOf('mk:album:') === 0) { await refresh().catch(() => {}); go('mialbum'); return; }
+  if (m.indexOf('mk:err:') === 0) { toast(MKERR[m.slice(7)] || 'No se pudo completar la orden'); if (/precio_vencido|mercado_cerrado/.test(m)) toMercado(); return; }
+  if (m.indexOf('mk:') === 0) return;
   if (m === 'retos') { await refresh().catch(() => {}); go('retos'); return; }
   if (m === 'tienda' || m.indexOf('tienda:') === 0 && !PAGO[m]) { await refresh().catch(() => {}); go('tienda'); return; }
   if (m.indexOf('buy:ua') === 0 || m.indexOf('buy:fu') === 0) { toAbrirUni(+m.slice(6)); return; }
