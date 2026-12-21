@@ -38,7 +38,7 @@ function clk() { if (!ST || !ST.next_at) return -1; return Math.max(0, Math.roun
 function shState() {
   const mi = ST && ST.mision;
   return JSON.stringify({ clk: clk(), own: ownIds().length, sal: ST ? ST.saldo_m : 0, amb: ST ? ST.ambar : 0, amt: ST ? ST.amatista : 0,
-    soc: false, res: res(), gx: 0, rnt: '', pend: 0, rfp: 0, step: STEP, nof: [], ud: true, // ud: sin aviso «cambia 40 ámbar» hasta conectar la Tienda
+    soc: false, res: res(), gx: 0, rnt: '', pend: 0, rfp: 0, step: STEP, nof: [], ud: !!(ST && ST.uni_hoy), // ud: ya usó hoy su sobre de universo con ámbar
     // Pantallas aún no conectadas (Mercado, Amigos): sin avisos de ejemplo en la campana
     rd: rdStr(), mk: { r: 1 }, ag: '{"i":0,"o":[],"p":[],"f":[],"r":0,"c":[]}',
     ms: { i: mi || 0, ok: !!(mi && ST.mision_ok), k: ST ? ST.cal_k || 0 : 0, kok: !!(ST && !mi && ST.cal_ok) } });
@@ -48,9 +48,10 @@ function packH() { return PACK ? '-c6-dw' + PACK.cartas.join('~') + '-nf' + PACK
 function url(k) {
   const sm = '-sm' + (ST.saldo_m || 0);
   if (k === 'inicio') return 'r-escena.html#demo-r' + res() + base() + sm + packH();
-  if (k === 'abrir') return 'r-escena.html#demo-r' + res() + base() + sm + packH().replace(/(-mc\d+)/, '$1') + '-ga';
+  if (k === 'abrir') return 'r-escena.html#demo-r' + res() + base() + sm + packH() + (PACK && PACK.uix !== undefined ? '-u' + PACK.uix : '') + '-ga';
+  if (k === 'tienda') return 'r-tienda.html#a' + ST.ambar + '-m' + ST.amatista + (ST.uni_hoy ? '-ud' : '') + '-r' + res() + (ST.uni_libre > 0 ? '-fu' : '') + '-tp0';
   if (k === 'retos') return 'r-retos.html#a' + ST.ambar + '-m' + ST.amatista + '-r' + Math.min(res(), 6) + '-rd' + rdStr().replace(/^a$/, '') +
-    (RT && RT.primero ? '-f1' : '') + '-wk' + wkStr() + '-ag0-ud';
+    (RT && RT.primero ? '-f1' : '') + '-wk' + wkStr() + '-ag0' + (ST.uni_hoy ? '-ud' : '');
   if (k === 'mialbum') return 'r-mialbum.html#demo-o0-am' + ST.ambar + '-m' + ST.amatista + '-rs' + res() + '-ow' + ownIds().join('~');
   if (k === 'album') {
     const c = RES ? RES.cartas : [];
@@ -107,7 +108,14 @@ async function toAbrir() {
   go('abrir');
 }
 
-const PRONTO = { mercado: 1, tienda: 1, perfil: 1, ranking: 1, codigos: 1, amigos: 1, ajustes: 1, como: 1, 'tienda:amatista': 1, 'buy:s1': 1 };
+const LIBU = ['Arte', 'Deportes', 'Naturaleza', 'Internet y cultura pop', 'Sabores y hogar', 'Genio mexicano', 'Música', 'Patrimonio y cultura', 'Cine', 'Oficios', 'Televisión', 'Historia', 'Mitos y leyendas'];
+async function toAbrirUni(ix) { // sobre de universo (40 ámbar 1 al día, o el gratis del calendario)
+  try { await refresh(); PACK = await rpc('preparar_sobre_uni', { univ: LIBU[ix] }); } catch (e) { toast('Ese universo aún no tiene cartas'); return; }
+  if (!PACK || !PACK.fuente) { PACK = null; toast(ST.uni_hoy ? 'Mañana puedes abrir otro con ámbar' : 'Te falta ámbar · gánalo en Retos'); return; }
+  PACK.uix = ix; go('abrir');
+}
+const PAGO = { 'buy:u': 1, 'buy:s1': 1, 'tienda:amatista': 1 }; // se pagan con amatista: pagos aún no conectados
+const PRONTO = { mercado: 1, perfil: 1, ranking: 1, codigos: 1, amigos: 1, ajustes: 1, como: 1, 'tienda:amatista': 1, 'buy:s1': 1 };
 
 window.addEventListener('message', async e => {
   const m = e.data; if (typeof m !== 'string') return;
@@ -139,6 +147,11 @@ window.addEventListener('message', async e => {
   if (m === 'album') { await refresh().catch(() => {}); go('mialbum'); return; }
   if (m === 'again' || m === 'pay' || m === 'sobre:ambar') { if (STEP === 'album' || STEP === 'retos') toAbrir(); return; }
   if (m === 'retos') { await refresh().catch(() => {}); go('retos'); return; }
+  if (m === 'tienda' || m.indexOf('tienda:') === 0 && !PAGO[m]) { await refresh().catch(() => {}); go('tienda'); return; }
+  if (m.indexOf('buy:ua') === 0 || m.indexOf('buy:fu') === 0) { toAbrirUni(+m.slice(6)); return; }
+  if (PAGO[m] || /^buy:(u\d|p:)/.test(m)) { toast('Los pagos con amatista llegan muy pronto'); return; }
+  if (m.indexOf('st:') === 0 || m.indexOf('tm:') === 0 || m.indexOf('cu:') === 0) return;
+  if (m === 'open:s') { toInicio(); return; }
   if (m.indexOf('rt:error:') === 0) { toast(m.indexOf('ya_jugado') > 0 ? 'Ya jugaste el Reto de hoy' : 'No se pudo cargar la pregunta'); await refresh().catch(() => {}); go('retos'); return; }
   if (m.indexOf('rt:') === 0 || m.indexOf('earnx:') === 0) return;
   if (m.indexOf('earn:') === 0) { refresh().catch(() => {}); return; } // el servidor ya sumó el ámbar

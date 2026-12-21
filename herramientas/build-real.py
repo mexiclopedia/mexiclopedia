@@ -3,7 +3,7 @@
 # - bo-game.js → bo-real.js (mismo puente de avisos/misiones, sin leer los datos simulados del back office)
 import re, sys
 ROOT = '/home/user/repo/public/'
-PAGES = sys.argv[1:] or ['escena.html', 'album.html', 'mialbum.html', 'wrapped.html', 'retos-app.html']
+PAGES = sys.argv[1:] or ['escena.html', 'album.html', 'mialbum.html', 'wrapped.html', 'retos-app.html', 'tienda-app.html']
 SIN_CARTAS = {'retos-app.html'}  # páginas sin vpool.js ni bloque CIFRAS
 # Cambios por página: datos reales en lugar de los de ejemplo
 UN = "((location.hash.match(/-un[A-Za-z0-9_.%]*/)||[''])[0])+((location.hash.match(/-rk\\d+-pop\\d+(-dt[^-&/]*)?/)||[''])[0])"
@@ -20,6 +20,14 @@ PATCH = {
                    ('@ajolote_viajero', "@'+WUN()+'"),
                    ("'<div class=\"xsub\"><span class=\"xl\">Donde más destaco</span>'+[[6,'Pop y balada','Música','Top 3 %'],[2,'Mamíferos','Naturaleza','Top 8 %'],[4,'Platillos','Sabores y hogar','Top 15 %']].map(",
                     "(WDT().length?'<div class=\"xsub\"><span class=\"xl\">Donde más destaco</span>':'<div>')+WDT().map(")],
+  'tienda-app.html': [
+    # solo los universos que ya tienen cartas activas (orden de lib.js: 2 = Naturaleza)
+    ("var UNIV=[2,0,3,4,7,11,12];", "var UNIV=[2];"),
+    # pagos aún no conectados (amatista y Socio): no se simula ningún cobro
+    ("function buyAma(n,tot,price,first,lvl){", "function buyAma(n,tot,price,first,lvl){toast('Los pagos llegan muy pronto · aún no se cobra nada');return;"),
+    ("function confirmAma(art,q,unit,price,btn,onOk,label,retry){", "function confirmAma(art,q,unit,price,btn,onOk,label,retry){toast('Los pagos con amatista llegan muy pronto');return;"),
+    ("var g=app.querySelector('.gold');if(g)g.onclick=function(){", "var g=app.querySelector('.gold');if(g)g.onclick=function(){toast('Socio llega muy pronto · aún no se cobra nada');return;"),
+  ],
   'retos-app.html': [
     ('<script src="bo-real.js"></script>', '<script src="bo-real.js"></script><script src="retos-real.js"></script>'),
     ("function startQ(mode,i){MODE=mode;", "function startQ(mode,i){if(mode=='dia'&&window.RTQ&&!(DIA[i]&&DIA[i]._ok)){RTQ(DIA,i,function(){startQ(mode,i)});return}MODE=mode;"),
