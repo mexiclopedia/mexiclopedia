@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mexiclopedia</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <b class="logo">MEXICLOPEDIA</b>
+  <span id="saldo"></span>
+</header>
+<main id="app"><p class="muted">Cargando…</p></main>
+<nav class="tabs" id="tabs" hidden>
+  <button data-go="sobres">Sobres</button>
+  <button data-go="album">Álbum</button>
+</nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
