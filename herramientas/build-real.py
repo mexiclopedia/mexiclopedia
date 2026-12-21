@@ -4,7 +4,7 @@
 import re, sys
 ROOT = '/home/user/repo/public/'
 PAGES = sys.argv[1:] or ['escena.html', 'album.html', 'mialbum.html', 'wrapped.html', 'retos-app.html', 'tienda-app.html', 'mercado-app.html',
-                         'como-app.html', 'prob-app.html', 'legal-app.html']
+                         'como-app.html', 'prob-app.html', 'legal-app.html', 'perfil-app.html', 'ranking-app.html']
 SIN_CARTAS = {'retos-app.html', 'mercado-app.html', 'como-app.html', 'prob-app.html', 'legal-app.html'}  # páginas sin vpool.js ni bloque CIFRAS
 # Cambios por página: datos reales en lugar de los de ejemplo
 UN = "((location.hash.match(/-un[A-Za-z0-9_.%]*/)||[''])[0])+((location.hash.match(/-rk\\d+-pop\\d+(-dt[^-&/]*)?/)||[''])[0])"
@@ -42,6 +42,36 @@ PATCH = {
     # catálogo real (lo escribe el shell en localStorage mxst: tot cartas activas, nu universos con cartas)
     ("México en <b>2,552 cartas</b> y <b>7 universos</b>,", "México en <b>'+MXN('tot')+' cartas</b> y <b>'+MXN('nu')+(MXN('nu')=='1'?' universo':' universos')+'</b>,"),
     ('<head>', '<head><script>function MXN(k){try{return String(JSON.parse(localStorage.getItem("mxst"))[k]||0).replace(/\\B(?=(\\d{3})+(?!\\d))/g,",")}catch(e){return "0"}}</script>'),
+  ],
+  'perfil-app.html': [
+    ('<head>', '<head><script>function PUN(){return decodeURIComponent((location.hash.match(/-un([A-Za-z0-9_.%]*)/)||[0,"jugador"])[1])}'
+               'function PDS(){return decodeURIComponent((location.hash.match(/-ds([A-Za-z0-9_.%]*)/)||[0,""])[1])}</script>'),
+    # vitrina y selector con TUS cartas reales (de la más rara a la más común); la vitrina se guarda en el servidor
+    ("var CN={c0:'Mapache',c6:'Discada norteña',c1:'Oso negro',c2:'Monstruo de Gila','d-leydy':'Leydy Pech','d-villa':'Villa y Zapata',c7:'Juan Gabriel',c3:'Coyote',c4:'Jaguar','d-frida':'Frida',c5:'Ajolote','d-fua':'El «fua»',c8:'El gigante de Xochimilco','e-dm':'Xólotl'};\nvar ORD=['d-fua','c5','c4','d-frida','c8','e-dm','c7','c3','d-villa','d-leydy','c2','c1','c6','c0'];\nvar VIT=hv('v','d-fua~c4~c5').replace(/!/g,'-').split('~').filter(function(x){return CN[x]});while(VIT.length<3)VIT.push(['d-fua','c4','c5'].filter(function(x){return VIT.indexOf(x)<0})[0]);",
+     "var CN={},ORD=CIF.uniq(CIF.ids()).filter(function(i){return window.VP&&VP[i]}).sort(function(a,b){return VP[b].r-VP[a].r||(+VP[a].n)-(+VP[b].n)});ORD.forEach(function(i){CN[i]=VP[i].t});\nvar VIT=hv('v','').replace(/!/g,'-').split('~').filter(function(x){return CN[x]});ORD.forEach(function(i){if(VIT.length<3&&VIT.indexOf(i)<0)VIT.push(i)});"),
+    ("(me?'@ajolote_viajero':f[0])", "(me?'@'+PUN():f[0])"),
+    # Editar perfil: elegir tu @usuario (se guarda en el servidor: cambiar_usuario)
+    ("var e=document.getElementById('ed');if(e)e.onclick=function(){sheet('<h4>Editar perfil</h4><p>En la versión final: cambiar tu foto y tu @usuario. Correo, contraseña y pagos están en Ajustes.</p><button class=\"pf-btn\" id=\"cv2\">Cambiar mi vitrina</button>').querySelector('#cv2').onclick=function(){this.closest('.pf-sh').cls();setTimeout(edit,350)}};",
+     "var e=document.getElementById('ed');if(e)e.onclick=function(){var s=sheet('<h4>Editar perfil</h4><p>Tu @usuario se ve en tu perfil y en el Ranking: de 3 a 20 letras, números, punto o guion bajo.</p><div class=\"pf-un\"><b>@</b><input id=\"unin\" maxlength=\"20\" autocapitalize=\"none\" autocomplete=\"off\" spellcheck=\"false\" value=\"'+PUN()+'\"></div><button class=\"pf-btn\" id=\"svu\">Guardar @usuario</button><button class=\"pf-btn pf-sec\" id=\"cv2\">Cambiar mi vitrina</button>');"
+     "s.querySelector('#cv2').onclick=function(){s.cls();setTimeout(edit,350)};s.querySelector('#svu').onclick=function(){var v=s.querySelector('#unin').value.trim().replace(/^@/,'').toLowerCase();if(!/^[a-z0-9_.]{3,20}$/.test(v)){toast('Usa de 3 a 20 letras, números, punto o guion bajo');return}send('pf:un:'+v);s.cls()}};"),
+    ('</head>', '<style>.pf-un{display:flex;align-items:center;gap:6px;margin-top:12px;padding:0 14px;border-radius:14px;background:rgba(0,0,0,.06);border:1.5px solid rgba(0,0,0,.12)}.pf-un b{font:800 18px Rubik;opacity:.6}.pf-un input{flex:1;border:0;background:none;font:700 17px Rubik;padding:13px 0;outline:none;color:inherit;min-width:0}.pf-btn.pf-sec{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.2);margin-top:10px}</style></head>'),
+    ("<small>Coleccionista desde '+(me?'diciembre':f[4])+' 2026</small>", "<small>Coleccionista desde '+(me?PDS():f[4]+' 2026')+'</small>"),
+    ("pct=(n/2552*100)", "pct=(n/CIF.TOT*100)"),
+    ("stat(nf(n),'de '+nf(2552)+' cartas'", "stat(nf(n),'de '+nf(CIF.TOT)+' cartas'"),
+    ("'Ver los 7 ›'", "'Ver todos ›'"),
+  ],
+  'ranking-app.html': [
+    ('<head>', '<head><script>function RKD(){try{return parent.RKL||null}catch(e){return null}}</script>'),
+    # lugar, vecinos y los 3 primeros reales (ranking_lista en el servidor)
+    ("var TOT=2552,POP=38600;", "var RK=RKD()||{pos:1,pop:1,cartas:N,vecinos:[],top:[],siguiente:null},TOT=CIF.TOT,POP=RK.pop;"),
+    ("var R=rankOf(N),PR=rankOf(PN),TP=topOf(N);", "var R=RK.pos,PR=Math.max(R,+hv('pr',R)),TP=Math.max(1,Math.ceil(R/Math.max(1,POP)*100));"),
+    ("var NB=[[R-2,nm(0),N+2],[R-1,nm(1),N+1],[R,'@ajolote_viajero',N,1],[R+1,nm(2),Math.max(0,N)],[R+2,nm(3),Math.max(0,N-1)]];",
+     "var NB=RK.vecinos.map(function(v){return [v.pos,'@'+v.u,v.n,v.me?1:0]});"),
+    ("var TOP=[['@coleccionista_mx',5702],['@lalo.tcg',5688],['@marifer_album',5655]];", "var TOP=RK.top.map(function(t){return ['@'+t.u,t.n]});"),
+    ("+'<div class=\"next\">'+av(nm(1),1)+'<span>Te falta <b>1 carta</b> para pasar a '+nm(1)+'</span><span class=\"go\" id=\"goSob\">Abrir sobre</span></div>'",
+     "+(RK.siguiente?'<div class=\"next\">'+av('@'+RK.siguiente.u,1)+'<span>Te falta <b>'+RK.siguiente.falta+(RK.siguiente.falta==1?' carta':' cartas')+'</b> para pasar a @'+RK.siguiente.u+'</span><span class=\"go\" id=\"goSob\">Abrir sobre</span></div>':'')"),
+    (">Los 3 primeros</div>", ">'+(TOP.length<3?'Los primeros':'Los 3 primeros')+'</div>"),
+    ("document.getElementById('goSob').onclick=function(){send('home')};", "var gs=document.getElementById('goSob');if(gs)gs.onclick=function(){send('home')};"),
   ],
   'mercado-app.html': [
     ('<script src="bo-real.js"></script>', '<script src="bo-real.js"></script><script src="mercado-real.js"></script>'),

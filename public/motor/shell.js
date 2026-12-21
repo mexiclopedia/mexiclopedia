@@ -62,6 +62,18 @@ function url(k) {
       '-sm' + (MKD.saldo_m || 0) + '-r' + res();
   }
   if (k === 'como' || k === 'prob' || k === 'legal') return 'r-' + k + '.html#a' + ST.ambar + '-m' + ST.amatista + '-r' + res();
+  if (k === 'perfil') {
+    const mes = ST.creado ? new Date(ST.creado).toLocaleDateString('es-MX', { month: 'long', year: 'numeric', timeZone: 'America/Mexico_City' }).replace(' de ', ' ') : '';
+    return 'r-perfil.html#a' + ST.ambar + '-m' + ST.amatista + '-r' + res() + '-n' + ownIds().length + '-ow' + ownIds().join('~') + '-g0' +
+      (ST.vitrina && ST.vitrina.length ? '-v' + ST.vitrina.join('~') : '') + '-un' + enc(ST.username || 'jugador') + '-ds' + enc(mes) +
+      (RKL ? '-rk' + RKL.pos + '-pop' + RKL.pop : '');
+  }
+  if (k === 'ranking') {
+    let prev = null; try { prev = JSON.parse(localStorage.getItem('mxrk') || 'null'); } catch (e) {}
+    const n = RKL ? RKL.cartas : ownIds().length;
+    return 'r-ranking.html#a' + ST.ambar + '-m' + ST.amatista + '-r' + res() + '-n' + n + '-ow' + ownIds().join('~') +
+      '-pn' + (prev ? Math.min(prev.n, n) : n) + '-pr' + (prev && RKL ? Math.max(prev.pos, RKL.pos) : RKL ? RKL.pos : 1);
+  }
   if (k === 'mialbum') return 'r-mialbum.html#demo-o0-am' + ST.ambar + '-m' + ST.amatista + '-rs' + res() + '-ow' + ownIds().join('~');
   if (k === 'album') {
     const c = RES ? RES.cartas : [];
@@ -93,7 +105,7 @@ function preload(k) { // carga la pantalla siguiente en el iframe oculto (como l
   const n = fr[1 - fi]; n.onload = null; n.src = url(k) + '&t=' + Date.now(); PRE = n;
 }
 
-let MKD = null; window.MKD = null;
+let MKD = null; window.MKD = null; let RKL = null; window.RKL = null;
 const MKERR = { saldo_insuficiente: 'No te alcanza el saldo', ya_la_tienes: 'Ya tienes esta carta', precio_vencido: 'Pasó el minuto · vuelve a ver el precio', mercado_cerrado: 'El Mercado ya cerró · abre a las 9:00' };
 async function toMercado() {
   try { await refresh(); MKD = window.MKD = await rpc('mercado_estado'); await loadState(); } catch (e) { toast('Sin conexión'); return; }
@@ -131,7 +143,7 @@ async function toAbrirUni(ix) { // sobre de universo (40 ámbar 1 al día, o el 
   PACK.uix = ix; go('abrir');
 }
 const PAGO = { 'buy:u': 1, 'buy:s1': 1, 'tienda:amatista': 1 }; // se pagan con amatista: pagos aún no conectados
-const PRONTO = { perfil: 1, ranking: 1, codigos: 1, amigos: 1, ajustes: 1, 'tienda:amatista': 1, 'buy:s1': 1 };
+const PRONTO = { codigos: 1, amigos: 1, ajustes: 1, 'tienda:amatista': 1, 'buy:s1': 1 };
 
 window.addEventListener('message', async e => {
   const m = e.data; if (typeof m !== 'string') return;
@@ -165,6 +177,14 @@ window.addEventListener('message', async e => {
   if (m === 'mercado') { toMercado(); return; }
   if (m === 'como' || m === 'prob' || m === 'legal') { go(m); return; }
   if (m === 'rk:back') { toInicio(); return; }
+  if (m === 'perfil' || m === 'ranking') { try { await refresh(); RKL = window.RKL = await rpc('ranking_lista'); } catch (_) { toast('Sin conexión'); return; } go(m); return; }
+  if (m.indexOf('rk:seen:') === 0) { try { localStorage.setItem('mxrk', JSON.stringify({ n: RKL ? RKL.cartas : +m.slice(8), pos: RKL ? RKL.pos : 1 })); } catch (_) {} return; }
+  if (m.indexOf('pf:un:') === 0) {
+    try { await rpc('cambiar_usuario', { u: m.slice(6) }); toast('¡Listo! Ahora eres @' + m.slice(6)); }
+    catch (x) { toast(x.message === 'usuario_ocupado' ? 'Ese @usuario ya lo tiene alguien más' : 'No se pudo cambiar tu @usuario'); return; }
+    await refresh().catch(() => {}); RKL = window.RKL = await rpc('ranking_lista').catch(() => RKL); go('perfil'); return;
+  }
+  if (m.indexOf('pf:vit:') === 0) { rpc('guardar_vitrina', { ids: m.slice(7).split('~') }).then(loadState).catch(() => toast('No se pudo guardar la vitrina')); return; }
   if (m === 'mk:seen') { try { localStorage.setItem('mxmks', '1'); } catch (_) {} return; }
   if (m.indexOf('mk:buy:') === 0 || m.indexOf('mk:tf:') === 0 || m.indexOf('mk:own:') === 0) { refresh().catch(() => {}); return; }
   if (m.indexOf('mk:album:') === 0) { await refresh().catch(() => {}); go('mialbum'); return; }
