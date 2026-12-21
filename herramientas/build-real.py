@@ -3,8 +3,9 @@
 # - bo-game.js → bo-real.js (mismo puente de avisos/misiones, sin leer los datos simulados del back office)
 import re, sys
 ROOT = '/home/user/repo/public/'
-PAGES = sys.argv[1:] or ['escena.html', 'album.html', 'mialbum.html', 'wrapped.html', 'retos-app.html', 'tienda-app.html', 'mercado-app.html']
-SIN_CARTAS = {'retos-app.html', 'mercado-app.html'}  # páginas sin vpool.js ni bloque CIFRAS
+PAGES = sys.argv[1:] or ['escena.html', 'album.html', 'mialbum.html', 'wrapped.html', 'retos-app.html', 'tienda-app.html', 'mercado-app.html',
+                         'como-app.html', 'prob-app.html', 'legal-app.html']
+SIN_CARTAS = {'retos-app.html', 'mercado-app.html', 'como-app.html', 'prob-app.html', 'legal-app.html'}  # páginas sin vpool.js ni bloque CIFRAS
 # Cambios por página: datos reales en lugar de los de ejemplo
 UN = "((location.hash.match(/-un[A-Za-z0-9_.%]*/)||[''])[0])+((location.hash.match(/-rk\\d+-pop\\d+(-dt[^-&/]*)?/)||[''])[0])"
 PATCH = {
@@ -36,6 +37,11 @@ PATCH = {
     ("<div class=\"dato\" style=\"border-color:'+a[0]+'\"><small>DATO</small>'+q.dato+'</div>", "'+(q.dato?'<div class=\"dato\" style=\"border-color:'+a[0]+'\"><small>DATO</small>'+q.dato+'</div>':'')+'"),
     # ámbar por pregunta según la hoja (2·2·3·3·4·5·6·7·8) y racha real de los 6 días anteriores (-wk: 0 sin jugar, 1 jugado, 2 perfecto)
     ("var WK=[['M',2],['J',0],['V',0],['S',2],['D',1],['L',2]];", "var WK=[['M',2],['J',0],['V',0],['S',2],['D',1],['L',2]];(function(){var w=(location.hash.match(/-wk([012]{6})/)||[])[1]||'000000';WK.forEach(function(x,k){x[1]=+w.charAt(k)})})();DIA.forEach(function(q,k){q.v=[2,2,3,3,4,5,6,7,8][k]});"),
+  ],
+  'como-app.html': [
+    # catálogo real (lo escribe el shell en localStorage mxst: tot cartas activas, nu universos con cartas)
+    ("México en <b>2,552 cartas</b> y <b>7 universos</b>,", "México en <b>'+MXN('tot')+' cartas</b> y <b>'+MXN('nu')+(MXN('nu')=='1'?' universo':' universos')+'</b>,"),
+    ('<head>', '<head><script>function MXN(k){try{return String(JSON.parse(localStorage.getItem("mxst"))[k]||0).replace(/\\B(?=(\\d{3})+(?!\\d))/g,",")}catch(e){return "0"}}</script>'),
   ],
   'mercado-app.html': [
     ('<script src="bo-real.js"></script>', '<script src="bo-real.js"></script><script src="mercado-real.js"></script>'),
@@ -75,7 +81,8 @@ PATCH = {
 # Menú (capa común de la demo): usuario y colección reales que manda el shell (un, own, tot)
 MENU = [("<div><b>@ajolote_viajero</b><i>Colección '+String(ST&&ST.own!=null?ST.own:662)", "<div><b>@'+(ST&&ST.un||'')+'</b><i>Colección '+String(ST&&ST.own!=null?ST.own:0)"),
         ("' / 2,552</i>", "' / '+String(ST&&ST.tot||0).replace(/\\B(?=(\\d{3})+(?!\\d))/g,',')+'</i>"),
-        ("b.textContent='@ajolote_viajero'", "b.textContent='@'+(ST&&ST.un||'jugador')")]
+        ("b.textContent='@ajolote_viajero'", "b.textContent='@'+(ST&&ST.un||'jugador')"),
+        ("+' / 2,552';if(pfi.textContent!=ptx)", "+' / '+String(ST.tot||0).replace(/\\B(?=(\\d{3})+(?!\\d))/g,',');if(pfi.textContent!=ptx)")]
 LIVE = ("function live(){if(CLO)return;MKPOLL(function(d){if(!d.abierto){parent.postMessage('mercado','*');return}NOW=MKNOW();window.__cdx=0;HIST=MKHIST();COT=+d.cot;MX=mxR();"
         "var qv=$('#qv');if(qv){qv.innerHTML=am(th(COT));qv.animate([{color:'#FF5FA8'},{color:'#fff'}],{duration:700})}"
         "var tr=$('#trd');if(tr)tr.outerHTML=trendPill();var sg=$('#sig');if(sg)sg.outerHTML=signal();var ch=$('#ch');if(ch)ch.innerHTML=chart();"
