@@ -13,7 +13,7 @@
       .then(function (p) {
         var u = uni(p.universo);
         DIA[i] = { u: p.universo, col: u[1], pi: u[2], t: p.tema, q: p.afirmacion, a: null, ex: '', dato: '',
-                   im: { bg: p.foto, fg: null, pos: 'center 40%', size: 'cover' }, v: p.ambar, _ok: 1 };
+                   im: { bg: p.foto, fg: null, pos: 'center 40%', size: 'cover' }, v: p.ambar, _ok: 1, _rest: p.restante, _t: performance.now() };
         var im = new Image(), done = false, go = function () { if (!done) { done = true; cb(); } };
         im.onload = im.onerror = go; im.src = p.foto; setTimeout(go, 2500);
       })

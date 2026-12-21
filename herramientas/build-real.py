@@ -4,8 +4,8 @@
 import re, sys
 ROOT = '/home/user/repo/public/'
 PAGES = sys.argv[1:] or ['escena.html', 'album.html', 'mialbum.html', 'wrapped.html', 'retos-app.html', 'tienda-app.html', 'mercado-app.html',
-                         'como-app.html', 'prob-app.html', 'legal-app.html', 'perfil-app.html', 'ranking-app.html', 'ajustes-app.html', 'codigos-app.html']
-SIN_CARTAS = {'retos-app.html', 'mercado-app.html', 'como-app.html', 'prob-app.html', 'legal-app.html', 'ajustes-app.html', 'codigos-app.html'}  # páginas sin vpool.js ni bloque CIFRAS
+                         'como-app.html', 'prob-app.html', 'legal-app.html', 'perfil-app.html', 'ranking-app.html', 'ajustes-app.html', 'codigos-app.html', 'carta.html']
+SIN_CARTAS = {'retos-app.html', 'mercado-app.html', 'como-app.html', 'prob-app.html', 'legal-app.html', 'ajustes-app.html', 'codigos-app.html', 'carta.html'}  # páginas sin vpool.js ni bloque CIFRAS
 # Cambios por página: datos reales en lugar de los de ejemplo
 UN = "((location.hash.match(/-un[A-Za-z0-9_.%]*/)||[''])[0])+((location.hash.match(/-rk\\d+-pop\\d+(-dt[^-&/]*)?/)||[''])[0])"
 PATCH = {
@@ -31,6 +31,8 @@ PATCH = {
                    ("'<div class=\"xsub\"><span class=\"xl\">Donde más destaco</span>'+[[6,'Pop y balada','Música','Top 3 %'],[2,'Mamíferos','Naturaleza','Top 8 %'],[4,'Platillos','Sabores y hogar','Top 15 %']].map(",
                     "(WDT().length?'<div class=\"xsub\"><span class=\"xl\">Donde más destaco</span>':'<div>')+WDT().map(")],
   'tienda-app.html': [
+    # las nuevas aseguradas son solo para lo pagado con amatista (hoja sec. 3); con ámbar es regalo
+    ("(o.t?'Al menos 4 de 5 · 1 por semana':'Al menos 4 de 5')", "(o.t?'Al menos 4 de 5 con amatista · 1 por semana':'Al menos 4 de 5 con amatista')"),
     # solo los universos que ya tienen cartas activas (orden de lib.js: 2 = Naturaleza)
     ("var UNIV=[2,0,3,4,7,11,12];", "var UNIV=[2];"),
     # pagos aún no conectados (amatista y Socio): no se simula ningún cobro
@@ -40,6 +42,8 @@ PATCH = {
   ],
   'retos-app.html': [
     ('<script src="bo-real.js"></script>', '<script src="bo-real.js"></script><script src="retos-real.js"></script>'),
+    # el reloj de la pantalla sigue al del servidor (cuenta desde que el servidor dio la pregunta, también al volver a media pregunta)
+    ("render(h,'q');T0=performance.now()+600;", "render(h,'q');T0=q._rest!=null?q._t-(15-q._rest)*1000:performance.now()+600;"),
     ("function startQ(mode,i){MODE=mode;", "function startQ(mode,i){if(mode=='dia'&&window.RTQ&&!(DIA[i]&&DIA[i]._ok)){RTQ(DIA,i,function(){startQ(mode,i)});return}MODE=mode;"),
     ("function answer(ch){window.__rtFresh=1;stopT();", "function answer(ch){stopT();if(MODE=='dia'&&window.RTA&&!DIA[QI]._r){RTA(DIA,QI,ch,function(c){answer(c)});return}window.__rtFresh=1;"),
     ("function quitGo(){stopT();", "function quitGo(){stopT();if(MODE=='dia'&&window.RTX)RTX();"),
@@ -125,6 +129,15 @@ PATCH = {
     # el escáner de QR (cámara) llega después
     ("$('#scan').onclick=function(){var v=", "$('#scan').onclick=function(){toast('El escáner de QR llega muy pronto')};$('#scan').onclick0=function(){var v="),
   ],
+  'mialbum.html': [
+    ("o.innerHTML='<iframe src=\"carta.html#v='+KEYS[d[0]]+'-al\"", "o.innerHTML='<iframe src=\"r-carta.html#v='+(KEYS[d[0]]||d[0])+'-al\""),
+  ],
+  'carta.html': [
+    # ficha de cualquier carta real (antes siempre el Ajolote de la demo)
+    ('<script src="lib.js"></script>', '<script src="lib.js"></script><script src="vpool-real.js"></script>'),
+    ("var VW=(location.hash.match(/v=([a-z]+)/)||[])[1];if(!VIEW[VW])VW='ajolote';",
+     "var VW=(location.hash.match(/v=([a-z0-9]+)/)||[])[1];if(window.VP&&VP[VW]){VIEW[VW]=[VW,VP[VW].r,VP[VW].l];F[VW]=VF[VW]}if(!VIEW[VW])VW='ajolote';"),
+  ],
   'mercado-app.html': [
     ('<script src="bo-real.js"></script>', '<script src="bo-real.js"></script><script src="mercado-real.js"></script>'),
     # carta del día real (y la carta que te falta) en lugar de Jaguar/Coyote/Gila
@@ -164,6 +177,8 @@ PATCH = {
 MENU = [("<div><b>@ajolote_viajero</b><i>Colección '+String(ST&&ST.own!=null?ST.own:662)", "<div><b>@'+(ST&&ST.un||'')+'</b><i>Colección '+String(ST&&ST.own!=null?ST.own:0)"),
         ("' / 2,552</i>", "' / '+String(ST&&ST.tot||0).replace(/\\B(?=(\\d{3})+(?!\\d))/g,',')+'</i>"),
         ("b.textContent='@ajolote_viajero'", "b.textContent='@'+(ST&&ST.un||'jugador')"),
+        # sin @usuario el texto quedaba igual y el observador del menú se volvía a disparar sin fin (página congelada)
+        ("if(b.textContent=='@jugador')b.textContent='@'+(ST&&ST.un||'jugador')", "if(b.textContent=='@jugador'&&ST&&ST.un)b.textContent='@'+ST.un"),
         ("+' / 2,552';if(pfi.textContent!=ptx)", "+' / '+String(ST.tot||0).replace(/\\B(?=(\\d{3})+(?!\\d))/g,',');if(pfi.textContent!=ptx)")]
 LIVE = ("function live(){if(CLO)return;MKPOLL(function(d){if(!d.abierto){parent.postMessage('mercado','*');return}NOW=MKNOW();window.__cdx=0;HIST=MKHIST();COT=+d.cot;MX=mxR();"
         "var qv=$('#qv');if(qv){qv.innerHTML=am(th(COT));qv.animate([{color:'#FF5FA8'},{color:'#fff'}],{duration:700})}"

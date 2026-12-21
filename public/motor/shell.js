@@ -25,6 +25,14 @@ async function loadState() {
   ST = await rpc('my_state');
   skew = new Date(ST.server_now).getTime() - Date.now();
 }
+// catálogo activo (para «Colección X / Y» del menú): se pide una vez
+let CAT = { tot: 0, nu: 0 };
+async function loadCat() {
+  if (CAT.tot) return;
+  const { data, error } = await sb.from('cards').select('universe');
+  if (error || !data) return;
+  CAT = { tot: data.length, nu: new Set(data.map(r => r.universe)).size };
+}
 async function loadOwn() {
   const { data, error } = await sb.from('collection').select('card_id,qty');
   if (error) throw new Error(error.message);
@@ -37,7 +45,7 @@ const res = () => (ST ? ST.reserve + (ST.extra || 0) : 0);
 function clk() { if (!ST || !ST.next_at) return -1; return Math.max(0, Math.round((new Date(ST.next_at).getTime() - (Date.now() + skew)) / 1000)); }
 function shState() {
   const mi = ST && ST.mision;
-  return JSON.stringify({ clk: clk(), own: ownIds().length, un: ST ? ST.username || '' : '', tot: window.VP ? Object.keys(VP).length : 0, nu: window.VP ? new Set(Object.keys(VP).map(k => VP[k].u)).size : 0, sal: ST ? ST.saldo_m : 0, amb: ST ? ST.ambar : 0, amt: ST ? ST.amatista : 0,
+  return JSON.stringify({ clk: clk(), own: ownIds().length, un: ST ? ST.username || '' : '', tot: CAT.tot, nu: CAT.nu, sal: ST ? ST.saldo_m : 0, amb: ST ? ST.ambar : 0, amt: ST ? ST.amatista : 0,
     soc: false, res: res(), gx: 0, rnt: '', pend: 0, rfp: 0, step: STEP, nof: [], ud: !!(ST && ST.uni_hoy), // ud: ya usó hoy su sobre de universo con ámbar
     // Pantallas aún no conectadas (Mercado, Amigos): sin avisos de ejemplo en la campana
     rd: rdStr(), mk: { r: 1 }, ag: '{"i":0,"o":[],"p":[],"f":[],"r":0,"c":[]}',
@@ -49,7 +57,7 @@ function url(k) {
   const sm = '-sm' + (ST.saldo_m || 0);
   if (k === 'inicio') return 'r-escena.html#demo-r' + res() + base() + sm + packH();
   if (k === 'abrir') return 'r-escena.html#demo-r' + res() + base() + sm + packH() + (PACK && PACK.uix !== undefined ? '-u' + PACK.uix : '') + '-ga';
-  if (k === 'tienda') return 'r-tienda.html#a' + ST.ambar + '-m' + ST.amatista + (ST.uni_hoy ? '-ud' : '') + '-r' + res() + (ST.uni_libre > 0 ? '-fu' : '') + '-tp0';
+  if (k === 'tienda') return 'r-tienda.html#a' + ST.ambar + '-m' + ST.amatista + (ST.uni_hoy ? '-ud' : '') + '-r' + res() + (ST.uni_libre > 0 ? '-fu' : '') + '-tp0-ow' + ownIds().join('~');
   if (k === 'retos') return 'r-retos.html#a' + ST.ambar + '-m' + ST.amatista + '-r' + Math.min(res(), 6) + '-rd' + rdStr().replace(/^a$/, '') +
     (RT && RT.primero ? '-f1' : '') + '-wk' + wkStr() + '-ag0' + (ST.uni_hoy ? '-ud' : '');
   if (k === 'mercado' && MKD) { // datos reales en parent.MKD; el hash usa el formato de la pantalla de la demo
@@ -116,7 +124,7 @@ async function toMercado() {
   go('mercado');
 }
 async function loadReto() { try { RT = await rpc('reto_estado'); } catch (e) { RT = null; } }
-async function refresh() { await Promise.all([loadState(), loadOwn(), loadReto()]); pushSh(); }
+async function refresh() { await Promise.all([loadState(), loadOwn(), loadReto(), loadCat().catch(() => {})]); pushSh(); }
 function rdStr() { // respuestas de hoy en el formato de la pantalla: o acierto, x error, aaaaaaaaa = se salió
   if (!RT) return 'a';
   if (RT.estado === 'salio') return 'aaaaaaaaa';

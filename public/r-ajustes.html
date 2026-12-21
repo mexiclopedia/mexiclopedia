@@ -323,7 +323,7 @@ function nums(){if(!ST||RET||(window.FLYING&&Date.now()<window.FLYING))return;va
 function paint(){if(!ST)return;badge();pips();nums()}
 var MKP='<path d="M3.5 19.5h17"/><path d="M4.5 15.5l4.5-5 4 3 6.5-7.5"/><path d="M15.5 6h4v4"/>';
 function pfRen(){document.querySelectorAll('.drw a').forEach(function(a){for(var n=a.firstChild;n;n=n.nextSibling){if(n.nodeType==3&&/^\s*Cuenta\s*$/.test(n.textContent))n.textContent='Mi perfil';else if(n.nodeType==1&&!n.children.length&&n.textContent=='Cuenta')n.textContent='Mi perfil'}});
- document.querySelectorAll('.drw b').forEach(function(b){if(b.textContent=='@jugador')b.textContent='@'+(ST&&ST.un||'jugador')})}
+ document.querySelectorAll('.drw b').forEach(function(b){if(b.textContent=='@jugador'&&ST&&ST.un)b.textContent='@'+ST.un})}
 function swapTabs(){pfRen();
  document.querySelectorAll('.tab2,.tbar2').forEach(function(bar){var k=[].slice.call(bar.children);if(bar.dataset.mko==k.length+'|'+k.map(function(x){return x.textContent}).join())return;
   function by(re){return k.filter(function(x){return re.test(x.textContent)})[0]}
