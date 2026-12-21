@@ -18,7 +18,7 @@ begin
   lv := case when x < 0.70 then 1 when x < 0.95 then 2 else 3 end;
   for d in 0..2 loop
     select c.card_id into got from collection c join cards k on k.id = c.card_id
-     where c.user_id = uid and k.rarity = niveles[greatest(1, lv - d)] and not (c.card_id = any(pack))
+     where c.user_id = uid and k.active and k.rarity = niveles[greatest(1, lv - d)] and not (c.card_id = any(pack))
      order by random() limit 1;
     exit when got is not null;
   end loop;
