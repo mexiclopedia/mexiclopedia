@@ -3,7 +3,8 @@
 # - bo-game.js → bo-real.js (mismo puente de avisos/misiones, sin leer los datos simulados del back office)
 import re, sys
 ROOT = '/home/user/repo/public/'
-PAGES = sys.argv[1:] or ['escena.html', 'album.html', 'mialbum.html', 'wrapped.html']
+PAGES = sys.argv[1:] or ['escena.html', 'album.html', 'mialbum.html', 'wrapped.html', 'retos-app.html']
+SIN_CARTAS = {'retos-app.html'}  # páginas sin vpool.js ni bloque CIFRAS
 # Cambios por página: datos reales en lugar de los de ejemplo
 UN = "((location.hash.match(/-un[A-Za-z0-9_.%]*/)||[''])[0])+((location.hash.match(/-rk\\d+-pop\\d+(-dt[^-&/]*)?/)||[''])[0])"
 PATCH = {
@@ -19,22 +20,32 @@ PATCH = {
                    ('@ajolote_viajero', "@'+WUN()+'"),
                    ("'<div class=\"xsub\"><span class=\"xl\">Donde más destaco</span>'+[[6,'Pop y balada','Música','Top 3 %'],[2,'Mamíferos','Naturaleza','Top 8 %'],[4,'Platillos','Sabores y hogar','Top 15 %']].map(",
                     "(WDT().length?'<div class=\"xsub\"><span class=\"xl\">Donde más destaco</span>':'<div>')+WDT().map(")],
+  'retos-app.html': [
+    ('<script src="bo-real.js"></script>', '<script src="bo-real.js"></script><script src="retos-real.js"></script>'),
+    ("function startQ(mode,i){MODE=mode;", "function startQ(mode,i){if(mode=='dia'&&window.RTQ&&!(DIA[i]&&DIA[i]._ok)){RTQ(DIA,i,function(){startQ(mode,i)});return}MODE=mode;"),
+    ("function answer(ch){window.__rtFresh=1;stopT();", "function answer(ch){stopT();if(MODE=='dia'&&window.RTA&&!DIA[QI]._r){RTA(DIA,QI,ch,function(c){answer(c)});return}window.__rtFresh=1;"),
+    ("function quitGo(){stopT();", "function quitGo(){stopT();if(MODE=='dia'&&window.RTX)RTX();"),
+    ("<div class=\"dato\" style=\"border-color:'+a[0]+'\"><small>DATO</small>'+q.dato+'</div>", "'+(q.dato?'<div class=\"dato\" style=\"border-color:'+a[0]+'\"><small>DATO</small>'+q.dato+'</div>':'')+'"),
+    # ámbar por pregunta según la hoja (2·2·3·3·4·5·6·7·8) y racha real de los 6 días anteriores (-wk: 0 sin jugar, 1 jugado, 2 perfecto)
+    ("var WK=[['M',2],['J',0],['V',0],['S',2],['D',1],['L',2]];", "var WK=[['M',2],['J',0],['V',0],['S',2],['D',1],['L',2]];(function(){var w=(location.hash.match(/-wk([012]{6})/)||[])[1]||'000000';WK.forEach(function(x,k){x[1]=+w.charAt(k)})})();DIA.forEach(function(q,k){q.v=[2,2,3,3,4,5,6,7,8][k]});"),
+  ],
 }
 for p in PAGES:
     s = open(ROOT + p, encoding='utf8').read()
     n0 = len(s)
-    assert s.count('<script src="vpool.js"></script>') == 1, p
+    assert s.count('<script src="vpool.js"></script>') == (0 if p in SIN_CARTAS else 1), p
     s = s.replace('<script src="vpool.js"></script>', '<script src="vpool-real.js"></script>')
     s = s.replace('<script src="bo-game.js"></script>', '<script src="bo-real.js"></script>')
     m = re.search(r'<script id="CIFRAS">(.*?)</script>', s, flags=re.S)
-    assert m, p
-    tail = m.group(1)[m.group(1).rfind('nf:nf}})();') + 11:]  # código propio de la página que va después de CIF
-    s = s[:m.start()] + '<script src="cifras-real.js"></script>' + ('<script>' + tail + '</script>' if tail.strip() else '') + s[m.end():]
+    assert m or p in SIN_CARTAS, p
+    if m:
+      tail = m.group(1)[m.group(1).rfind('nf:nf}})();') + 11:]  # código propio de la página que va después de CIF
+      s = s[:m.start()] + '<script src="cifras-real.js"></script>' + ('<script>' + tail + '</script>' if tail.strip() else '') + s[m.end():]
     s = s.replace('<head>', '<head><!-- copia generada por herramientas/build-real.py: no editar a mano -->', 1)
     for a, b in PATCH.get(p, []):
         assert a in s, (p, a)
         s = s.replace(a, b)
-    open(ROOT + 'r-' + p, 'w', encoding='utf8').write(s)
+    open(ROOT + 'r-' + p.replace('-app', ''), 'w', encoding='utf8').write(s)
     print(p, n0, '→', len(s))
 
 b = open(ROOT + 'bo-game.js', encoding='utf8').read()

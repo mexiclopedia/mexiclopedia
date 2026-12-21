@@ -3,6 +3,7 @@
 // y les da los datos reales del servidor (Supabase). Toda regla de azar y saldo vive en el servidor.
 const C = window.MX_CONFIG || {};
 const sb = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey);
+window.MXSB = sb; // las pantallas (mismo origen) llaman al servidor con la sesión del jugador
 const fr = [document.getElementById('fa'), document.getElementById('fb')];
 const carga = document.getElementById('carga');
 const aviso = document.getElementById('aviso');
@@ -14,6 +15,7 @@ let RES = null;         // resultado de confirmar_sobre
 let skew = 0;           // reloj servidor - reloj local (ms)
 let busy = false;
 let RK = null;          // mi_ranking
+let RT = null;          // reto_estado
 const enc = x => encodeURIComponent(String(x)).replace(/-/g, '%2D').replace(/!/g, '%21');
 
 function toast(t) { aviso.textContent = t; aviso.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => aviso.classList.remove('on'), 2200); }
@@ -36,9 +38,9 @@ function clk() { if (!ST || !ST.next_at) return -1; return Math.max(0, Math.roun
 function shState() {
   const mi = ST && ST.mision;
   return JSON.stringify({ clk: clk(), own: ownIds().length, sal: ST ? ST.saldo_m : 0, amb: ST ? ST.ambar : 0, amt: ST ? ST.amatista : 0,
-    soc: false, res: res(), gx: 0, rnt: '', pend: 0, rfp: 0, step: STEP, nof: [], ud: false,
-    // Pantallas aún no conectadas (Reto, Mercado, Amigos): sin avisos de ejemplo en la campana
-    rd: 'a', mk: { r: 1 }, ag: '{"i":0,"o":[],"p":[],"f":[],"r":0,"c":[]}',
+    soc: false, res: res(), gx: 0, rnt: '', pend: 0, rfp: 0, step: STEP, nof: [], ud: true, // ud: sin aviso «cambia 40 ámbar» hasta conectar la Tienda
+    // Pantallas aún no conectadas (Mercado, Amigos): sin avisos de ejemplo en la campana
+    rd: rdStr(), mk: { r: 1 }, ag: '{"i":0,"o":[],"p":[],"f":[],"r":0,"c":[]}',
     ms: { i: mi || 0, ok: !!(mi && ST.mision_ok), k: 7, kok: false } });
 }
 function base() { return '-a' + ST.ambar + '-m' + ST.amatista + '-pva-ow' + ownIds().join('~'); }
@@ -47,6 +49,8 @@ function url(k) {
   const sm = '-sm' + (ST.saldo_m || 0);
   if (k === 'inicio') return 'r-escena.html#demo-r' + res() + base() + sm + packH();
   if (k === 'abrir') return 'r-escena.html#demo-r' + res() + base() + sm + packH().replace(/(-mc\d+)/, '$1') + '-ga';
+  if (k === 'retos') return 'r-retos.html#a' + ST.ambar + '-m' + ST.amatista + '-r' + Math.min(res(), 6) + '-rd' + rdStr().replace(/^a$/, '') +
+    (RT && RT.primero ? '-f1' : '') + '-wk' + wkStr() + '-ag0-ud';
   if (k === 'mialbum') return 'r-mialbum.html#demo-o0-am' + ST.ambar + '-m' + ST.amatista + '-rs' + res() + '-ow' + ownIds().join('~');
   if (k === 'album') {
     const c = RES ? RES.cartas : [];
@@ -78,7 +82,19 @@ function preload(k) { // carga la pantalla siguiente en el iframe oculto (como l
   const n = fr[1 - fi]; n.onload = null; n.src = url(k) + '&t=' + Date.now(); PRE = n;
 }
 
-async function refresh() { await Promise.all([loadState(), loadOwn()]); pushSh(); }
+async function loadReto() { try { RT = await rpc('reto_estado'); } catch (e) { RT = null; } }
+async function refresh() { await Promise.all([loadState(), loadOwn(), loadReto()]); pushSh(); }
+function rdStr() { // respuestas de hoy en el formato de la pantalla: o acierto, x error, aaaaaaaaa = se salió
+  if (!RT) return 'a';
+  if (RT.estado === 'salio') return 'aaaaaaaaa';
+  return (RT.respuestas || []).map(r => r.ok ? 'o' : 'x').join('');
+}
+function wkStr() { // 6 días anteriores: 0 sin jugar, 1 jugado, 2 perfecto (9/9)
+  const d = {}; ((RT && RT.dias) || []).forEach(x => { if (x.estado !== 'jugando') d[x.dia] = x.aciertos === 9 ? 2 : 1; });
+  const hoy = new Date(Date.now() + skew - 6 * 3600e3); let o = '';
+  for (let k = 6; k >= 1; k--) { const t = new Date(hoy.getTime() - k * 86400e3).toISOString().slice(0, 10); o += d[t] || 0; }
+  return o;
+}
 function pushSh() { // avisa a las pantallas abiertas (campana, banner de misión, saldos)
   const t = 'shell:' + shState();
   try { localStorage.setItem('mxst', shState()); } catch (e) {}
@@ -91,7 +107,7 @@ async function toAbrir() {
   go('abrir');
 }
 
-const PRONTO = { retos: 1, mercado: 1, tienda: 1, perfil: 1, ranking: 1, codigos: 1, amigos: 1, ajustes: 1, como: 1, 'tienda:amatista': 1, 'buy:s1': 1 };
+const PRONTO = { mercado: 1, tienda: 1, perfil: 1, ranking: 1, codigos: 1, amigos: 1, ajustes: 1, como: 1, 'tienda:amatista': 1, 'buy:s1': 1 };
 
 window.addEventListener('message', async e => {
   const m = e.data; if (typeof m !== 'string') return;
@@ -121,8 +137,12 @@ window.addEventListener('message', async e => {
   }
   if (m === 'home') { toInicio(); return; }
   if (m === 'album') { await refresh().catch(() => {}); go('mialbum'); return; }
-  if (m === 'again' || m === 'pay') { if (STEP === 'album') toAbrir(); return; }
-  if (m.indexOf('earn:') === 0 || m.indexOf('rn:') === 0 || m.indexOf('pend:') === 0 || m === 'cmp-done') return;
+  if (m === 'again' || m === 'pay' || m === 'sobre:ambar') { if (STEP === 'album' || STEP === 'retos') toAbrir(); return; }
+  if (m === 'retos') { await refresh().catch(() => {}); go('retos'); return; }
+  if (m.indexOf('rt:error:') === 0) { toast(m.indexOf('ya_jugado') > 0 ? 'Ya jugaste el Reto de hoy' : 'No se pudo cargar la pregunta'); await refresh().catch(() => {}); go('retos'); return; }
+  if (m.indexOf('rt:') === 0 || m.indexOf('earnx:') === 0) return;
+  if (m.indexOf('earn:') === 0) { refresh().catch(() => {}); return; } // el servidor ya sumó el ámbar
+  if ( m.indexOf('rn:') === 0 || m.indexOf('pend:') === 0 || m === 'cmp-done') return;
   if (PRONTO[m]) { toast('Muy pronto en el juego'); return; }
 });
 function next() {
