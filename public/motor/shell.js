@@ -41,7 +41,7 @@ function shState() {
     soc: false, res: res(), gx: 0, rnt: '', pend: 0, rfp: 0, step: STEP, nof: [], ud: true, // ud: sin aviso «cambia 40 ámbar» hasta conectar la Tienda
     // Pantallas aún no conectadas (Mercado, Amigos): sin avisos de ejemplo en la campana
     rd: rdStr(), mk: { r: 1 }, ag: '{"i":0,"o":[],"p":[],"f":[],"r":0,"c":[]}',
-    ms: { i: mi || 0, ok: !!(mi && ST.mision_ok), k: 7, kok: false } });
+    ms: { i: mi || 0, ok: !!(mi && ST.mision_ok), k: ST ? ST.cal_k || 0 : 0, kok: !!(ST && !mi && ST.cal_ok) } });
 }
 function base() { return '-a' + ST.ambar + '-m' + ST.amatista + '-pva-ow' + ownIds().join('~'); }
 function packH() { return PACK ? '-c6-dw' + PACK.cartas.join('~') + '-nf' + PACK.nf + '-mc' + PACK.mc : ''; }
@@ -115,7 +115,7 @@ window.addEventListener('message', async e => {
   if (m === 'ms:d') { rpc('marcar_descubrelo').then(loadState).then(pushSh).catch(() => {}); return; }
   if (m === 'ms:s') { rpc('marcar_compartido').then(loadState).then(pushSh).catch(() => {}); return; }
   if (m === 'ms:c') {
-    try { await rpc('reclamar_mision'); toast('¡Premio recibido!'); } catch (x) { toast('Aún no completas esta misión'); return; }
+    try { await rpc(ST && ST.mision ? 'reclamar_mision' : 'reclamar_calendario'); toast('¡Premio recibido!'); } catch (x) { toast('Aún no completas esta misión'); return; }
     if (STEP === 'inicio' || STEP === 'mialbum') { if (STEP === 'inicio') toInicio(); else { await refresh(); go('mialbum'); } } else await loadState();
     return;
   }
