@@ -36,7 +36,9 @@ function clk() { if (!ST || !ST.next_at) return -1; return Math.max(0, Math.roun
 function shState() {
   const mi = ST && ST.mision;
   return JSON.stringify({ clk: clk(), own: ownIds().length, sal: ST ? ST.saldo_m : 0, amb: ST ? ST.ambar : 0, amt: ST ? ST.amatista : 0,
-    soc: false, res: res(), gx: 0, rd: '', rnt: '', pend: 0, rfp: 0, step: STEP, ag: '', nof: [], mk: {}, ud: false,
+    soc: false, res: res(), gx: 0, rnt: '', pend: 0, rfp: 0, step: STEP, nof: [], ud: false,
+    // Pantallas aún no conectadas (Reto, Mercado, Amigos): sin avisos de ejemplo en la campana
+    rd: 'a', mk: { r: 1 }, ag: '{"i":0,"o":[],"p":[],"f":[],"r":0,"c":[]}',
     ms: { i: mi || 0, ok: !!(mi && ST.mision_ok), k: 7, kok: false } });
 }
 function base() { return '-a' + ST.ambar + '-m' + ST.amatista + '-pva-ow' + ownIds().join('~'); }
@@ -76,7 +78,12 @@ function preload(k) { // carga la pantalla siguiente en el iframe oculto (como l
   const n = fr[1 - fi]; n.onload = null; n.src = url(k) + '&t=' + Date.now(); PRE = n;
 }
 
-async function refresh() { await Promise.all([loadState(), loadOwn()]); }
+async function refresh() { await Promise.all([loadState(), loadOwn()]); pushSh(); }
+function pushSh() { // avisa a las pantallas abiertas (campana, banner de misión, saldos)
+  const t = 'shell:' + shState();
+  try { localStorage.setItem('mxst', shState()); } catch (e) {}
+  fr.forEach(f => { try { f.contentWindow && f.contentWindow.postMessage(t, '*'); } catch (e) {} });
+}
 async function toInicio() { try { await refresh(); await prepare(); } catch (e) { toast('Sin conexión, intenta de nuevo'); } go('inicio'); }
 async function toAbrir() {
   try { await refresh(); await prepare(); } catch (e) { toast('Sin conexión'); return; }
@@ -89,8 +96,8 @@ const PRONTO = { retos: 1, mercado: 1, tienda: 1, perfil: 1, ranking: 1, codigos
 window.addEventListener('message', async e => {
   const m = e.data; if (typeof m !== 'string') return;
   if (m === 'shell:hi') { try { e.source.postMessage('shell:' + shState(), '*'); } catch (_) {} return; }
-  if (m === 'ms:d') { rpc('marcar_descubrelo').then(loadState).catch(() => {}); return; }
-  if (m === 'ms:s') { rpc('marcar_compartido').then(loadState).catch(() => {}); return; }
+  if (m === 'ms:d') { rpc('marcar_descubrelo').then(loadState).then(pushSh).catch(() => {}); return; }
+  if (m === 'ms:s') { rpc('marcar_compartido').then(loadState).then(pushSh).catch(() => {}); return; }
   if (m === 'ms:c') {
     try { await rpc('reclamar_mision'); toast('¡Premio recibido!'); } catch (x) { toast('Aún no completas esta misión'); return; }
     if (STEP === 'inicio' || STEP === 'mialbum') { if (STEP === 'inicio') toInicio(); else { await refresh(); go('mialbum'); } } else await loadState();
