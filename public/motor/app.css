@@ -187,3 +187,17 @@ h1.t{font-size:22px;font-weight:800;margin:6px 0 12px}
 #toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translate(-50%,20px);background:#332c29;color:var(--cal);font-size:13px;font-weight:500;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .cargando{height:100%;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px}
+
+.extra{color:var(--oro);font-size:11px}
+.fila{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--lin)}
+.fila>i{width:30px;height:30px;border-radius:50%;flex:none}
+.fila div{flex:1;min-width:0}
+.fila b{display:block;font-size:13.5px}
+.fila span{display:block;font-size:12px;color:#bdb4ad;margin-top:2px;line-height:1.4}
+.fila button{flex:none;font-size:11px;font-weight:800;letter-spacing:.08em;border:1.5px solid #5a524d;border-radius:99px;padding:7px 12px}
+.fila button.on{background:var(--rosa);border-color:var(--rosa);color:#fff}
+.shb{position:absolute;left:12px;right:12px;top:calc(52px + env(safe-area-inset-top,0px));z-index:10;display:flex;gap:10px;align-items:center;text-align:left;background:#2a2523;border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:baja .35s cubic-bezier(.2,.8,.3,1.2);transition:.4s}
+.shb.fuera{transform:translateY(-140%);opacity:0}
+.shb>i{width:26px;height:26px;border-radius:50%;background:#3DF5A0;flex:none}
+.shb b{display:block;font-size:13px}.shb span{font-size:11.5px;color:#bdb4ad}
+@keyframes baja{from{transform:translateY(-140%)}}

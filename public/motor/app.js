@@ -10,6 +10,20 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const RAREZA = { C: 'Común', R: 'Rara', UR: 'Ultra Rara', M: 'Mística', L: 'Legendaria', UL: 'Ultra Legendaria' };
 const ORDEN_R = ['C', 'R', 'UR', 'M', 'L', 'UL'];
 const UNI = Object.fromEntries(UNIVERSOS.map(u => [u.n, u]));
+// Misiones de bienvenida (textos de la demo / hoja de trabajo). El servidor decide si se cumplió y entrega el premio.
+const MISIONES = [
+  ['Abre tu primer sobre', '1 sobre con una Mística segura', 'sobres'],
+  ['Abre tu 3.er sobre', '1 sobre', 'sobres'],
+  ['Abre tu 5.º sobre', '1 sobre y 12 Ɱ', 'sobres'],
+  ['Descubre una carta: toca «Descúbrelo» en cualquier carta', '1 sobre', 'album'],
+  ['Juega tu primer Reto del día', '1 sobre', 'retos'],
+  ['Gasta tu primer ámbar', '1 sobre', 'tienda'],
+  ['Abre un sobre de universo', '1 sobre con una Legendaria segura', 'tienda'],
+  ['Comparte tu resultado del Reto', '1 sobre', 'retos'],
+  ['Compra tu primer avance en el Mercado', '1 sobre', 'mercado'],
+  ['Llena 50 casillas de tu álbum', '1 sobre con una Ultra Legendaria segura', 'album']
+];
+const SEGURA = { M: 'una Mística segura', L: 'una Legendaria segura', UL: 'una Ultra Legendaria segura' };
 
 const IC = {
   sobres: '<path d="M6 5l1.5-1.5L9 5l1.5-1.5L12 5l1.5-1.5L15 5l1.5-1.5L18 5V20.5H6Z"/><path d="M6 8h12M6 17.5h12"/>',
@@ -62,6 +76,9 @@ function pintarHud() {
   $('#ambar').textContent = fmt(st.ambar);
   $('#amatista').textContent = fmt(st.amatista);
   $('#saldo').textContent = fmt(st.saldo_m);
+  $('#extra').textContent = st.extra ? '+' + st.extra : '';
+  const n = filasAvisos().filter(f => f.accion).length;
+  $('.bell').innerHTML = ic('bell', 22) + (n ? `<b>${n}</b>` : '');
   tic();
 }
 function restante() {
@@ -92,7 +109,6 @@ $('#hud').addEventListener('click', e => {
   if (b.dataset.go === 'menu') menu();
   if (b.dataset.go === 'avisos') avisos();
 });
-$('.bell').innerHTML = ic('bell', 22);
 
 function ir(tab) { location.hash = tab; }
 window.addEventListener('hashchange', () => { cerrarCapa(); render(); });
@@ -111,12 +127,13 @@ function pronto(k, t, p) { $('#view').innerHTML = `<div class="pronto">${ic(k, 4
 
 // ---------- inicio: sobres ----------
 function vistaSobres() {
-  const st = S.st, hay = st && st.reserve > 0, ms = restante();
+  const st = S.st, hay = st && (st.reserve > 0 || st.extra > 0), ms = restante();
   const est = [[12, 22], [86, 18], [8, 70], [90, 62], [78, 88], [20, 92]].map(([x, y], i) => `<span class="estrella" style="left:${x}%;top:${y}%;animation-delay:${i * .5}s">✦</span>`).join('');
   $('#view').innerHTML = `<div class="home">
     <div class="stage">${est}<div class="sobre" id="sobre"><img src="pa/sb-n.svg" alt="Sobre de Naturaleza"><div class="brillo"></div></div><div class="sombra"></div></div>
     ${hay ? `<button class="cta" id="abrir">ABRIR SOBRE</button>`
           : `<button class="cta" disabled>Próximo sobre en <span id="cta-time">${ms != null ? mmss(ms) : ''}</span></button>`}
+    ${hay && st.segura ? `<p class="nota">Tu próximo sobre trae ${SEGURA[st.segura]}</p>` : ''}
     <button class="lnk" id="vt">Ver tienda ›</button>
   </div>`;
   const sob = $('#sobre'), stg = $('.stage');
@@ -129,7 +146,7 @@ function vistaSobres() {
 
 // ---------- apertura ----------
 function apertura() {
-  if (!S.st || S.st.reserve < 1) return;
+  if (!S.st || (S.st.reserve < 1 && S.st.extra < 1)) return;
   const el = document.createElement('div');
   el.className = 'full';
   el.innerHTML = `<div class="picado top">${picadoTiras()}</div><div class="picado bot">${picadoTiras()}</div>
@@ -233,7 +250,7 @@ async function resumen(el, cartas, mTotal, refresco) {
     <div class="bars">${unis.map(u => { const t = total(u), n = tengo(u), col = UNI[u]?.c || '#E4007C'; return `<div class="bar"><div class="l">${esc(u)}<span>${n} / ${t}${nuevasU(u) ? ` · <em>+${nuevasU(u)}</em>` : ''}</span></div><div class="trk"><i style="width:${t ? n / t * 100 : 0}%;background:${col}"></i></div></div>`; }).join('')}</div>
    </div>
    <div class="pie"><button class="cta" id="ok">SIGUIENTE</button><button class="lnk" id="va">Ver en mi álbum ›</button></div>`;
-  const fin = dest => { el.remove(); if (dest) { location.hash = dest; } render(); };
+  const fin = dest => { el.remove(); if (dest) { location.hash = dest; } render(); setTimeout(banner, 400); };
   $('.x', el).onclick = () => fin();
   $('#ok', el).onclick = () => fin();
   $('#va', el).onclick = () => { const u = S.byId[cartas[0].id]?.universe; fin(u ? 'album/u/' + encodeURIComponent(u) : 'album'); };
@@ -242,6 +259,7 @@ async function resumen(el, cartas, mTotal, refresco) {
 // ---------- ficha «Descúbrelo» ----------
 function ficha(id) {
   const k = S.byId[id]; if (!k) return;
+  if (!S.descubrio) { S.descubrio = true; sb.rpc('marcar_descubrelo').then(() => cargarEstado()).then(() => banner()).catch(() => {}); }
   capa(`<div class="dim" data-cerrar></div><div class="sheet"><div class="grab"></div>
     <h3>${esc(k.name)}</h3><div class="sub">${esc(RAREZA[k.rarity])} · ${esc(k.universe)} › ${esc(k.theme)} · N.º ${esc(k.num)}</div>
     ${k.story ? `<p>${esc(k.story)}</p>` : ''}
@@ -328,11 +346,49 @@ function menu() {
   $('#layer').querySelectorAll('[data-pr]').forEach(a => a.onclick = () => toast('Esta sección llega muy pronto.'));
   $('#salir').onclick = async () => { await sb.auth.signOut(); location.replace('index.html'); };
 }
+function filasAvisos() {
+  const st = S.st, r = []; if (!st) return r;
+  if (st.mision) {
+    const [t, p, go] = MISIONES[st.mision - 1];
+    if (st.mision_ok) r.push({ c: '#3DF5A0', t: `¡Misión ${st.mision} de 10 cumplida!`, p: `${t}. Tu premio: ${p}.`, b: 'RECLAMAR', accion: 'reclamar' });
+    else r.push({ c: '#8a807a', t: `Misión ${st.mision} de 10`, p: `${t}. Premio: ${p}.`, b: 'VER', go });
+  }
+  if (st.reserve >= 6) r.push({ c: '#E8C272', t: 'Tu reserva está llena', p: 'Abre un sobre para que el reloj vuelva a correr.', b: 'ABRIR', go: 'sobres', accion: 'ver' });
+  return r;
+}
 function avisos() {
-  const st = S.st, lleno = st && st.reserve >= 6;
+  const r = filasAvisos();
   capa(`<div class="dim" data-cerrar></div><div class="sheet"><div class="grab"></div><h3>Notificaciones</h3>
-    ${lleno ? '<p><b>Tu reserva está llena.</b> Abre un sobre para que el reloj vuelva a correr.</p>' : '<p class="sub" style="margin:8px 0 16px">No tienes avisos nuevos.</p>'}
-    <button class="cta sec" data-cerrar>Cerrar</button></div>`);
+    ${r.length ? r.map((f, i) => `<div class="fila"><i style="background:${f.c}"></i><div><b>${esc(f.t)}</b><span>${esc(f.p)}</span></div><button data-f="${i}" class="${f.accion === 'reclamar' ? 'on' : ''}">${f.b}</button></div>`).join('') : '<p class="sub" style="margin:8px 0 16px">No tienes avisos nuevos.</p>'}
+    <button class="cta sec" data-cerrar style="margin-top:14px">Cerrar</button></div>`);
+  $('#layer').querySelectorAll('[data-f]').forEach(b => b.onclick = () => accionFila(r[+b.dataset.f], b));
+}
+async function accionFila(f, b) {
+  if (f.accion === 'reclamar') {
+    b.disabled = true;
+    const m = S.st.mision;
+    const { error } = await sb.rpc('reclamar_mision');
+    if (error) { toast('No se pudo reclamar. Intenta de nuevo.'); b.disabled = false; return; }
+    await cargarEstado();
+    document.querySelectorAll('.shb').forEach(e => e.remove());
+    toast(`Premio recibido: ${MISIONES[m - 1][1]}`);
+    cerrarCapa(); if (S.tab === 'sobres') render();
+    return;
+  }
+  cerrarCapa();
+  if (f.go === 'tienda') return toast('La tienda abre muy pronto.');
+  ir(f.go);
+}
+function banner() {
+  const st = S.st; if (!st || !st.mision || !st.mision_ok || $('.full') || banner.visto === st.mision) return;
+  banner.visto = st.mision;
+  const el = document.createElement('button');
+  el.className = 'shb';
+  el.innerHTML = `<i></i><div><b>¡Misión ${st.mision} de 10 cumplida!</b><span>Toca para reclamar tu premio</span></div>`;
+  el.onclick = () => { el.remove(); avisos(); };
+  $('#app').appendChild(el);
+  setTimeout(() => el.classList.add('fuera'), 3800);
+  setTimeout(() => el.remove(), 4300);
 }
 
 // ---------- arranque ----------
@@ -349,5 +405,6 @@ function avisos() {
     return;
   }
   render();
+  setTimeout(banner, 800);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) cargarEstado().catch(() => {}); });
 })();
