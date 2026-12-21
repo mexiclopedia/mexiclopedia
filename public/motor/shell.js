@@ -74,6 +74,9 @@ function url(k) {
     return 'r-ranking.html#a' + ST.ambar + '-m' + ST.amatista + '-r' + res() + '-n' + n + '-ow' + ownIds().join('~') +
       '-pn' + (prev ? Math.min(prev.n, n) : n) + '-pr' + (prev && RKL ? Math.max(prev.pos, RKL.pos) : RKL ? RKL.pos : 1);
   }
+  if (k === 'ajustes') return 'r-ajustes.html#a' + ST.ambar + '-m' + ST.amatista + '-r' + res() + '-pd0' +
+    (ST.ajustes ? '-st' + enc(JSON.stringify(ST.ajustes)) : '') + '-un' + enc(ST.username || 'jugador') + '-em' + enc(EMAIL);
+  if (k === 'codigos') return 'r-codigos.html#a' + ST.ambar + '-m' + ST.amatista + '-r' + res() + '-ow' + ownIds().join('~');
   if (k === 'mialbum') return 'r-mialbum.html#demo-o0-am' + ST.ambar + '-m' + ST.amatista + '-rs' + res() + '-ow' + ownIds().join('~');
   if (k === 'album') {
     const c = RES ? RES.cartas : [];
@@ -105,6 +108,7 @@ function preload(k) { // carga la pantalla siguiente en el iframe oculto (como l
   const n = fr[1 - fi]; n.onload = null; n.src = url(k) + '&t=' + Date.now(); PRE = n;
 }
 
+let EMAIL = '';
 let MKD = null; window.MKD = null; let RKL = null; window.RKL = null;
 const MKERR = { saldo_insuficiente: 'No te alcanza el saldo', ya_la_tienes: 'Ya tienes esta carta', precio_vencido: 'Pasó el minuto · vuelve a ver el precio', mercado_cerrado: 'El Mercado ya cerró · abre a las 9:00' };
 async function toMercado() {
@@ -143,7 +147,7 @@ async function toAbrirUni(ix) { // sobre de universo (40 ámbar 1 al día, o el 
   PACK.uix = ix; go('abrir');
 }
 const PAGO = { 'buy:u': 1, 'buy:s1': 1, 'tienda:amatista': 1 }; // se pagan con amatista: pagos aún no conectados
-const PRONTO = { codigos: 1, amigos: 1, ajustes: 1, 'tienda:amatista': 1, 'buy:s1': 1 };
+const PRONTO = { amigos: 1, 'tienda:amatista': 1, 'buy:s1': 1 };
 
 window.addEventListener('message', async e => {
   const m = e.data; if (typeof m !== 'string') return;
@@ -177,6 +181,12 @@ window.addEventListener('message', async e => {
   if (m === 'mercado') { toMercado(); return; }
   if (m === 'como' || m === 'prob' || m === 'legal') { go(m); return; }
   if (m === 'rk:back') { toInicio(); return; }
+  if (m === 'codigos') { try { await refresh(); window.CDH = await rpc('mis_codigos'); } catch (_) { toast('Sin conexión'); return; } go('codigos'); return; }
+  if (m.indexOf('cd:card:') === 0) { refresh().catch(() => {}); return; } // el servidor ya entregó la carta o el sobre
+  if (m === 'ajustes') { await refresh().catch(() => {}); go('ajustes'); return; }
+  if (m.indexOf('aj:st:') === 0) { try { await rpc('guardar_ajustes', { a: JSON.parse(m.slice(6)) }); await loadState(); } catch (_) { toast('No se pudo guardar'); } return; }
+  if (m === 'aj:out') { await sb.auth.signOut().catch(() => {}); location.replace('index.html'); return; }
+  if (m === 'aj:del') { try { await rpc('borrar_cuenta'); } catch (_) { toast('No se pudo borrar la cuenta'); return; } await sb.auth.signOut().catch(() => {}); location.replace('index.html'); return; }
   if (m === 'perfil' || m === 'ranking') { try { await refresh(); RKL = window.RKL = await rpc('ranking_lista'); } catch (_) { toast('Sin conexión'); return; } go(m); return; }
   if (m.indexOf('rk:seen:') === 0) { try { localStorage.setItem('mxrk', JSON.stringify({ n: RKL ? RKL.cartas : +m.slice(8), pos: RKL ? RKL.pos : 1 })); } catch (_) {} return; }
   if (m.indexOf('pf:un:') === 0) {
@@ -212,8 +222,9 @@ function next() {
 (async () => {
   const { data } = await sb.auth.getSession();
   if (!data || !data.session) { location.replace('index.html'); return; }
+  EMAIL = (data.session.user && data.session.user.email) || '';
   try { await refresh(); await prepare(); }
-  catch (e) { carga.textContent = 'No se pudo cargar tu partida. Recarga la página.'; return; }
+  catch (e) { carga.textContent = /cuenta_borrada/.test(e.message) ? 'Esta cuenta está en proceso de borrarse.' : 'No se pudo cargar tu partida. Recarga la página.'; return; }
   go('inicio');
   setInterval(() => { if (STEP === 'inicio' && ST && ST.next_at && clk() === 0) toInicio(); }, 15000);
 })();

@@ -4,8 +4,8 @@
 import re, sys
 ROOT = '/home/user/repo/public/'
 PAGES = sys.argv[1:] or ['escena.html', 'album.html', 'mialbum.html', 'wrapped.html', 'retos-app.html', 'tienda-app.html', 'mercado-app.html',
-                         'como-app.html', 'prob-app.html', 'legal-app.html', 'perfil-app.html', 'ranking-app.html']
-SIN_CARTAS = {'retos-app.html', 'mercado-app.html', 'como-app.html', 'prob-app.html', 'legal-app.html'}  # páginas sin vpool.js ni bloque CIFRAS
+                         'como-app.html', 'prob-app.html', 'legal-app.html', 'perfil-app.html', 'ranking-app.html', 'ajustes-app.html', 'codigos-app.html']
+SIN_CARTAS = {'retos-app.html', 'mercado-app.html', 'como-app.html', 'prob-app.html', 'legal-app.html', 'ajustes-app.html', 'codigos-app.html'}  # páginas sin vpool.js ni bloque CIFRAS
 # Cambios por página: datos reales en lugar de los de ejemplo
 UN = "((location.hash.match(/-un[A-Za-z0-9_.%]*/)||[''])[0])+((location.hash.match(/-rk\\d+-pop\\d+(-dt[^-&/]*)?/)||[''])[0])"
 PATCH = {
@@ -72,6 +72,49 @@ PATCH = {
      "+(RK.siguiente?'<div class=\"next\">'+av('@'+RK.siguiente.u,1)+'<span>Te falta <b>'+RK.siguiente.falta+(RK.siguiente.falta==1?' carta':' cartas')+'</b> para pasar a @'+RK.siguiente.u+'</span><span class=\"go\" id=\"goSob\">Abrir sobre</span></div>':'')"),
     (">Los 3 primeros</div>", ">'+(TOP.length<3?'Los primeros':'Los 3 primeros')+'</div>"),
     ("document.getElementById('goSob').onclick=function(){send('home')};", "var gs=document.getElementById('goSob');if(gs)gs.onclick=function(){send('home')};"),
+  ],
+  'ajustes-app.html': [
+    ('<head>', '<head><script>function AJH(k){return decodeURIComponent((location.hash.match(new RegExp("-"+k+"([A-Za-z0-9_.%]*)"))||[0,""])[1])}</script>'),
+    # cuenta real: @usuario y correo; se entra con enlace al correo (sin contraseña)
+    ("<div><b>@ajolote_viajero</b><small>tu@correo.mx</small></div>", "<div><b>@'+AJH('un')+'</b><small>'+AJH('em')+'</small></div>"),
+    ("<div class=\"aj-f\"><label>Correo</label><div>tu@correo.mx</div></div>", "<div class=\"aj-f\"><label>Correo</label><div>'+AJH('em')+'</div></div>"),
+    ("<div class=\"aj-f\"><label>Contraseña</label><div>••••••••••</div></div>", ""),
+    ("<p>En la versión final aquí cambias tu correo y tu contraseña.</p>", "<p>No usas contraseña: cada vez que entras te mandamos un enlace a este correo. Para cambiar de correo, escríbenos.</p>"),
+    ("En la demo los pagos son simulados.", "Los pagos llegan muy pronto: por ahora no hay compras."),
+    ("toast('En la demo la sesión sigue abierta')", "send('aj:out')"),
+    ("<p>Se borran para siempre tu colección, tu ámbar, tu amatista y tus amigos. No se puede deshacer.</p>", "<p>Se borran para siempre tu colección, tu ámbar, tu amatista y tus amigos. Tu cuenta se cierra ahora y se borra por completo en un plazo de 30 días. No se puede deshacer.</p>"),
+    ("toast('En la demo no se borra nada')", "send('aj:del')"),
+    ("Versión demo 0.9", "Versión 1.0 · prueba privada"),
+    ("row('Correo y contraseña'", "row('Correo'"),
+    ("<h4>Correo y contraseña</h4>", "<h4>Tu correo</h4>"),
+    ("<div class=\"aj-f\"><label>Correo de ayuda</label><div>ayuda@mexiclopedia.mx</div></div>", "<div class=\"aj-f\"><label>Correo de ayuda</label><div>Llega con el dominio oficial, muy pronto</div></div>"),
+  ],
+  'codigos-app.html': [
+    ('<script src="bo-real.js"></script>', '<script src="bo-real.js"></script><script src="codigos-real.js"></script>'),
+    # sin códigos de ejemplo: los revisa el servidor; el historial viene de mis_codigos
+    ("if(window.BOCODES){var _bc=BOCODES();if(_bc)CODES=_bc}", "CODES={};if(window.CDINIT)CDINIT(CODES,USED);"),
+    ("+'<div class=\"tip\">Códigos para probar: '", "+'<div class=\"tip\" style=\"display:none\">Códigos para probar: '"),
+    ("function redeem(code){cin.blur();var c=CODES[code];", "function redeem(code){cin.blur();var c;"),
+    ("setTimeout(function(){bt.classList.remove('ld');bt.textContent='Canjear';",
+     "CDVER(code,CODES,function(){c=CODES[code];bt.classList.remove('ld');bt.textContent='Canjear';"),
+    ("valid(code,c)},650)}", "valid(code,c)},function(){bt.classList.remove('ld');bt.textContent='Canjear';toast('Sin conexión · intenta de nuevo')})}"),
+    ("por ejemplo XOCH-2026.", "por ejemplo ABCD-1234."),
+    ("var u=USED.filter(function(x){return x.c==code})[0];", "var u=c.used||USED.filter(function(x){return x.c==code})[0];"),
+    # el premio lo da el servidor; la carta que sale se revela con el sobre de regalo de la demo
+    ("s.querySelector('#op').onclick=function(){use(code);closeSheet();\n"
+     "  if(c.kind=='carta')setTimeout(function(){send('cd:gift:'+c.card+':'+c.who)},250);\n"
+     "  else if(c.kind=='sobre')setTimeout(function(){send('buy:u'+c.u)},250);",
+     "function srv(fn){var b=s.querySelector('#op'),b2=s.querySelector('#lt');if(b.disabled)return;b.disabled=true;if(b2)b2.disabled=true;"
+     "CDUSE(code,function(r){use(code);closeSheet();fn(r)},function(){b.disabled=false;if(b2)b2.disabled=false;toast('No se pudo canjear · intenta de nuevo')})}\n"
+     " s.querySelector('#op').onclick=function(){srv(function(r){\n"
+     "  if(c.kind=='carta'){var k=r.carta;CARD[k.id]={n:k.nombre,r:CDRN[k.rareza]||'',v:r.valor,rc:CDRC[k.rareza]||'#fff'};if(r.repetida)OWN[k.id]=1;c.card=k.id;setTimeout(function(){gift(c)},250)}\n"
+     "  else if(c.kind=='sobre')setTimeout(function(){send('open:s')},250);"),
+    ("else{send('cd:amt:'+c.n);celebrate(c,'hM',AT,AT+c.n);AT+=c.n}};", "else{send('cd:amt:'+c.n);celebrate(c,'hM',AT,AT+c.n);AT+=c.n}})};"),
+    ("if(lt)lt.onclick=function(){use(code);send('cd:pend:u'+c.u);closeSheet();toast('Guardado en «Por abrir»')}}",
+     "if(lt)lt.onclick=function(){srv(function(){send('cd:card:');toast('Guardado · lo abres desde el inicio')})}}"),
+    ("<p class=\"sm\">Queda en «Por abrir», en el inicio.</p>", "<p class=\"sm\">Se suma a tus sobres del inicio.</p>"),
+    # el escáner de QR (cámara) llega después
+    ("$('#scan').onclick=function(){var v=", "$('#scan').onclick=function(){toast('El escáner de QR llega muy pronto')};$('#scan').onclick0=function(){var v="),
   ],
   'mercado-app.html': [
     ('<script src="bo-real.js"></script>', '<script src="bo-real.js"></script><script src="mercado-real.js"></script>'),
