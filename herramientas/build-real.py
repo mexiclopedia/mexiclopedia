@@ -10,6 +10,15 @@ SIN_CARTAS = {'retos-app.html', 'mercado-app.html', 'como-app.html', 'prob-app.h
 UN = "((location.hash.match(/-un[A-Za-z0-9_.%]*/)||[''])[0])+((location.hash.match(/-rk\\d+-pop\\d+(-dt[^-&/]*)?/)||[''])[0])"
 PATCH = {
   'album.html': [("src=\"wrapped.html#inapp'", "src=\"r-wrapped.html#inapp'"),
+                 # casillas de la página del tema = cartas reales del tema (orden N.º); las que ya tienes muestran su foto (Luis 21/12)
+                 ('<head>', '<head><script>function RSLOTS(c,i){var H=location.hash,ow={},nw=((H.match(/-nw([a-z0-9!~]*)/)||[0,""])[1]).split("~"),v=VP[c.img];'
+                  '((H.match(/-ow([v0-9~]+)/)||[0,""])[1]).split("~").forEach(function(x){if(x&&nw.indexOf(x)<0)ow[x]=1});'
+                  'var L=Object.keys(VP).filter(function(id){var x=VP[id];return x.u==v.u&&x.s==v.s&&x.r<6}).sort(function(a,b){return +VP[a].n-VP[b].n}),'
+                  'p=L.indexOf(c.img),a=Math.max(0,Math.min(p-c.pos,L.length-NS)),o="";'
+                  'L.slice(a,a+NS).forEach(function(id){var n=VP[id].n;if(id==c.img)o+=\'<div class="s e tg\'+i+\'">\'+n+"</div>";'
+                  'else if(ow[id]||CD.some(function(x,j){return j<i&&x.img==id}))o+=\'<div class="s o"><img src="cartas/\'+id+\'.webp" alt=""></div>\';'
+                  'else o+=\'<div class="s e">\'+n+"</div>"});return o}</script>'),
+                 ("var U=D.U[c.u],r=rnd(31+i*7),o='';for(var k=0;k<NS;k++){", "var U=D.U[c.u],r=rnd(31+i*7),o='';if(window.VP&&VP[c.img]&&c.u!=TPA)o=RSLOTS(c,i);else for(var k=0;k<NS;k++){"),
                  ("((location.hash.match(/-dw[v0-9~]+/)||[''])[0])+'/*RSALDO*/", "((location.hash.match(/-dw[v0-9~]+/)||[''])[0])+" + UN + "+'/*RSALDO*/")],
   'wrapped.html': [('<head>', '<head><script>function WUN(){return decodeURIComponent((location.hash.match(/-un([A-Za-z0-9_.%]*)/)||[0,"jugador"])[1])}'
                     # probabilidad real de que salga UNA carta concreta en un sobre (hoja: cartas 1-3 C, carta 4 R80/UR20, carta 5 UR37 M36.5 L21 UL4.5)
