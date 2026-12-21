@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#1B1817">
+<title>Mexiclopedia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@600&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app/app.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <button class="hav" data-go="menu" aria-label="Mi perfil"><img src="cartas/avatar.webp" alt=""></button>
+    <div class="grp">
+      <span class="res"><span class="pp" id="pips"></span><b id="timer">--:--</b></span><u></u>
+      <span class="cv" title="Ámbar"><i class="ic-amb"></i><b id="ambar">0</b></span><u></u>
+      <span class="cv" title="Amatista"><i class="ic-ama"></i><b id="amatista">0</b></span><u></u>
+      <span class="cv m" title="Saldo del Mercado"><i class="ic-m">Ɱ</i><b id="saldo">0</b></span>
+    </div>
+    <button class="bell" data-go="avisos" aria-label="Notificaciones"></button>
+  </header>
+  <main id="view"></main>
+  <nav id="tabs"></nav>
+</div>
+<div id="layer"></div>
+<div id="toast"></div>
+<script type="module" src="app/app.js"></script>
+</body>
+</html>

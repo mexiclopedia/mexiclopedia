@@ -46,18 +46,9 @@ button:disabled{opacity:.5}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script>
-var KEYS=['mxsave','mxpl','mxth1','mxst','mxz','mxpc'];
 var sb=supabase.createClient(MX_CONFIG.supabaseUrl,MX_CONFIG.supabaseAnonKey);
 var msg=document.getElementById('msg'),entering=false;
-async function enter(ses){
-  if(entering)return;entering=true;msg.textContent='Cargando tu partida…';
-  var r=await sb.from('player_state').select('data').eq('user_id',ses.user.id).maybeSingle();
-  if(r.error){msg.textContent='No pudimos cargar tu partida. Intenta de nuevo.';entering=false;return}
-  KEYS.forEach(function(k){localStorage.removeItem(k)});
-  if(r.data&&r.data.data&&Object.keys(r.data.data).length){var d=r.data.data;Object.keys(d).forEach(function(k){if(KEYS.indexOf(k)>=0)localStorage.setItem(k,d[k])})}
-  else{localStorage.setItem('mxz','1');await sb.from('player_state').upsert({user_id:ses.user.id,data:{mxz:'1'}})}
-  location.replace('juego.html');
-}
+function enter(ses){if(entering)return;entering=true;msg.textContent='Cargando tu partida…';location.replace('app.html')}
 sb.auth.onAuthStateChange(function(ev,ses){if(ses)enter(ses)});
 document.getElementById('f1').onsubmit=async function(e){
   e.preventDefault();var b=document.getElementById('b1');b.disabled=true;msg.textContent='';
