@@ -35,16 +35,16 @@ async function state() {
 function login() {
   tabs.hidden = true; saldo.textContent = '';
   app.innerHTML = `<h2>Entra a Mexiclopedia</h2>
-    <p class="muted">Te mandamos un código a tu correo. Sin contraseña.</p>
-    <form id="f1"><input type="email" id="em" required placeholder="tu@correo.com"><button>Recibir código</button></form>
-    <form id="f2" hidden><input inputmode="numeric" id="cd" required placeholder="Código de 6 cifras"><button>Entrar</button></form>
+    <p class="muted">Te mandamos un enlace a tu correo para entrar. Sin contraseña.</p>
+    <form id="f1"><input type="email" id="em" required placeholder="tu@correo.com"><button>Recibir enlace</button></form>
+    <form id="f2" hidden><p class="muted">Abre el enlace del correo en este mismo teléfono. Si en vez de enlace te llegó un código, escríbelo aquí:</p><input inputmode="numeric" id="cd" required placeholder="Código"><button>Entrar</button></form>
     <p id="msg" class="muted"></p>`;
   const msg = app.querySelector('#msg');
   app.querySelector('#f1').onsubmit = async e => {
     e.preventDefault();
-    const { error } = await sb.auth.signInWithOtp({ email: em.value.trim() });
+    const { error } = await sb.auth.signInWithOtp({ email: em.value.trim(), options: { emailRedirectTo: location.origin } });
     if (error) { msg.textContent = error.message; return; }
-    e.target.hidden = true; app.querySelector('#f2').hidden = false; msg.textContent = 'Revisa tu correo.';
+    e.target.hidden = true; app.querySelector('#f2').hidden = false; msg.textContent = 'Listo, revisa tu correo (y la carpeta de spam).';
   };
   app.querySelector('#f2').onsubmit = async e => {
     e.preventDefault();
