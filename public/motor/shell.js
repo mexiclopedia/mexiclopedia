@@ -1,0 +1,135 @@
+// Mexiclopedia · shell del juego real.
+// Muestra las pantallas validadas de la demo (r-escena, r-album, r-mialbum) en dos iframes
+// y les da los datos reales del servidor (Supabase). Toda regla de azar y saldo vive en el servidor.
+const C = window.MX_CONFIG || {};
+const sb = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey);
+const fr = [document.getElementById('fa'), document.getElementById('fb')];
+const carga = document.getElementById('carga');
+const aviso = document.getElementById('aviso');
+let fi = 0, cur = null, STEP = '', PRE = null;
+let ST = null;          // my_state
+let OWN = {};           // card_id -> qty
+let PACK = null;        // sobre preparado {cartas, nf, mc, fuente}
+let RES = null;         // resultado de confirmar_sobre
+let skew = 0;           // reloj servidor - reloj local (ms)
+let busy = false;
+let RK = null;          // mi_ranking
+const enc = x => encodeURIComponent(String(x)).replace(/-/g, '%2D').replace(/!/g, '%21');
+
+function toast(t) { aviso.textContent = t; aviso.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => aviso.classList.remove('on'), 2200); }
+async function rpc(n, a) { const { data, error } = await sb.rpc(n, a || {}); if (error) throw new Error(error.message); return data; }
+
+async function loadState() {
+  ST = await rpc('my_state');
+  skew = new Date(ST.server_now).getTime() - Date.now();
+}
+async function loadOwn() {
+  const { data, error } = await sb.from('collection').select('card_id,qty');
+  if (error) throw new Error(error.message);
+  OWN = {}; (data || []).forEach(r => { OWN[r.card_id] = r.qty; });
+}
+async function prepare() { PACK = await rpc('preparar_sobre'); if (!PACK || !PACK.fuente) PACK = null; }
+
+const ownIds = () => Object.keys(OWN).filter(k => window.VP ? VP[k] : true);
+const res = () => (ST ? ST.reserve + (ST.extra || 0) : 0);
+function clk() { if (!ST || !ST.next_at) return -1; return Math.max(0, Math.round((new Date(ST.next_at).getTime() - (Date.now() + skew)) / 1000)); }
+function shState() {
+  const mi = ST && ST.mision;
+  return JSON.stringify({ clk: clk(), own: ownIds().length, sal: ST ? ST.saldo_m : 0, amb: ST ? ST.ambar : 0, amt: ST ? ST.amatista : 0,
+    soc: false, res: res(), gx: 0, rd: '', rnt: '', pend: 0, rfp: 0, step: STEP, ag: '', nof: [], mk: {}, ud: false,
+    ms: { i: mi || 0, ok: !!(mi && ST.mision_ok), k: 7, kok: false } });
+}
+function base() { return '-a' + ST.ambar + '-m' + ST.amatista + '-pva-ow' + ownIds().join('~'); }
+function packH() { return PACK ? '-c6-dw' + PACK.cartas.join('~') + '-nf' + PACK.nf + '-mc' + PACK.mc : ''; }
+function url(k) {
+  const sm = '-sm' + (ST.saldo_m || 0);
+  if (k === 'inicio') return 'r-escena.html#demo-r' + res() + base() + sm + packH();
+  if (k === 'abrir') return 'r-escena.html#demo-r' + res() + base() + sm + packH().replace(/(-mc\d+)/, '$1') + '-ga';
+  if (k === 'mialbum') return 'r-mialbum.html#demo-o0-am' + ST.ambar + '-m' + ST.amatista + '-rs' + res() + '-ow' + ownIds().join('~');
+  if (k === 'album') {
+    const c = RES ? RES.cartas : [];
+    const nn = c.filter(x => x.nueva).length, rn = c.length - nn, rv = c.reduce((a, x) => a + (x.m || 0), 0);
+    return 'r-album.html#demo' + base() + '-r' + res() + '-aw-rq' + nn + '.' + rn + '.' + rv + '.' + (ST.saldo_m || 0) +
+      '-nw' + c.filter(x => x.nueva).map(x => x.id).join('~') + '-dw' + c.map(x => x.id).join('~') + '-un' + enc(ST.username || 'jugador') + rkH();
+  }
+  return null;
+}
+
+function rkH() {
+  if (!RK) return '';
+  return '-rk' + RK.pos + '-pop' + RK.pop + (RK.temas && RK.temas.length ? '-dt' + RK.temas.map(t => enc(t.u) + '!' + enc(t.t) + '!' + t.top).join('~') : '');
+}
+function swapTo(n, start) {
+  const o = cur; n.classList.add('on'); if (o && o !== n) o.classList.remove('on'); cur = n; fi = fr.indexOf(n);
+  if (start) { try { n.contentWindow.postMessage('start', '*'); } catch (e) {} }
+  carga.classList.add('fuera');
+  setTimeout(() => { if (o && o !== n && !o.classList.contains('on') && o !== PRE) o.src = 'about:blank'; }, 600);
+}
+function go(k) {
+  const u = url(k); if (!u) { toast('Muy pronto en el juego'); return; }
+  STEP = k; PRE = null;
+  const n = fr[1 - fi];
+  n.onload = () => { n.onload = null; swapTo(n, k === 'album'); };
+  n.src = u + '&t=' + Date.now();
+}
+function preload(k) { // carga la pantalla siguiente en el iframe oculto (como la demo)
+  const n = fr[1 - fi]; n.onload = null; n.src = url(k) + '&t=' + Date.now(); PRE = n;
+}
+
+async function refresh() { await Promise.all([loadState(), loadOwn()]); }
+async function toInicio() { try { await refresh(); await prepare(); } catch (e) { toast('Sin conexión, intenta de nuevo'); } go('inicio'); }
+async function toAbrir() {
+  try { await refresh(); await prepare(); } catch (e) { toast('Sin conexión'); return; }
+  if (!PACK) { toast('No tienes sobres por ahora'); go('inicio'); return; }
+  go('abrir');
+}
+
+const PRONTO = { retos: 1, mercado: 1, tienda: 1, perfil: 1, ranking: 1, codigos: 1, amigos: 1, ajustes: 1, como: 1, 'tienda:amatista': 1, 'buy:s1': 1 };
+
+window.addEventListener('message', async e => {
+  const m = e.data; if (typeof m !== 'string') return;
+  if (m === 'shell:hi') { try { e.source.postMessage('shell:' + shState(), '*'); } catch (_) {} return; }
+  if (m === 'ms:d') { rpc('marcar_descubrelo').then(loadState).catch(() => {}); return; }
+  if (m === 'ms:s') { rpc('marcar_compartido').then(loadState).catch(() => {}); return; }
+  if (m === 'ms:c') {
+    try { await rpc('reclamar_mision'); toast('¡Premio recibido!'); } catch (x) { toast('Aún no completas esta misión'); return; }
+    if (STEP === 'inicio' || STEP === 'mialbum') { if (STEP === 'inicio') toInicio(); else { await refresh(); go('mialbum'); } } else await loadState();
+    return;
+  }
+  if (cur && e.source !== cur.contentWindow) return;
+  if (m === 'stage:abrir') { STEP = 'abrir'; return; }
+  if (m === 'stage:cartas') {
+    if (busy) return; busy = true;
+    try { RES = await rpc('confirmar_sobre'); PACK = null; await refresh(); RK = await rpc('mi_ranking').catch(() => null); STEP = 'cartas'; preload('album'); }
+    catch (x) { RES = null; toast(x.message === 'sin_sobres' ? 'No tienes sobres por ahora' : 'No se pudo guardar el sobre'); }
+    finally { busy = false; }
+    return;
+  }
+  if (m === 'next') {
+    if (STEP === 'cartas' || STEP === 'abrir') {
+      if (busy) { const w = setInterval(() => { if (!busy) { clearInterval(w); next(); } }, 120); return; }
+      next(); return;
+    }
+    toInicio(); return;
+  }
+  if (m === 'home') { toInicio(); return; }
+  if (m === 'album') { await refresh().catch(() => {}); go('mialbum'); return; }
+  if (m === 'again' || m === 'pay') { if (STEP === 'album') toAbrir(); return; }
+  if (m.indexOf('earn:') === 0 || m.indexOf('rn:') === 0 || m.indexOf('pend:') === 0 || m === 'cmp-done') return;
+  if (PRONTO[m]) { toast('Muy pronto en el juego'); return; }
+});
+function next() {
+  if (!RES) { toInicio(); return; }
+  STEP = 'album';
+  if (PRE) { const n = PRE; PRE = null; if (n.contentDocument && n.contentDocument.readyState === 'complete') swapTo(n, true); else n.onload = () => { n.onload = null; swapTo(n, true); }; }
+  else go('album');
+}
+
+(async () => {
+  const { data } = await sb.auth.getSession();
+  if (!data || !data.session) { location.replace('index.html'); return; }
+  try { await refresh(); await prepare(); }
+  catch (e) { carga.textContent = 'No se pudo cargar tu partida. Recarga la página.'; return; }
+  go('inicio');
+  setInterval(() => { if (STEP === 'inicio' && ST && ST.next_at && clk() === 0) toInicio(); }, 15000);
+})();

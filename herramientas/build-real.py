@@ -1,0 +1,43 @@
+# Copias «r-*.html» de las pantallas de la demo para el juego real:
+# - vpool.js → vpool-real.js (cartas reales)   - bloque CIFRAS → cifras-real.js (cifras reales)
+# - bo-game.js → bo-real.js (mismo puente de avisos/misiones, sin leer los datos simulados del back office)
+import re, sys
+ROOT = '/home/user/repo/public/'
+PAGES = sys.argv[1:] or ['escena.html', 'album.html', 'mialbum.html', 'wrapped.html']
+# Cambios por página: datos reales en lugar de los de ejemplo
+UN = "((location.hash.match(/-un[A-Za-z0-9_.%]*/)||[''])[0])+((location.hash.match(/-rk\\d+-pop\\d+(-dt[^-&/]*)?/)||[''])[0])"
+PATCH = {
+  'album.html': [("src=\"wrapped.html#inapp'", "src=\"r-wrapped.html#inapp'"),
+                 ("((location.hash.match(/-dw[v0-9~]+/)||[''])[0])+'/*RSALDO*/", "((location.hash.match(/-dw[v0-9~]+/)||[''])[0])+" + UN + "+'/*RSALDO*/")],
+  'wrapped.html': [('<head>', '<head><script>function WUN(){return decodeURIComponent((location.hash.match(/-un([A-Za-z0-9_.%]*)/)||[0,"jugador"])[1])}'
+                    # probabilidad real de que salga UNA carta concreta en un sobre (hoja: cartas 1-3 C, carta 4 R80/UR20, carta 5 UR37 M36.5 L21 UL4.5)
+                    'function WDT(){var L=["Arte","Deportes","Naturaleza","Internet y cultura pop","Sabores y hogar","Genio mexicano","Música","Patrimonio y cultura","Cine","Oficios","Televisión","Historia","Mitos y leyendas"],m=location.hash.match(/-dt([^-&/]*)/);'
+                    'return m&&m[1]?m[1].split("~").map(function(x){var q=x.split("!").map(decodeURIComponent);return [L.indexOf(q[0]),q[1],q[0],"Top "+q[2]+" %"]}):[]}'
+                    'function WPRF(){var n=[0,0,0,0,0,0];for(var k in VP)if(VP[k].r<6)n[VP[k].r]++;var e=[3,.8,.57,.365,.21,.045];'
+                    'return e.map(function(x,i){var v=n[i]?x/n[i]*100:0;return (v>=1?v.toFixed(1):v.toFixed(2)).replace(".0",".0")+" %"})}</script>'),
+                   ("var PR=['0.15 %','0.08 %','0.06 %','0.05 %','0.03 %','0.01 %']", "var PR=WPRF()"),
+                   ('@ajolote_viajero', "@'+WUN()+'"),
+                   ("'<div class=\"xsub\"><span class=\"xl\">Donde más destaco</span>'+[[6,'Pop y balada','Música','Top 3 %'],[2,'Mamíferos','Naturaleza','Top 8 %'],[4,'Platillos','Sabores y hogar','Top 15 %']].map(",
+                    "(WDT().length?'<div class=\"xsub\"><span class=\"xl\">Donde más destaco</span>':'<div>')+WDT().map(")],
+}
+for p in PAGES:
+    s = open(ROOT + p, encoding='utf8').read()
+    n0 = len(s)
+    assert s.count('<script src="vpool.js"></script>') == 1, p
+    s = s.replace('<script src="vpool.js"></script>', '<script src="vpool-real.js"></script>')
+    s = s.replace('<script src="bo-game.js"></script>', '<script src="bo-real.js"></script>')
+    m = re.search(r'<script id="CIFRAS">(.*?)</script>', s, flags=re.S)
+    assert m, p
+    tail = m.group(1)[m.group(1).rfind('nf:nf}})();') + 11:]  # código propio de la página que va después de CIF
+    s = s[:m.start()] + '<script src="cifras-real.js"></script>' + ('<script>' + tail + '</script>' if tail.strip() else '') + s[m.end():]
+    s = s.replace('<head>', '<head><!-- copia generada por herramientas/build-real.py: no editar a mano -->', 1)
+    for a, b in PATCH.get(p, []):
+        assert a in s, (p, a)
+        s = s.replace(a, b)
+    open(ROOT + 'r-' + p, 'w', encoding='utf8').write(s)
+    print(p, n0, '→', len(s))
+
+b = open(ROOT + 'bo-game.js', encoding='utf8').read()
+assert "W.BOdata=function(){return J('mxbo',null)}" in b
+b = b.replace("W.BOdata=function(){return J('mxbo',null)}", "W.BOdata=function(){return null}")
+open(ROOT + 'bo-real.js', 'w', encoding='utf8').write('/* generado por herramientas/build-real.py desde bo-game.js: sin datos simulados */\n' + b)
