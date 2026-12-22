@@ -21,6 +21,11 @@ PATCH = {
                  ("pc.width=ENG.CW*dpr;pc.height=ENG.CH*dpr;",
                   "ENG.fit(RR.offsetWidth,RR.offsetHeight);pc.width=ENG.CW*dpr;pc.height=ENG.CH*dpr;"),
                  ("var tw=262/360*W,tcx", "var tw=262*Math.min(W/360,H/780),tcx"),
+                 # computadora: los fondos y efectos de las cartas especiales llenan toda la ventana (Luis 22/12), dibujados a ese tamaño sin estirarse
+                 ("s0=(262*.74*1.12*kx)/SW.offsetWidth", "s0=(262*.74*1.12*Math.min(kx,ky))/SW.offsetWidth"),
+                 ("s=Math.max(14,w/26);", "s=Math.max(14,Math.min(w,520)/26);"),
+                 ("fw=Math.max(70,w/5)", "fw=Math.max(70,Math.min(w,520)/5)"),
+                 ("function setMat(L){", "window.addEventListener('resize',function(){if(!M.w||M.w===R.clientWidth)return;var on=[3,4,5,6].filter(function(k){return M[k]&&M[k].classList.contains('on')})[0];M.w=0;drawMats();if(on){M[on].style.transition='none';setMat(on);M[on].offsetWidth;M[on].style.transition=''}});function setMat(L){"),
                  # pista de rareza en el canto: Mística, Legendaria y Ultra Legendaria se reconocen por su borde al inclinar el mazo (regla 03/12, colores vigentes; Luis 22/12)
                  ('</head>', '<style>#R .rc[data-r="3"]::before,#R .rc[data-r="4"]::before,#R .rc[data-r="5"]::before{content:"";position:absolute;inset:-4px;border-radius:6.5%;transform:translateZ(-1px);pointer-events:none;transition:opacity .3s}#R .rc[data-r="3"]::before{background:linear-gradient(135deg,#F0B23A,#E4007C 55%,#F0B23A);box-shadow:0 0 22px rgba(228,0,124,.75)}#R .rc[data-r="4"]::before{background:linear-gradient(135deg,#d8dbe0,#3a3532 40%,#8c857e 70%,#e9ebee);box-shadow:0 0 20px rgba(220,225,232,.6)}#R .rc[data-r="5"]::before{background:linear-gradient(135deg,#3FB8B0,#d9b36a 50%,#3FB8B0);box-shadow:0 0 24px rgba(63,184,176,.8)}#R .rc.top::before{opacity:0}</style></head>'),
   ],
