@@ -321,6 +321,7 @@ window.addEventListener('message', async e => {
   if (m.indexOf('mk:err:') === 0) { toast(MKERR[m.slice(7)] || 'No se pudo completar la orden'); if (/precio_vencido|mercado_cerrado/.test(m)) toMercado(); return; }
   if (m.indexOf('mk:') === 0) return;
   if (m === 'retos') { await refresh().catch(() => {}); go('retos'); return; }
+  if (m === 'buy:s1') { await refresh().catch(() => {}); go('tienda'); return; } // «¿Sin sobres? Consíguelos en la Tienda» (Luis 22/12)
   if (m === 'tienda' || m.indexOf('tienda:') === 0 && !PAGO[m]) { await refresh().catch(() => {}); go('tienda'); return; }
   if (m.indexOf('buy:ua') === 0 || m.indexOf('buy:fu') === 0) { toAbrirUni(+m.slice(6)); return; }
   if (PAGO[m] || /^buy:(u\d|p:)/.test(m)) { toast('Los pagos con amatista llegan muy pronto'); return; }

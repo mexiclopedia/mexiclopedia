@@ -10,6 +10,9 @@ SIN_CARTAS = {'retos-app.html', 'mercado-app.html', 'como-app.html', 'prob-app.h
 UN = "((location.hash.match(/-un[A-Za-z0-9_.%]*/)||[''])[0])+((location.hash.match(/-rk\\d+-pop\\d+(-dt[^-&/]*)?/)||[''])[0])"
 PATCH = {
   'escena.html': [
+    # sin sobres ni ámbar: el enlace lleva a la Tienda con una frase clara (Luis 22/12: «Abrir uno ya · 1 amatista no tiene sentido»)
+    ("if(lk&&r<1&&AM<20)lk.textContent='Abrir uno ya · 1 amatista ›';", "if(lk&&r<1&&AM<20)lk.textContent='¿No quieres esperar? Consigue sobres en la Tienda ›';"),
+    ("lk0.textContent='Abrir uno ya · 1 amatista ›';", "lk0.textContent='¿No quieres esperar? Consigue sobres en la Tienda ›';"),
                  # «X te regala una carta» se cortaba en computadora y con nombres largos (Luis 22/12): baja de línea, centrado
                  ("letter-spacing:-.2px;text-shadow:0 2px 14px rgba(0,0,0,.6);white-space:nowrap}'",
                   "letter-spacing:-.2px;text-shadow:0 2px 14px rgba(0,0,0,.6);white-space:normal;text-align:center;justify-content:center;max-width:calc(100% - 44px);box-sizing:border-box;font-size:clamp(17px,5.4vw,23px);line-height:1.22}.gfb .gi{flex:none}.gfb .gl>span:last-child{min-width:0}'"),
@@ -31,6 +34,7 @@ PATCH = {
   ],
   'album.html': [("var CD=GFM?[", "var CD=GFM&&window.VP&&VP[GFM[1]]?[{img:GFM[1],u:0,s:0,n:+VP[GFM[1]].n,pos:5,rz:VP[GFM[1]].rz}]:GFM?["),
                  ("src=\"wrapped.html#inapp'", "src=\"r-wrapped.html#inapp'"),
+                 ("'<span class=\"plk\">Abrir uno ya · 1 amatista</span>'", "'<span class=\"plk\">Consigue sobres en la Tienda ›</span>'"),
                  # regalo de código y Mercado: «Lo nuevo» mostraba Arte (universo 0) porque UO se calculaba antes de ubicar la carta real (Luis 22/12, XOCH-2026)
                  ("c.sec=SECS[c.u][c.s][0]});", "c.sec=SECS[c.u][c.s][0]});if(CD.length){var _u0=[];CD.forEach(function(c){if(_u0.indexOf(c.u)<0)_u0.push(c.u)});UO=_u0}"),
                  # casillas de la página del tema = cartas reales del tema (orden N.º); las que ya tienes muestran su foto (Luis 21/12)
@@ -43,7 +47,7 @@ PATCH = {
                   'else o+=\'<div class="s e">\'+n+"</div>"});return o}</script>'),
                  # con el Reto del día ya hecho, el botón ya no manda a Retos: vuelve al inicio (Luis 22/12)
                  ("qc.lastChild.textContent=' Gana ámbar en Retos o abre uno ya con 1 amatista';qb.textContent='Gana ámbar en Retos';qb.onclick=function(){send('retos')};",
-                  "var RH=/-rh/.test(location.hash);qc.lastChild.textContent=RH?' Mañana hay un Reto del día nuevo, o abre uno ya con 1 amatista':' Gana ámbar en Retos o abre uno ya con 1 amatista';qb.textContent=RH?'Volver al inicio':'Gana ámbar en Retos';qb.onclick=function(){send(RH?'home':'retos')};"),
+                  "var RH=/-rh/.test(location.hash);qc.lastChild.textContent=RH?' Mañana hay un Reto del día nuevo, o consigue sobres en la Tienda':' Gana ámbar en Retos o consigue sobres en la Tienda';qb.textContent=RH?'Volver al inicio':'Gana ámbar en Retos';qb.onclick=function(){send(RH?'home':'retos')};"),
                  # mientras la carta vuela, la página baja hasta su casilla si queda abajo (Luis 22/12: «deberíamos ver cada vez dónde se posiciona»)
                  ("if(k==2*i&&pe.scrollTop)pe.scrollTop=0;", "if(k==2*i&&pe.scrollTop)pe.scrollTop=0;if(k==2*i+1&&f<=700){var ty=Math.max(0,G.t.y+G.t.w*88/63-(H-150));if(ty>0){var want=Math.round(ez(Math.min(1,f/550))*ty);if(Math.abs(pe.scrollTop-want)>1)pe.scrollTop=want}}"),
                  ("var U=D.U[c.u],r=rnd(31+i*7),o='';for(var k=0;k<NS;k++){", "var U=D.U[c.u],r=rnd(31+i*7),o='';if(window.VP&&VP[c.img]&&c.u!=TPA)o=RSLOTS(c,i);else for(var k=0;k<NS;k++){"),
