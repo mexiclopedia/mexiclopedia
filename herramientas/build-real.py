@@ -31,6 +31,8 @@ PATCH = {
                    ("'<div class=\"xsub\"><span class=\"xl\">Donde más destaco</span>'+[[6,'Pop y balada','Música','Top 3 %'],[2,'Mamíferos','Naturaleza','Top 8 %'],[4,'Platillos','Sabores y hogar','Top 15 %']].map(",
                     "(WDT().length?'<div class=\"xsub\"><span class=\"xl\">Donde más destaco</span>':'<div>')+WDT().map(")],
   'tienda-app.html': [
+    # el crédito gratis también llega con la misión 7 (Luis 22/12)
+    ("<div class=\"hnt2\">Regalo del día 5 de tu calendario</div>", "<div class=\"hnt2\">'+(/-fm/.test(location.hash)?'Regalo de tu misión 7':'Regalo del día 5 de tu calendario')+'</div>"),
     # las nuevas aseguradas son solo para lo pagado con amatista (hoja sec. 3); con ámbar es regalo
     ("(o.t?'Al menos 4 de 5 · 1 por semana':'Al menos 4 de 5')", "(o.t?'Al menos 4 de 5 con amatista · 1 por semana':'Al menos 4 de 5 con amatista')"),
     # solo los universos que ya tienen cartas activas (orden de lib.js: 2 = Naturaleza)

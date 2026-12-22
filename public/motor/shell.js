@@ -57,7 +57,7 @@ function url(k) {
   const sm = '-sm' + (ST.saldo_m || 0);
   if (k === 'inicio') return 'r-escena.html#demo-r' + res() + base() + sm + packH();
   if (k === 'abrir') return 'r-escena.html#demo-r' + res() + base() + sm + packH() + (PACK && PACK.uix !== undefined ? '-u' + PACK.uix : '') + '-ga';
-  if (k === 'tienda') return 'r-tienda.html#a' + ST.ambar + '-m' + ST.amatista + (ST.uni_hoy ? '-ud' : '') + '-r' + res() + (ST.uni_libre > 0 ? '-fu' : '') + '-tp0-ow' + ownIds().join('~');
+  if (k === 'tienda') return 'r-tienda.html#a' + ST.ambar + '-m' + ST.amatista + (ST.uni_hoy ? '-ud' : '') + '-r' + res() + (ST.uni_libre > 0 ? '-fu' + (ST.mision === 7 ? '-fm' : '') : '') + '-tp0-ow' + ownIds().join('~');
   if (k === 'retos') return 'r-retos.html#a' + ST.ambar + '-m' + ST.amatista + '-r' + Math.min(res(), 6) + '-rd' + rdStr().replace(/^a$/, '') +
     (RT && RT.primero ? '-f1' : '') + '-wk' + wkStr() + '-ag0' + (ST.uni_hoy ? '-ud' : '');
   if (k === 'mercado' && MKD) { // datos reales en parent.MKD; el hash usa el formato de la pantalla de la demo
