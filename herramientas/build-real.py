@@ -304,6 +304,9 @@ for p in PAGES:
 b = open(ROOT + 'bo-game.js', encoding='utf8').read()
 assert "W.BOdata=function(){return J('mxbo',null)}" in b
 b = b.replace("W.BOdata=function(){return J('mxbo',null)}", "W.BOdata=function(){return null}")
+# misiones 7 y 8 de Amigos para las cuentas nuevas (hoja; Luis 22/12): el shell manda ms.am
+assert "if(m.i){var x=MSN[m.i-1];" in b
+b = b.replace("if(m.i){var x=MSN[m.i-1];", "if(m.i){var x=(m.am&&{7:['Confía en un amigo: en Retos o en Amigos','1 sobre con una Legendaria segura','amigos'],8:['Envía tu enlace de invitación desde Amigos','1 sobre','amigos']}[m.i])||MSN[m.i-1];")
 open(ROOT + 'bo-real.js', 'w', encoding='utf8').write('/* generado por herramientas/build-real.py desde bo-game.js: sin datos simulados */\n' + b)
 
 # encuadre de cada foto (para el Reto, que no carga vpool-real.js)

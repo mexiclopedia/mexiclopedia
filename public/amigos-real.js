@@ -10,6 +10,7 @@
   }
   window.AGSHARE = function (canal, inv, toast) {
     var link = window.AGLINK(inv), t = TXT + link;
+    try { parent.postMessage('am:enl', '*'); } catch (e) {}
     if (/WhatsApp/i.test(canal)) { window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); return; }
     if (/Mensajes/i.test(canal)) { window.open('sms:?&body=' + encodeURIComponent(t), '_blank'); return; }
     if (/Más/i.test(canal) && navigator.share) { navigator.share({ title: 'Mexiclopedia', text: TXT, url: link }).catch(function () {}); return; }

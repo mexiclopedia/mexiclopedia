@@ -51,7 +51,7 @@ function shState() {
   return JSON.stringify({ clk: clk(), own: ownIds().length, un: ST ? ST.username || '' : '', tot: CAT.tot, nu: CAT.nu, sal: ST ? ST.saldo_m : 0, amb: ST ? ST.ambar : 0, amt: ST ? ST.amatista : 0,
     soc: false, res: res(), gx: 0, rnt: rntStr(), pend: 0, rfp: rfpObj(), step: STEP, nof: (ST && ST.ajustes && ST.ajustes.off) || [], ud: !!(ST && ST.uni_hoy), // ud: ya usó hoy su sobre de universo con ámbar
     rd: rdStr(), mk: mkSt(), ag: JSON.stringify(agObj()),
-    ms: { i: mi || 0, ok: !!(mi && ST.mision_ok), k: ST ? ST.cal_k || 0 : 0, kok: !!(ST && !mi && ST.cal_ok) } });
+    ms: { i: mi || 0, ok: !!(mi && ST.mision_ok), k: ST ? ST.cal_k || 0 : 0, kok: !!(ST && !mi && ST.cal_ok), am: !!(AGD && AGD.ms_amigos) } });
 }
 function base() { return '-a' + ST.ambar + '-m' + ST.amatista + '-pva-ow' + ownIds().join('~'); }
 function packH() { return PACK ? '-c6-dw' + PACK.cartas.join('~') + '-nf' + PACK.nf + '-mc' + PACK.mc : ''; }
@@ -192,7 +192,7 @@ async function agMsg(m) {
     try { await rpc('confiar', { amigo_id: AGI[u] || null, univ: uni }); } catch (x) { toast(x.message === 'tope_confianzas' ? 'Ya confiaste en 3 amigos hoy' : 'No se pudo mandar tu confianza'); }
     loadAg().then(pushSh); return true;
   }
-  if (m.indexOf('am:link') === 0) { loadAg().then(pushSh); return true; }
+  if (m.indexOf('am:link') === 0 || m === 'am:enl') { rpc('marcar_enlace').catch(() => {}).then(() => refresh()).catch(() => {}); return true; } // misión 8 de las cuentas nuevas
   if (m.indexOf('retos:af:') === 0) { RAF = m.slice(9); await refresh().catch(() => {}); go('retos'); RAF = ''; return true; }
   if (m === 'retos:fr' || m.indexOf('retos:fr:') === 0) { await refresh().catch(() => {}); openConf(+m.slice(9) || 0); return true; }
   if (m.indexOf('rc:fin') === 0 || m.indexOf('rc:x') === 0) { CONF = null; refresh().catch(() => {}); return true; }

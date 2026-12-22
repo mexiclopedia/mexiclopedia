@@ -17,7 +17,7 @@ var MSN=[['Abre tu primer sobre','1 sobre con una Mística segura','home'],['Abr
 var CALN=['12 M','1 sobre sorpresa','20 ámbar','1 sobre con al menos una Legendaria','1 sobre de universo a elegir','12 M','Pack de 10 sobres con al menos una Ultra Legendaria'];
 var ICM='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>';
 W.BOMSROWS=function(ST){var m=ST&&ST.ms,r=[];if(!m)return r;
- if(m.i){var x=MSN[m.i-1];if(m.ok)r.push({i:ICM,c:'#3DF5A0',t:'¡Misión '+m.i+' de 10 cumplida!',p:x[0]+'. Tu premio: '+x[1]+'.',b:'RECLAMAR',a:1,bo:{k:'ms'}});else r.push({i:ICM,c:'#8a807a',t:'Misión '+m.i+' de 10',p:x[0]+'. Premio: '+x[1]+'.',b:'VER',go:x[2],a:0,bo:{k:'msgo',go:x[2]}})}
+ if(m.i){var x=(m.am&&{7:['Confía en un amigo: en Retos o en Amigos','1 sobre con una Legendaria segura','amigos'],8:['Envía tu enlace de invitación desde Amigos','1 sobre','amigos']}[m.i])||MSN[m.i-1];if(m.ok)r.push({i:ICM,c:'#3DF5A0',t:'¡Misión '+m.i+' de 10 cumplida!',p:x[0]+'. Tu premio: '+x[1]+'.',b:'RECLAMAR',a:1,bo:{k:'ms'}});else r.push({i:ICM,c:'#8a807a',t:'Misión '+m.i+' de 10',p:x[0]+'. Premio: '+x[1]+'.',b:'VER',go:x[2],a:0,bo:{k:'msgo',go:x[2]}})}
  else if(m.kok)r.push({i:ICM,c:'#3DF5A0',t:'Calendario de bienvenida · día '+(m.k+1)+' de 7',p:'Tu regalo de hoy: '+CALN[m.k]+'.',b:'RECLAMAR',a:1,bo:{k:'ms'}});
  return r};
 W.BOROWS=function(ST){var r0=W.BOMSROWS(ST),d=W.BOdata();if(!d)return r0;var p=W.BOpl(),r=r0;
