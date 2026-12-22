@@ -225,7 +225,7 @@ function msob(ui,w){var u=D.U[ui],c=u[1],pc=ui==8?'#8a817a':c,h=Math.round(w*1.6
 function G(){return amb('miel')}function AM(){return stone('ama')}
 function pA(n){return '<span class="prc">'+AM()+n+'</span>'}function pM(n){return '<span class="prc mx">$'+n+' MXN</span>'}
 function big(svg){return svg.replace('width="15" height="15"','width="30" height="30"')}
-var UNIV=[2];
+var UNIV=[2,0,4,7,11,12];
 function shopPh(inner){var t=tabI(T1).replace('<s class="on">','<s class="">').replace(/<s class="">((?:(?!<s ).)*?<em>Tienda)/,'<s class="on">$1');return '<div class="ph" style="background:#1B1817;color:#F2EEE7;position:relative">'+HBb()+'<div class="shp">'+inner+'</div>'+t+'</div>'}
 var AMB=[[100,10],[300,27,'-10 %'],[1000,80,'-20 %']],AMA=[[50,49],[110,99,'+10 %'],[240,199,'+20 %'],[650,499,'+30 %']];
 function ambItems(){return '<div class="g3">'+AMB.map(function(a){return '<div class="it">'+(a[2]?'<span class="tag">'+a[2]+'</span>':'')+'<span class="gm">'+big(G())+'</span><b>'+a[0].toLocaleString('es-MX').replace(',',' ')+'</b><small>ámbar</small>'+pA(a[1])+'</div>'}).join('')+'</div>'}

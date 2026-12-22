@@ -64,8 +64,8 @@ PATCH = {
     ("<div class=\"hnt2\">Regalo del día 5 de tu calendario</div>", "<div class=\"hnt2\">'+(/-fm/.test(location.hash)?'Regalo de tu misión 7':'Regalo del día 5 de tu calendario')+'</div>"),
     # las nuevas aseguradas son solo para lo pagado con amatista (hoja sec. 3); con ámbar es regalo
     ("(o.t?'Al menos 4 de 5 · 1 por semana':'Al menos 4 de 5')", "(o.t?'Al menos 4 de 5 con amatista · 1 por semana':'Al menos 4 de 5 con amatista')"),
-    # solo los universos que ya tienen cartas activas (orden de lib.js: 2 = Naturaleza)
-    ("var UNIV=[2,0,3,4,7,11,12];", "var UNIV=[2];"),
+    # solo los universos que ya tienen cartas activas (orden de lib.js; lanzamiento 22/12: Naturaleza, Arte, Sabores y hogar, Patrimonio y cultura, Historia, Mitos y leyendas)
+    ("var UNIV=[2,0,3,4,7,11,12];", "var UNIV=[2,0,4,7,11,12];"),
     # la estantería de sobres de universo también solo con los universos activos (salía Arte, Historia…)
     ("'<div class=\"ssec\">Sobres de universo<i>Ver los 7 ›</i></div><div class=\"shelf\">'+[2,0,3,4,7,11].map", "'<div class=\"ssec\">Sobres de universo</div><div class=\"shelf\">'+UNIV.map"),
     # pagos aún no conectados (amatista y Socio): no se simula ningún cobro
@@ -91,8 +91,8 @@ PATCH = {
     ('<p class="ag-sm">En la demo, al compartir se simula que un amigo crea su cuenta con tu enlace.</p>', '<p class="ag-sm">Cuando tu amigo abra su primer sobre, tú ganas un regalo secreto.</p>'),
     ("s.querySelectorAll('.ag-shr div').forEach(function(b){b.onclick=function(){var nm=POOL", "s.querySelectorAll('.ag-shr div').forEach(function(b){b.onclick=function(){AGSHARE(b.textContent,AG.inv,toast);s.cls()};b.onclick0=function(){var nm=POOL"),
     ("app.querySelectorAll('.ag-pk').forEach(function(b){b.onclick=function(){var nm=b.dataset.n;", "app.querySelectorAll('.ag-pk').forEach(function(b){b.onclick=function(){var nm=b.dataset.n;send('am:esc:'+(AG.gs||{})[nm]);"),
-    ("var UNI=[['Arte','#3FA7C9'],['Deportes','#C2462E'],['Naturaleza','#5E7D4C'],", "var UNI=[['Naturaleza','#5E7D4C']],UNI0=[['Arte','#3FA7C9'],['Deportes','#C2462E'],['Naturaleza','#5E7D4C'],"),
-    ("setTimeout(function(){send('buy:u'+sel)},300)", "setTimeout(function(){send('buy:fu2')},300)"),
+    ("var UNI=[['Arte','#3FA7C9'],['Deportes','#C2462E'],['Naturaleza','#5E7D4C'],", "var UNI=[['Naturaleza','#5E7D4C'],['Sabores y hogar','#E07B22'],['Patrimonio y cultura','#C98A72'],['Historia','#8C5A2B'],['Arte','#3FA7C9'],['Mitos y leyendas','#8E2340']],UNI0=[['Arte','#3FA7C9'],['Deportes','#C2462E'],['Naturaleza','#5E7D4C'],"),
+    ("setTimeout(function(){send('buy:u'+sel)},300)", "setTimeout(function(){send('buy:fu'+['Arte','Deportes','Naturaleza','Internet y cultura pop','Sabores y hogar','Genio mexicano','Música','Patrimonio y cultura','Cine','Oficios','Televisión','Historia','Mitos y leyendas'].indexOf(UNI[sel][0]))},300)"),
     ("send('cd:pend:u'+sel);toast('Sobre de '+UNI[sel][0]+' guardado en «Por abrir»')", "toast('Tu sobre de universo te espera en la Tienda')"),
     ("P.textContent='10 sobres sorpresa para abrir de un jalón.';B.innerHTML='<button class=\"ag-btn\" id=\"pzO\">Abrir los 10</button>", "P.textContent='Ya están en tu reserva, listos para abrir.';B.innerHTML='<button class=\"ag-btn\" id=\"pzO\">Ir a mis sobres</button>"),
     ("send('buy:pkSx10')", "send('home')"),

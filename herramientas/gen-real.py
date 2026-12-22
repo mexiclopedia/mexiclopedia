@@ -1,13 +1,8 @@
 # Genera public/vpool-real.js (cartas activas del juego real, mismo formato que vpool.js de la demo)
-# a partir de public/datos/cartas-naturaleza.json + créditos de confirmadas.
+# a partir de public/datos/cartas.json (lanzamiento 22/12: 1,131 cartas de la lista final de Luis; créditos y foco en cada carta).
 import json, re, sys
 ROOT = '/home/user/repo/public/'
-CONF = '/mnt/project-files/juego-cartas/confirmadas/confirmadas-2026-12-17.json'
-cards = json.load(open(ROOT + 'datos/cartas-naturaleza.json'))
-conf = {x['n']: x for x in json.load(open(CONF))}
-# fotos cambiadas después de la instantánea del 17/12 (validadas por Luis): foco y crédito nuevos
-for k, o in json.load(open('/home/user/repo/herramientas/fotos-cambiadas.json')).items():
-    conf.setdefault(int(k), {}).update({'foco': o['foco'], 'autor': o['autor'], 'licencia': o['licencia'], 'imagen_commons': o['fuente']})
+cards = [c for c in json.load(open(ROOT + 'datos/cartas.json')) if c.get('active')]
 R = ['C', 'R', 'UR', 'M', 'L', 'UL']
 UORD = ["Historia","Deportes","Televisión","Internet y cultura pop","Naturaleza","Cine","Música","Genio mexicano","Mitos y leyendas","Oficios","Sabores y hogar","Arte","Patrimonio y cultura"]
 # temas de cada universo = los mismos de la demo (lista UNI de mialbum.html), para que las pantallas cuadren
@@ -21,14 +16,14 @@ for c in sorted(cards, key=lambda c: c['num']):
     porTema.setdefault((c['universe'], c['theme']), []).append(c)
 for (u, t), L in porTema.items():
     for i, c in enumerate(L):
-        n = int(c['num']); x = conf.get(n, {})
-        fo = x.get('foco') or [0.5, 0.4]
+        n = int(c['num']); x = c
+        fo = c.get('foco') or [0.5, 0.4]
         VP[c['id']] = {"r": R.index(c['rarity']), "rz": c['rarity'], "l": f"{u} · {t}", "u": u, "s": t, "n": c['num'],
                        "t": c['name'], "bg": f"fi/v/{n}.jpg", "pos": f"{round(fo[0]*100)}% {round(fo[1]*100)}%",
                        "p": [c['story']] if c['story'] else [""], "d": c['fact'] or ""}
         VC[c['id']] = [UORD.index(u), TEMAS[u].index(t), i]
         VCRR[c['id']] = R.index(c['rarity'])
-        VCR[c['num']] = [x.get('autor', ''), x.get('licencia', ''), x.get('imagen_commons', '')]
+        VCR[c['num']] = [c.get('autor', ''), c.get('licencia', ''), c.get('fuente', '')]
 # temas reales: [nombre, total activo, 0]
 U = [[u, [[t, len(porTema.get((u, t), [])), 0] for t in TEMAS.get(u, ["Portada"])]] for u in UORD]
 NUMS = {f"{UORD.index(u)}.{TEMAS[u].index(t)}": [c['num'] for c in L] for (u, t), L in porTema.items()}
