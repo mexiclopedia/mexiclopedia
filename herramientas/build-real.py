@@ -207,6 +207,10 @@ PATCH = {
     ("$('#scan').onclick=function(){var v=", "$('#scan').onclick=function(){toast('El escáner de QR llega muy pronto')};$('#scan').onclick0=function(){var v="),
   ],
   'mialbum.html': [
+    # número de casilla = N.º real de la carta (el mismo que en la colocación y en la carta), no un conteo seguido
+    ("function vTema(i,j,hl){", "var RN=null;function RNUM(i,j,k){if(!RN){RN={};if(window.VC&&window.VP)for(var id in VC){var c=VC[id];if(VP[id])RN[c[0]+'_'+c[1]+'_'+c[2]]=VP[id].n}}return RN[i+'_'+j+'_'+k]}function vTema(i,j,hl){"),
+    ("var n=t.n0+k,o=t.slots[k],x=spK(t,k);", "var n=RNUM(i,j,k)||t.n0+k,o=t.slots[k],x=spK(t,k);"),
+    ("d.t=t;d.num=t.n0+d[5];", "d.t=t;d.num=(window.VP&&VP[d[0]]&&VP[d[0]].n)||t.n0+d[5];"),
     ("o.innerHTML='<iframe src=\"carta.html#v='+KEYS[d[0]]+'-al\"", "o.innerHTML='<iframe src=\"r-carta.html#v='+(KEYS[d[0]]||d[0])+'-al\""),
   ],
   'carta.html': [
