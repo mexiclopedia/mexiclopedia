@@ -342,6 +342,8 @@ function next() {
   const { data } = await sb.auth.getSession();
   if (!data || !data.session) { location.replace('index.html'); return; }
   EMAIL = (data.session.user && data.session.user.email) || '';
+  // Registro 22/12: sin @ y fecha de nacimiento no se entra al juego (index.html pide «Un paso más»)
+  try { const ce = await rpc('cuenta_estado'); if (ce && ce.falta) { location.replace('index.html'); return; } } catch (_) {}
   let cf = 0;
   try { cf = await enlaces(); await refresh(); await prepare(); }
   catch (e) { carga.textContent = /cuenta_borrada/.test(e.message) ? 'Esta cuenta está en proceso de borrarse.' : 'No se pudo cargar tu partida. Recarga la página.'; return; }
