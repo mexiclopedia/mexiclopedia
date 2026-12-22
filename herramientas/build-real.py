@@ -271,6 +271,9 @@ PATCH = {
      "r([['Legendaria',66.7],['Ultra Legendaria',33.3]])+'<p class=\"pb-n\">Las Full art llegan más adelante. Mientras no haya, su parte se reparte entre las demás rarezas.</p>'"),
   ],
   'mercado-app.html': [
+    # campañas/temporadas ocultas en «Cómo funciona» hasta lanzar la primera (22/12)
+    ("'+'<div><i style=\"background:#F28C28\"></i><b>Temporadas</b><span>Durante una campaña hay 2 cartas al día: la del día y una de la temporada. Las dos comparten un mismo avance.</span></div>", ""),
+    ("'Lo que cambia según tu cuenta y la época del año.'", "'Lo que cambia según tu cuenta.'"),
     # sin tope diario de M (Luis 22/12, migración 20)
     (",key('Sobres gratis: hasta 30 de saldo al día'));", ",key('Tu saldo crece con cada sobre'));"),
     # «abre a las 9:00» chocaba con «Cómo funciona»: el texto puede bajar de línea y dice que es hora de México (Luis 22/12)
