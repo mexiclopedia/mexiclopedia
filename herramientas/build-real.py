@@ -10,6 +10,8 @@ SIN_CARTAS = {'retos-app.html', 'mercado-app.html', 'como-app.html', 'prob-app.h
 UN = "((location.hash.match(/-un[A-Za-z0-9_.%]*/)||[''])[0])+((location.hash.match(/-rk\\d+-pop\\d+(-dt[^-&/]*)?/)||[''])[0])"
 PATCH = {
   'escena.html': [
+    # UL: el dedo que se levanta tras mantener no debe caer en «Descúbrelo», que aparece debajo (prueba del 22/12)
+    ("if(p>=1){done=true;window.removeEventListener('pointerup',up);", "if(p>=1){done=true;window.removeEventListener('pointerup',up);if(on){var _sw=function(e){e.stopPropagation();e.preventDefault()};document.addEventListener('click',_sw,true);window.addEventListener('pointerup',function _u(){window.removeEventListener('pointerup',_u);setTimeout(function(){document.removeEventListener('click',_sw,true)},350)})}"),
     # frase menos robótica (Luis 22/12)
     ("'Reserva vacía · el próximo gratis en <b>01:12</b>'", "'Ya abriste todos tus sobres. El siguiente llega en <b>01:12</b>'"),
     ("<small>Gratis en</small>", "<small>Próximo sobre en</small>"),
@@ -136,6 +138,8 @@ PATCH = {
     ("function amF(){", "function _yc(n){try{var a=JSON.parse(window.__AGS||'null');return !!(a&&a.c&&a.c.indexOf(n)>=0)}catch(e){return false}}function amF(){"),
     ("'CON @LUIS · '+(QI+1)+' DE 5'", "'CON @'+String(window.RCU||'tu amigo').toUpperCase()+' · '+(QI+1)+' DE 5'"),
     ('var f=["Ana","Diego"];try{var a=JSON.parse(window.__AGS||"null");if(a&&a.f&&a.f.length)f=a.f}catch(e){}return f', 'var f=[];try{var a=JSON.parse(window.__AGS||"null");if(a)f=a.fc||a.f||[]}catch(e){}return f'),
+    # con un solo amigo: «Buscar entre tus 1 amigo» → «Busca a tu amigo»
+    ('s.textContent="Buscar entre tus "+L.length+(L.length==1?" amigo":" amigos")', 's.textContent=L.length==1?"Busca a tu amigo":L.length?"Buscar entre tus "+L.length+" amigos":"Aún no tienes amigos en tu lista"'),
     ('r.querySelector("small").textContent="Jugó hoy"', 'r.querySelector("small").textContent="@"+n+((function(){try{var a=JSON.parse(window.__AGS||"null");return a&&a.c&&a.c.indexOf(n)>=0}catch(e){}})()?" · ya confiaste hoy":"");if(/ya confiaste/.test(r.querySelector("small").textContent))r.style.opacity=".45"'),
     # el reloj de la pantalla sigue al del servidor (cuenta desde que el servidor dio la pregunta, también al volver a media pregunta)
     ("render(h,'q');T0=performance.now()+600;", "render(h,'q');T0=q._rest!=null?q._t-(15-q._rest)*1000:performance.now()+600;"),
@@ -319,6 +323,8 @@ MENU = [("<div><b>@ajolote_viajero</b><i>Colección '+String(ST&&ST.own!=null?ST
         ("b.textContent='@ajolote_viajero'", "b.textContent='@'+(ST&&ST.un||'jugador')"),
         # sin @usuario el texto quedaba igual y el observador del menú se volvía a disparar sin fin (página congelada)
         ("if(b.textContent=='@jugador')b.textContent='@'+(ST&&ST.un||'jugador')", "if(b.textContent=='@jugador'&&ST&&ST.un)b.textContent='@'+ST.un"),
+        # con 0 cartas también (cuentas nuevas veían «312 / 2,552» de la demo)
+        ("if(pfi&&ST&&ST.own){", "if(pfi&&ST&&ST.own!=null){"),
         ("+' / 2,552';if(pfi.textContent!=ptx)", "+' / '+String(ST.tot||0).replace(/\\B(?=(\\d{3})+(?!\\d))/g,',');if(pfi.textContent!=ptx)")]
 # campana: confianza recibida y solicitud de amistad reales (Amigos, 22/12)
 MENU.append(("if(ST.rfp)r.push({i:IC.retos,c:'#9B2C8E',t:'@luis confía en ti',p:'Naturaleza · 5 preguntas. Si aciertas 3, los dos ganan ámbar.',b:'JUGAR',go:'retos:fr',a:1});",
@@ -336,6 +342,8 @@ MENU.append(("gana un sobre gratis <b>cada 3 horas</b>, hasta <b>3 al día</b>, 
 # reloj de la reserva con segundos (Luis 22/12): HH:MM:SS
 # Probabilidades no estaba en la lista de pantallas con botón Menú en la 5.ª pestaña
 MENU.append(('if(RET||MER||RKP||CDP||AMP||PFP||CJP||AJP){var tb', 'if(RET||MER||RKP||CDP||AMP||PFP||CJP||AJP||/prob-app|\\/r-prob\\b/.test(location.pathname)){var tb'))
+# el reloj arranca con el dato real del shell (antes corría el 01:12 de relleno hasta el siguiente aviso del shell)
+MENU.append(('var D=Date.now()+72*60000,full=false;', 'var D=Date.now()+72*60000,full=false;try{var _c=parent.MXCLK&&parent.MXCLK();if(_c!=null){full=_c<0;if(!full)D=Date.now()+_c*1000}}catch(x){}'))
 MENU.append(('if(s>0&&s<60)m=1;return (h<10?"0":"")+h+":"+(m<10?"0":"")+m}', 'var z=s%60;return (h<10?"0":"")+h+":"+(m<10?"0":"")+m+":"+(z<10?"0":"")+z}'))
 LIVE = ("function live(){if(CLO)return;MKPOLL(function(d){if(!d.abierto){parent.postMessage('mercado','*');return}NOW=MKNOW();window.__cdx=0;HIST=MKHIST();COT=+d.cot;MX=mxR();"
         "var qv=$('#qv');if(qv){qv.innerHTML=am(th(COT));qv.animate([{color:'#FF5FA8'},{color:'#fff'}],{duration:700})}"

@@ -47,6 +47,7 @@ const ownIds = () => Object.keys(OWN).filter(k => window.VP ? VP[k] : true);
 window.MXOWN = () => ownIds();
 const res = () => (ST ? ST.reserve + (ST.extra || 0) : 0);
 function clk() { if (!ST || !ST.next_at) return -1; return Math.max(0, Math.round((new Date(ST.next_at).getTime() - (Date.now() + skew)) / 1000)); }
+window.MXCLK = () => ST ? clk() : null; // las pantallas arrancan su reloj con el dato real
 function shState() {
   const mi = ST && ST.mision;
   window.MXUN = ST ? ST.username || '' : '';
@@ -111,15 +112,18 @@ function swapTo(n, start) {
   const o = cur; n.classList.add('on'); if (o && o !== n) o.classList.remove('on'); cur = n; fi = fr.indexOf(n);
   if (start) { try { n.contentWindow.postMessage('start', '*'); } catch (e) {} }
   carga.classList.add('fuera');
-  setTimeout(() => { if (o && o !== n && !o.classList.contains('on') && o !== PRE) o.src = 'about:blank'; }, 600);
+  const vieja = o && o.src; // si en estos 600 ms ya se pidió otra pantalla en este iframe, no se borra
+  setTimeout(() => { if (o && o !== n && !o.classList.contains('on') && o !== PRE && o.src === vieja) o.src = 'about:blank'; }, 600);
 }
 function go(k) {
   if (NUEVA && k === 'inicio' && !GIFT) { location.reload(); return; }
   const u = url(k); if (!u) { toast('Muy pronto en el juego'); return; }
   STEP = k; PRE = null;
   const n = fr[1 - fi];
-  n.onload = () => { n.onload = null; swapTo(n, k === 'album'); };
-  n.src = u + '&t=' + Date.now();
+  const abre = () => { n.onload = () => { n.onload = null; swapTo(n, k === 'album'); }; n.src = u + '&t=' + Date.now(); };
+  // si el iframe todavía tiene esa misma página, cambiar solo el hash no la recarga: primero se vacía (el sitio quita .html)
+  let misma = false; try { misma = n.contentWindow.location.pathname.replace(/\.html$/, '').endsWith('/' + u.split('#')[0].replace(/\.html$/, '')); } catch (e) {}
+  if (misma) { n.onload = abre; n.src = 'about:blank'; } else abre();
 }
 // modo computadora (motor/pc-real.js): pantalla actual y navegación desde el menú izquierdo
 Object.defineProperty(window, 'STEP', { get: () => STEP });
