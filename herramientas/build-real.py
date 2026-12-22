@@ -243,6 +243,8 @@ PATCH = {
     ("$('#scan').onclick=function(){var v=", "$('#scan').onclick=function(){toast('El escáner de QR llega muy pronto')};$('#scan').onclick0=function(){var v="),
   ],
   'mialbum.html': [
+    # Temporadas ocultas hasta lanzar la primera (Luis 22/12)
+    ('<div class="mtab"><span data-tb="col" class="on">Colección</span><span data-tb="tmp">Temporadas</span></div>', ''),
     # número de casilla = N.º real de la carta (el mismo que en la colocación y en la carta), no un conteo seguido
     ("function vTema(i,j,hl){", "var RN=null;function RNUM(i,j,k){if(!RN){RN={};if(window.VC&&window.VP)for(var id in VC){var c=VC[id];if(VP[id])RN[c[0]+'_'+c[1]+'_'+c[2]]=VP[id].n}}return RN[i+'_'+j+'_'+k]}function vTema(i,j,hl){"),
     ("var n=t.n0+k,o=t.slots[k],x=spK(t,k);", "var n=RNUM(i,j,k)||t.n0+k,o=t.slots[k],x=spK(t,k);"),
