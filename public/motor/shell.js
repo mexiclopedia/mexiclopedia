@@ -51,7 +51,7 @@ function shState() {
   return JSON.stringify({ clk: clk(), own: ownIds().length, un: ST ? ST.username || '' : '', tot: CAT.tot, nu: CAT.nu, sal: ST ? ST.saldo_m : 0, amb: ST ? ST.ambar : 0, amt: ST ? ST.amatista : 0,
     soc: false, res: res(), gx: 0, rnt: '', pend: 0, rfp: 0, step: STEP, nof: [], ud: !!(ST && ST.uni_hoy), // ud: ya usó hoy su sobre de universo con ámbar
     // Pantallas aún no conectadas (Mercado, Amigos): sin avisos de ejemplo en la campana
-    rd: rdStr(), mk: { r: 1 }, ag: '{"i":0,"o":[],"p":[],"f":[],"r":0,"c":[]}',
+    rd: rdStr(), mk: mkSt(), ag: '{"i":0,"o":[],"p":[],"f":[],"r":0,"c":[]}',
     ms: { i: mi || 0, ok: !!(mi && ST.mision_ok), k: ST ? ST.cal_k || 0 : 0, kok: !!(ST && !mi && ST.cal_ok) } });
 }
 function base() { return '-a' + ST.ambar + '-m' + ST.amatista + '-pva-ow' + ownIds().join('~'); }
@@ -127,8 +127,21 @@ async function toMercado() {
   try { await refresh(); MKD = window.MKD = await rpc('mercado_estado'); await loadState(); } catch (e) { toast('Sin conexión'); return; }
   go('mercado');
 }
+// Avisos del Mercado en la campana (hoja sec. 5): 9:00 avance cerrado o carta del día, 18:30 solo si compraste hoy
+let MKA = null; const MKN = {};
+async function loadMk() {
+  try { MKA = await rpc('mercado_estado'); } catch (e) { MKA = null; return; }
+  const c = MKA && MKA.cierre;
+  if (c && c.card && !MKN[c.card]) { try { const { data } = await sb.from('cards').select('name').eq('id', c.card).single(); MKN[c.card] = data ? data.name : 'la carta'; } catch (_) { MKN[c.card] = 'la carta'; } }
+}
+function mkSt() {
+  if (!MKA || !MKA.abierto) return { r: 1 };
+  const c = MKA.cierre && MKA.cierre.dia === MKA.dia ? MKA.cierre : null, h = +MKA.hora || 0;
+  return { r: 0, c: 0, p: 0, b: (MKA.ordenes || []).length ? 1 : 0, e: h >= 18.5 && h < 19 ? 1 : 0,
+    au: c ? MKN[c.card] || 'la carta' : 0, as: c ? +c.sobrante || 0 : 0, v: +MKA.avance_pct || 0 };
+}
 async function loadReto() { try { RT = await rpc('reto_estado'); } catch (e) { RT = null; } }
-async function refresh() { await Promise.all([loadState(), loadOwn(), loadReto(), loadCat().catch(() => {})]); pushSh(); }
+async function refresh() { await Promise.all([loadState(), loadOwn(), loadReto(), loadMk(), loadCat().catch(() => {})]); pushSh(); }
 function rdStr() { // respuestas de hoy en el formato de la pantalla: o acierto, x error, aaaaaaaaa = se salió
   if (!RT) return 'a';
   if (RT.estado === 'salio') return 'aaaaaaaaa';
