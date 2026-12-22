@@ -304,6 +304,8 @@ MENU.append(("if(ag.r)r.push({l:'R',c:'#B07A1E',t:'@rocio.pv quiere ser tu amiga
 MENU.append(("t:n.fn.charAt(0).toUpperCase()+n.fn.slice(1)+' acertó en '+n.uni", "t:(n.fn=='tu amigo'?'Tu amigo':'@'+n.fn)+' acertó en '+n.uni"))
 MENU.append(("t:n+' abrió su primer sobre'", "t:'@'+n+' abrió su primer sobre'"))
 MENU.append(("t:n+' aceptó tu invitación'", "t:'@'+n+' aceptó tu invitación'"))
+# «Cerrar sesión» del menú no hacía nada («Próximamente en la demo»): ahora manda aj:out al shell (Luis 22/12)
+MENU.append(("x=='Ajustes'?'ajustes':'')+'\"'+((x=='Mi perfil'", "x=='Ajustes'?'ajustes':'aj:out')+'\"'+((x=='Mi perfil'"))
 # reloj de la reserva con segundos (Luis 22/12): HH:MM:SS
 # Probabilidades no estaba en la lista de pantallas con botón Menú en la 5.ª pestaña
 MENU.append(('if(RET||MER||RKP||CDP||AMP||PFP||CJP||AJP){var tb', 'if(RET||MER||RKP||CDP||AMP||PFP||CJP||AJP||/prob-app|\\/r-prob\\b/.test(location.pathname)){var tb'))
