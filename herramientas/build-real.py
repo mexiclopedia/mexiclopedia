@@ -10,6 +10,8 @@ SIN_CARTAS = {'retos-app.html', 'mercado-app.html', 'como-app.html', 'prob-app.h
 UN = "((location.hash.match(/-un[A-Za-z0-9_.%]*/)||[''])[0])+((location.hash.match(/-rk\\d+-pop\\d+(-dt[^-&/]*)?/)||[''])[0])"
 PATCH = {
   'escena.html': [
+                 # regalo de código = la misma apertura de los sobres, con la carta real (Luis 22/12: «similar a la de UL y FA, adaptada a la rareza»)
+                 ("window.GFC=[T[m[1]]||T.c5];", "window.GFC=[window.VP&&VP[m[1]]?[m[1],VP[m[1]].r,VP[m[1]].l,/-gr(?![a-z])/.test(h)?0:1,m[1]]:(T[m[1]]||T.c5)];"),
                  # el lienzo de la apertura (360×780) se estiraba al ancho del marco en computadora: el sobre se veía más ancho (Luis 22/12)
                  ("return {draw:sdraw,ring:RING,ready:function(){return RDY},CW:CW,CH:CH}",
                   "return {draw:sdraw,ring:RING,ready:function(){return RDY},get CW(){return CW},get CH(){return CH},fit:function(w,h){var a=w/h;if(!(a>0))return;if(a>360/780){CW=780*a;CH=780}else{CW=360;CH=360/a}PX.x=CW/2;PX.y=330*CH/780}}"),
@@ -19,7 +21,8 @@ PATCH = {
                  # pista de rareza en el canto: Mística, Legendaria y Ultra Legendaria se reconocen por su borde al inclinar el mazo (regla 03/12, colores vigentes; Luis 22/12)
                  ('</head>', '<style>#R .rc[data-r="3"]::before,#R .rc[data-r="4"]::before,#R .rc[data-r="5"]::before{content:"";position:absolute;inset:-4px;border-radius:6.5%;transform:translateZ(-1px);pointer-events:none;transition:opacity .3s}#R .rc[data-r="3"]::before{background:linear-gradient(135deg,#F0B23A,#E4007C 55%,#F0B23A);box-shadow:0 0 22px rgba(228,0,124,.75)}#R .rc[data-r="4"]::before{background:linear-gradient(135deg,#d8dbe0,#3a3532 40%,#8c857e 70%,#e9ebee);box-shadow:0 0 20px rgba(220,225,232,.6)}#R .rc[data-r="5"]::before{background:linear-gradient(135deg,#3FB8B0,#d9b36a 50%,#3FB8B0);box-shadow:0 0 24px rgba(63,184,176,.8)}#R .rc.top::before{opacity:0}</style></head>'),
   ],
-  'album.html': [("src=\"wrapped.html#inapp'", "src=\"r-wrapped.html#inapp'"),
+  'album.html': [("var CD=GFM?[", "var CD=GFM&&window.VP&&VP[GFM[1]]?[{img:GFM[1],u:0,s:0,n:+VP[GFM[1]].n,pos:5,rz:VP[GFM[1]].rz}]:GFM?["),
+                 ("src=\"wrapped.html#inapp'", "src=\"r-wrapped.html#inapp'"),
                  # casillas de la página del tema = cartas reales del tema (orden N.º); las que ya tienes muestran su foto (Luis 21/12)
                  ('<head>', '<head><script>function RSLOTS(c,i){var H=location.hash,ow={},nw=((H.match(/-nw([a-z0-9!~]*)/)||[0,""])[1]).split("~"),v=VP[c.img];'
                   '((H.match(/-ow([v0-9~]+)/)||[0,""])[1]).split("~").forEach(function(x){if(x&&nw.indexOf(x)<0)ow[x]=1});'
@@ -145,7 +148,7 @@ PATCH = {
      "function srv(fn){var b=s.querySelector('#op'),b2=s.querySelector('#lt');if(b.disabled)return;b.disabled=true;if(b2)b2.disabled=true;"
      "CDUSE(code,function(r){use(code);closeSheet();fn(r)},function(){b.disabled=false;if(b2)b2.disabled=false;toast('No se pudo canjear · intenta de nuevo')})}\n"
      " s.querySelector('#op').onclick=function(){srv(function(r){\n"
-     "  if(c.kind=='carta'){var k=r.carta;CARD[k.id]={n:k.nombre,r:CDRN[k.rareza]||'',v:r.valor,rc:CDRC[k.rareza]||'#fff'};if(r.repetida)OWN[k.id]=1;c.card=k.id;setTimeout(function(){gift(c)},250)}\n"
+     "  if(c.kind=='carta'){var k=r.carta;CARD[k.id]={n:k.nombre,r:CDRN[k.rareza]||'',v:r.valor,rc:CDRC[k.rareza]||'#fff'};if(r.repetida)OWN[k.id]=1;c.card=k.id;setTimeout(function(){send('cd:gift:'+k.id+':'+(r.repetida?0:1)+':'+(r.valor||0)+':'+c.who)},250)}\n"
      "  else if(c.kind=='sobre')setTimeout(function(){send('open:s')},250);"),
     ("else{send('cd:amt:'+c.n);celebrate(c,'hM',AT,AT+c.n);AT+=c.n}};", "else{send('cd:amt:'+c.n);celebrate(c,'hM',AT,AT+c.n);AT+=c.n}})};"),
     ("if(lt)lt.onclick=function(){use(code);send('cd:pend:u'+c.u);closeSheet();toast('Guardado en «Por abrir»')}}",

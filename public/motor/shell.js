@@ -14,6 +14,9 @@ let PACK = null;        // sobre preparado {cartas, nf, mc, fuente}
 let RES = null;         // resultado de confirmar_sobre
 let skew = 0;           // reloj servidor - reloj local (ms)
 let busy = false;
+let GIFT = null;        // carta de un código que se abre con la animación de los sobres {id, nueva, m, who}
+const hex = t => Array.from(new TextEncoder().encode(t || '')).map(b => ('0' + b.toString(16)).slice(-2)).join('');
+const giftH = () => GIFT ? '-gf' + GIFT.id + '-gt' + hex(GIFT.who) + (GIFT.nueva ? '' : '-gr') : '';
 let RK = null;          // mi_ranking
 let RT = null;          // reto_estado
 const enc = x => encodeURIComponent(String(x)).replace(/-/g, '%2D').replace(/!/g, '%21');
@@ -56,6 +59,7 @@ function packH() { return PACK ? '-c6-dw' + PACK.cartas.join('~') + '-nf' + PACK
 function url(k) {
   const sm = '-sm' + (ST.saldo_m || 0);
   if (k === 'inicio') return 'r-escena.html#demo-r' + res() + base() + sm + packH();
+  if (k === 'abrir' && GIFT) return 'r-escena.html#demo-r' + res() + base() + sm + giftH() + '-ga';
   if (k === 'abrir') return 'r-escena.html#demo-r' + res() + base() + sm + packH() + (PACK && PACK.uix !== undefined ? '-u' + PACK.uix : '') + '-ga';
   if (k === 'tienda') return 'r-tienda.html#a' + ST.ambar + '-m' + ST.amatista + (ST.uni_hoy ? '-ud' : '') + '-r' + res() + (ST.uni_libre > 0 ? '-fu' + (ST.mision === 7 ? '-fm' : '') : '') + '-tp0-ow' + ownIds().join('~');
   if (k === 'retos') return 'r-retos.html#a' + ST.ambar + '-m' + ST.amatista + '-r' + Math.min(res(), 6) + '-rd' + rdStr().replace(/^a$/, '') +
@@ -90,7 +94,7 @@ function url(k) {
     const c = RES ? RES.cartas : [];
     const nn = c.filter(x => x.nueva).length, rn = c.length - nn, rv = c.reduce((a, x) => a + (x.m || 0), 0);
     return 'r-album.html#demo' + base() + '-r' + res() + '-aw-rq' + nn + '.' + rn + '.' + rv + '.' + (ST.saldo_m || 0) +
-      '-nw' + c.filter(x => x.nueva).map(x => x.id).join('~') + '-dw' + c.map(x => x.id).join('~') + '-ow' + ownIds().join('~') + (RT && (RT.estado === 'terminado' || RT.estado === 'salio') ? '-rh' : '') + '-un' + enc(ST.username || 'jugador') + rkH();
+      '-nw' + c.filter(x => x.nueva).map(x => x.id).join('~') + '-dw' + c.map(x => x.id).join('~') + '-ow' + ownIds().join('~') + (RT && (RT.estado === 'terminado' || RT.estado === 'salio') ? '-rh' : '') + giftH() + '-un' + enc(ST.username || 'jugador') + rkH();
   }
   return null;
 }
@@ -141,7 +145,7 @@ function pushSh() { // avisa a las pantallas abiertas (campana, banner de misió
   try { localStorage.setItem('mxst', shState()); } catch (e) {}
   fr.forEach(f => { try { f.contentWindow && f.contentWindow.postMessage(t, '*'); } catch (e) {} });
 }
-async function toInicio() { try { await refresh(); await prepare(); } catch (e) { toast('Sin conexión, intenta de nuevo'); } go('inicio'); }
+async function toInicio() { GIFT = null; try { await refresh(); await prepare(); } catch (e) { toast('Sin conexión, intenta de nuevo'); } go('inicio'); }
 async function toAbrir() {
   try { await refresh(); await prepare(); } catch (e) { toast('Sin conexión'); return; }
   if (!PACK) { toast('No tienes sobres por ahora'); go('inicio'); return; }
@@ -175,9 +179,10 @@ window.addEventListener('message', async e => {
     return;
   }
   if (cur && e.source !== cur.contentWindow) return;
-  if (m === 'stage:abrir') { STEP = 'abrir'; vigente(); return; }
+  if (m === 'stage:abrir') { STEP = 'abrir'; if (!GIFT) vigente(); return; }
   if (m === 'stage:cartas') {
     if (busy) return; busy = true;
+    if (GIFT) { RES = { cartas: [{ id: GIFT.id, nueva: GIFT.nueva, m: GIFT.m }], m: GIFT.m }; try { await refresh(); } catch (_) {} STEP = 'cartas'; preload('album'); busy = false; return; }
     try { RES = await rpc('confirmar_sobre', { esperado: PACK ? PACK.cartas : null }); PACK = null; await refresh(); RK = await rpc('mi_ranking').catch(() => null); STEP = 'cartas'; preload('album'); }
     catch (x) { RES = null; if (/sobre_cambio/.test(x.message)) { cambio(); return; } toast(x.message === 'sin_sobres' ? 'No tienes sobres por ahora' : 'No se pudo guardar el sobre'); }
     finally { busy = false; }
@@ -191,12 +196,13 @@ window.addEventListener('message', async e => {
     toInicio(); return;
   }
   if (m === 'home') { toInicio(); return; }
-  if (m === 'album') { await refresh().catch(() => {}); go('mialbum'); return; }
+  if (m === 'album') { GIFT = null; await refresh().catch(() => {}); go('mialbum'); return; }
   if (m === 'again' || m === 'pay' || m === 'sobre:ambar') { if (STEP === 'album' || STEP === 'retos') toAbrir(); return; }
   if (m === 'mercado') { toMercado(); return; }
   if (m === 'como' || m === 'prob' || m === 'legal') { go(m); return; }
   if (m === 'rk:back') { toInicio(); return; }
   if (m === 'codigos') { try { await refresh(); window.CDH = await rpc('mis_codigos'); } catch (_) { toast('Sin conexión'); return; } go('codigos'); return; }
+  if (m.indexOf('cd:gift:') === 0) { const q = m.split(':'); GIFT = { id: q[2], nueva: q[3] === '1', m: +q[4] || 0, who: q.slice(5).join(':') || 'Mexiclopedia' }; RES = null; STEP = 'abrir'; go('abrir'); return; }
   if (m.indexOf('cd:card:') === 0) { refresh().catch(() => {}); return; } // el servidor ya entregó la carta o el sobre
   if (m === 'ajustes') { await refresh().catch(() => {}); go('ajustes'); return; }
   if (m.indexOf('aj:st:') === 0) { try { await rpc('guardar_ajustes', { a: JSON.parse(m.slice(6)) }); await loadState(); } catch (_) { toast('No se pudo guardar'); } return; }
