@@ -157,6 +157,13 @@ async function toAbrirUni(ix) { // sobre de universo (40 ámbar 1 al día, o el 
 const PAGO = { 'buy:u': 1, 'buy:s1': 1, 'tienda:amatista': 1 }; // se pagan con amatista: pagos aún no conectados
 const PRONTO = { amigos: 1, 'tienda:amatista': 1, 'buy:s1': 1 };
 
+// Varias pestañas: lo que se anima tiene que ser el sobre que el servidor va a guardar (Luis 22/12)
+async function vigente() {
+  if (!PACK) return;
+  let q; try { q = PACK.universo ? await rpc('preparar_sobre_uni', { univ: PACK.universo }) : await rpc('preparar_sobre'); } catch (_) { return; }
+  if (!q || !q.fuente || (q.cartas || []).join('~') !== PACK.cartas.join('~')) cambio();
+}
+function cambio() { PACK = null; RES = null; busy = false; toast('Este sobre ya se abrió en otra pestaña'); toInicio(); }
 window.addEventListener('message', async e => {
   const m = e.data; if (typeof m !== 'string') return;
   if (m === 'shell:hi') { try { e.source.postMessage('shell:' + shState(), '*'); } catch (_) {} return; }
@@ -168,11 +175,11 @@ window.addEventListener('message', async e => {
     return;
   }
   if (cur && e.source !== cur.contentWindow) return;
-  if (m === 'stage:abrir') { STEP = 'abrir'; return; }
+  if (m === 'stage:abrir') { STEP = 'abrir'; vigente(); return; }
   if (m === 'stage:cartas') {
     if (busy) return; busy = true;
-    try { RES = await rpc('confirmar_sobre'); PACK = null; await refresh(); RK = await rpc('mi_ranking').catch(() => null); STEP = 'cartas'; preload('album'); }
-    catch (x) { RES = null; toast(x.message === 'sin_sobres' ? 'No tienes sobres por ahora' : 'No se pudo guardar el sobre'); }
+    try { RES = await rpc('confirmar_sobre', { esperado: PACK ? PACK.cartas : null }); PACK = null; await refresh(); RK = await rpc('mi_ranking').catch(() => null); STEP = 'cartas'; preload('album'); }
+    catch (x) { RES = null; if (/sobre_cambio/.test(x.message)) { cambio(); return; } toast(x.message === 'sin_sobres' ? 'No tienes sobres por ahora' : 'No se pudo guardar el sobre'); }
     finally { busy = false; }
     return;
   }

@@ -9,6 +9,14 @@ SIN_CARTAS = {'retos-app.html', 'mercado-app.html', 'como-app.html', 'prob-app.h
 # Cambios por página: datos reales en lugar de los de ejemplo
 UN = "((location.hash.match(/-un[A-Za-z0-9_.%]*/)||[''])[0])+((location.hash.match(/-rk\\d+-pop\\d+(-dt[^-&/]*)?/)||[''])[0])"
 PATCH = {
+  'escena.html': [
+                 # el lienzo de la apertura (360×780) se estiraba al ancho del marco en computadora: el sobre se veía más ancho (Luis 22/12)
+                 ("return {draw:sdraw,ring:RING,ready:function(){return RDY},CW:CW,CH:CH}",
+                  "return {draw:sdraw,ring:RING,ready:function(){return RDY},get CW(){return CW},get CH(){return CH},fit:function(w,h){var a=w/h;if(!(a>0))return;if(a>360/780){CW=780*a;CH=780}else{CW=360;CH=360/a}PX.x=CW/2;PX.y=330*CH/780}}"),
+                 ("pc.width=ENG.CW*dpr;pc.height=ENG.CH*dpr;",
+                  "ENG.fit(RR.offsetWidth,RR.offsetHeight);pc.width=ENG.CW*dpr;pc.height=ENG.CH*dpr;"),
+                 ("var tw=262/360*W,tcx", "var tw=262*Math.min(W/360,H/780),tcx"),
+  ],
   'album.html': [("src=\"wrapped.html#inapp'", "src=\"r-wrapped.html#inapp'"),
                  # casillas de la página del tema = cartas reales del tema (orden N.º); las que ya tienes muestran su foto (Luis 21/12)
                  ('<head>', '<head><script>function RSLOTS(c,i){var H=location.hash,ow={},nw=((H.match(/-nw([a-z0-9!~]*)/)||[0,""])[1]).split("~"),v=VP[c.img];'
@@ -111,6 +119,13 @@ PATCH = {
     ("<div class=\"aj-f\"><label>Correo de ayuda</label><div>ayuda@mexiclopedia.mx</div></div>", "<div class=\"aj-f\"><label>Correo de ayuda</label><div>Llega con el dominio oficial, muy pronto</div></div>"),
   ],
   'codigos-app.html': [
+    # regalo de código: el paquete y el botón se acomodan al alto de la pantalla, la carta sale del paquete y se voltea en 3D
+    # con el color de su rareza, sin el marco negro de la imagen (Luis 22/12: «mal centrado», «no me gustó la animación»)
+    ('</head>', "<style>.gft{--ph:min(330px,52vh);--ch:min(307px,40vh)}.gft .glb{top:calc(50% - var(--ph)*.62 - 40px)}.gft .pack.pack{top:50%;height:var(--ph);width:auto;aspect-ratio:214/330;transform:translate(-50%,-62%) rotate(-2deg)}.gft.bst .pack{transform:translate(-50%,-62%) scale(1.3)!important;opacity:0;transition:transform .45s ease-out,opacity .35s}.gft .ghd{top:calc(50% + var(--ph)*.38 + 26px);bottom:auto}.gft .pt{top:calc(50% - var(--ph)*.12)}.gft .fl{top:calc(50% - var(--ch)*.75);perspective:1100px}.gft .cd{height:var(--ch);width:calc(var(--ch)*220/307);transform-style:preserve-3d;transform:rotateY(180deg);animation:gcup .55s cubic-bezier(.2,.8,.3,1) both}@keyframes gcup{from{translate:0 calc(var(--ch)*.4);scale:.55;opacity:0}}.gft .fc.fc{display:block;background:none}.gft .fc.bk{transform:rotateY(180deg)}.gft .fc.fr img{position:absolute;width:106.667%;height:106.68%;left:-3.333%;top:-1.432%;max-width:none;object-fit:fill}.gft.fl2 .cd{transform:rotateY(0);animation:gflip .8s ease-in-out both}@keyframes gflip{0%{transform:rotateY(180deg)}50%{transform:rotateY(90deg)}80%{transform:rotateY(-14deg) scale(1.06)}100%{transform:rotateY(0)}}.gft .fc.fr{visibility:hidden}.gft.fl2 .fc.fr{animation:gshw .8s both}.gft.fl2 .fc.bk{animation:ghid .8s both}@keyframes gshw{0%,49%{visibility:hidden}50%,100%{visibility:visible}}@keyframes ghid{0%,49%{visibility:visible}50%,100%{visibility:hidden}}.gft.rev .glb{opacity:0;transition:opacity .3s}.gft.fl2 .fc.fr{box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 70px color-mix(in srgb,var(--gc) 60%,transparent)}.gft .rv::before{content:'';position:absolute;left:50%;top:calc(50% - var(--ch)*.25);width:620px;height:620px;translate:-50% -50%;border-radius:50%;opacity:0;pointer-events:none;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--gc) 38%,transparent) 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 18%,transparent 62%)}.gft.fl2 .rv::before{animation:gray 3s ease-out forwards}@keyframes gray{0%{opacity:0;rotate:0deg;scale:.6}25%{opacity:1}100%{opacity:.35;rotate:50deg;scale:1}}.gft .rt{top:calc(50% + var(--ch)*.25 + 18px)}</style></head>"),
+    ("o.className='gft';", "o.className='gft';o.style.setProperty('--gc',cd.rc||'#E8C272');"),
+    ("o.querySelector('#gp').style.transform='translateX(-50%) rotate(-2deg) translate('", "o.querySelector('#gp').style.transform='translate(-50%,-62%) rotate(-2deg) translate('"),
+    ("setTimeout(function(){o.classList.add('rev')},650);setTimeout(function(){o.classList.add('flp')},1250);setTimeout(function(){o.classList.add('fl2')},1520);setTimeout(function(){o.classList.add('txt')},1900)",
+     "setTimeout(function(){o.classList.add('rev')},420);setTimeout(function(){o.classList.add('fl2')},1050);setTimeout(function(){o.classList.add('txt')},1650)"),
     ('<script src="bo-real.js"></script>', '<script src="bo-real.js"></script><script src="codigos-real.js"></script>'),
     # sin códigos de ejemplo: los revisa el servidor; el historial viene de mis_codigos
     ("if(window.BOCODES){var _bc=BOCODES();if(_bc)CODES=_bc}", "CODES={};if(window.CDINIT)CDINIT(CODES,USED);"),
