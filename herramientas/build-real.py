@@ -10,6 +10,9 @@ SIN_CARTAS = {'retos-app.html', 'mercado-app.html', 'como-app.html', 'prob-app.h
 UN = "((location.hash.match(/-un[A-Za-z0-9_.%]*/)||[''])[0])+((location.hash.match(/-rk\\d+-pop\\d+(-dt[^-&/]*)?/)||[''])[0])"
 PATCH = {
   'escena.html': [
+                 # «X te regala una carta» se cortaba en computadora y con nombres largos (Luis 22/12): baja de línea, centrado
+                 ("letter-spacing:-.2px;text-shadow:0 2px 14px rgba(0,0,0,.6);white-space:nowrap}'",
+                  "letter-spacing:-.2px;text-shadow:0 2px 14px rgba(0,0,0,.6);white-space:normal;text-align:center;justify-content:center;max-width:calc(100% - 44px);box-sizing:border-box;font-size:clamp(17px,5.4vw,23px);line-height:1.22}.gfb .gi{flex:none}.gfb .gl>span:last-child{min-width:0}'"),
                  # regalo de código = la misma apertura de los sobres, con la carta real (Luis 22/12: «similar a la de UL y FA, adaptada a la rareza»)
                  ("window.GFC=[T[m[1]]||T.c5];", "window.GFC=[window.VP&&VP[m[1]]?[m[1],VP[m[1]].r,VP[m[1]].l,/-gr(?![a-z])/.test(h)?0:1,m[1]]:(T[m[1]]||T.c5)];"),
                  # el lienzo de la apertura (360×780) se estiraba al ancho del marco en computadora: el sobre se veía más ancho (Luis 22/12)
