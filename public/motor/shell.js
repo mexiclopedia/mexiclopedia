@@ -187,7 +187,7 @@ async function agMsg(m) {
   if (m.indexOf('am:sol:') === 0) {
     const u = m.slice(7);
     try { const r = await rpc('amigo_solicitar', { u }); toast(r && r.amigos ? 'Ahora @' + u + ' y tú son amigos' : 'Le mandamos tu solicitud a @' + u); }
-    catch (x) { toast({ no_existe: 'No encontramos a @' + u, eres_tu: 'Ese eres tú', ya_amigos: 'Ya son amigos' }[x.message] || 'No se pudo mandar la solicitud'); return true; }
+    catch (x) { toast({ no_existe: 'No encontramos a @' + u, eres_tu: 'Ese eres tú', ya_amigos: 'Ya son amigos', espera_rechazo: 'Podrás volver a pedirle en unos días' }[x.message] || 'No se pudo mandar la solicitud'); return true; }
     await refresh().catch(() => {}); go('amigos'); return true;
   }
   if (m.indexOf('am:esc:') === 0) { try { await rpc('escalon_reclamar', { n: +m.slice(7) }); await refresh(); } catch (_) { toast('Este regalo aún no está listo'); } return true; }
