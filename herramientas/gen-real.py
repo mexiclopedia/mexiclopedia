@@ -5,6 +5,9 @@ ROOT = '/home/user/repo/public/'
 CONF = '/mnt/project-files/juego-cartas/confirmadas/confirmadas-2026-12-17.json'
 cards = json.load(open(ROOT + 'datos/cartas-naturaleza.json'))
 conf = {x['n']: x for x in json.load(open(CONF))}
+# fotos cambiadas después de la instantánea del 17/12 (validadas por Luis): foco y crédito nuevos
+for k, o in json.load(open('/home/user/repo/herramientas/fotos-cambiadas.json')).items():
+    conf.setdefault(int(k), {}).update({'foco': o['foco'], 'autor': o['autor'], 'licencia': o['licencia'], 'imagen_commons': o['fuente']})
 R = ['C', 'R', 'UR', 'M', 'L', 'UL']
 UORD = ["Historia","Deportes","Televisión","Internet y cultura pop","Naturaleza","Cine","Música","Genio mexicano","Mitos y leyendas","Oficios","Sabores y hogar","Arte","Patrimonio y cultura"]
 # temas de cada universo = los mismos de la demo (lista UNI de mialbum.html), para que las pantallas cuadren
