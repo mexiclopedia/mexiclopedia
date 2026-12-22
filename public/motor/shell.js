@@ -90,7 +90,7 @@ function url(k) {
     const c = RES ? RES.cartas : [];
     const nn = c.filter(x => x.nueva).length, rn = c.length - nn, rv = c.reduce((a, x) => a + (x.m || 0), 0);
     return 'r-album.html#demo' + base() + '-r' + res() + '-aw-rq' + nn + '.' + rn + '.' + rv + '.' + (ST.saldo_m || 0) +
-      '-nw' + c.filter(x => x.nueva).map(x => x.id).join('~') + '-dw' + c.map(x => x.id).join('~') + '-ow' + ownIds().join('~') + '-un' + enc(ST.username || 'jugador') + rkH();
+      '-nw' + c.filter(x => x.nueva).map(x => x.id).join('~') + '-dw' + c.map(x => x.id).join('~') + '-ow' + ownIds().join('~') + (RT && (RT.estado === 'terminado' || RT.estado === 'salio') ? '-rh' : '') + '-un' + enc(ST.username || 'jugador') + rkH();
   }
   return null;
 }

@@ -18,6 +18,11 @@ PATCH = {
                   'L.slice(a,a+NS).forEach(function(id){var n=VP[id].n;if(id==c.img)o+=\'<div class="s e tg\'+i+\'">\'+n+"</div>";'
                   'else if(ow[id]||CD.some(function(x,j){return j<i&&x.img==id}))o+=\'<div class="s o"><img src="cartas/\'+id+\'.webp" alt=""></div>\';'
                   'else o+=\'<div class="s e">\'+n+"</div>"});return o}</script>'),
+                 # con el Reto del día ya hecho, el botón ya no manda a Retos: vuelve al inicio (Luis 22/12)
+                 ("qc.lastChild.textContent=' Gana ámbar en Retos o abre uno ya con 1 amatista';qb.textContent='Gana ámbar en Retos';qb.onclick=function(){send('retos')};",
+                  "var RH=/-rh/.test(location.hash);qc.lastChild.textContent=RH?' Mañana hay un Reto del día nuevo, o abre uno ya con 1 amatista':' Gana ámbar en Retos o abre uno ya con 1 amatista';qb.textContent=RH?'Volver al inicio':'Gana ámbar en Retos';qb.onclick=function(){send(RH?'home':'retos')};"),
+                 # mientras la carta vuela, la página baja hasta su casilla si queda abajo (Luis 22/12: «deberíamos ver cada vez dónde se posiciona»)
+                 ("if(k==2*i&&pe.scrollTop)pe.scrollTop=0;", "if(k==2*i&&pe.scrollTop)pe.scrollTop=0;if(k==2*i+1&&f<=700){var ty=Math.max(0,G.t.y+G.t.w*88/63-(H-150));if(ty>0){var want=Math.round(ez(Math.min(1,f/550))*ty);if(Math.abs(pe.scrollTop-want)>1)pe.scrollTop=want}}"),
                  ("var U=D.U[c.u],r=rnd(31+i*7),o='';for(var k=0;k<NS;k++){", "var U=D.U[c.u],r=rnd(31+i*7),o='';if(window.VP&&VP[c.img]&&c.u!=TPA)o=RSLOTS(c,i);else for(var k=0;k<NS;k++){"),
                  ("((location.hash.match(/-dw[v0-9~]+/)||[''])[0])+'/*RSALDO*/", "((location.hash.match(/-dw[v0-9~]+/)||[''])[0])+" + UN + "+'/*RSALDO*/")],
   'wrapped.html': [('<head>', '<head><script>function WUN(){return decodeURIComponent((location.hash.match(/-un([A-Za-z0-9_.%]*)/)||[0,"jugador"])[1])}'
@@ -43,6 +48,7 @@ PATCH = {
     ("var g=app.querySelector('.gold');if(g)g.onclick=function(){", "var g=app.querySelector('.gold');if(g)g.onclick=function(){toast('Socio llega muy pronto · aún no se cobra nada');return;"),
   ],
   'retos-app.html': [
+    ('<script src="bo-real.js"></script>', '<script src="bo-real.js"></script><script src="fotos-pos.js"></script>'),
     ('<script src="bo-real.js"></script>', '<script src="bo-real.js"></script><script src="retos-real.js"></script>'),
     # el reloj de la pantalla sigue al del servidor (cuenta desde que el servidor dio la pregunta, también al volver a media pregunta)
     ("render(h,'q');T0=performance.now()+600;", "render(h,'q');T0=q._rest!=null?q._t-(15-q._rest)*1000:performance.now()+600;"),
@@ -182,6 +188,8 @@ MENU = [("<div><b>@ajolote_viajero</b><i>Colección '+String(ST&&ST.own!=null?ST
         # sin @usuario el texto quedaba igual y el observador del menú se volvía a disparar sin fin (página congelada)
         ("if(b.textContent=='@jugador')b.textContent='@'+(ST&&ST.un||'jugador')", "if(b.textContent=='@jugador'&&ST&&ST.un)b.textContent='@'+ST.un"),
         ("+' / 2,552';if(pfi.textContent!=ptx)", "+' / '+String(ST.tot||0).replace(/\\B(?=(\\d{3})+(?!\\d))/g,',');if(pfi.textContent!=ptx)")]
+# reloj de la reserva con segundos (Luis 22/12): HH:MM:SS
+MENU.append(('if(s>0&&s<60)m=1;return (h<10?"0":"")+h+":"+(m<10?"0":"")+m}', 'var z=s%60;return (h<10?"0":"")+h+":"+(m<10?"0":"")+m+":"+(z<10?"0":"")+z}'))
 LIVE = ("function live(){if(CLO)return;MKPOLL(function(d){if(!d.abierto){parent.postMessage('mercado','*');return}NOW=MKNOW();window.__cdx=0;HIST=MKHIST();COT=+d.cot;MX=mxR();"
         "var qv=$('#qv');if(qv){qv.innerHTML=am(th(COT));qv.animate([{color:'#FF5FA8'},{color:'#fff'}],{duration:700})}"
         "var tr=$('#trd');if(tr)tr.outerHTML=trendPill();var sg=$('#sig');if(sg)sg.outerHTML=signal();var ch=$('#ch');if(ch)ch.innerHTML=chart();"
@@ -214,3 +222,10 @@ b = open(ROOT + 'bo-game.js', encoding='utf8').read()
 assert "W.BOdata=function(){return J('mxbo',null)}" in b
 b = b.replace("W.BOdata=function(){return J('mxbo',null)}", "W.BOdata=function(){return null}")
 open(ROOT + 'bo-real.js', 'w', encoding='utf8').write('/* generado por herramientas/build-real.py desde bo-game.js: sin datos simulados */\n' + b)
+
+# encuadre de cada foto (para el Reto, que no carga vpool-real.js)
+import json
+v = open(ROOT + 'vpool-real.js', encoding='utf8').read()
+VPJ = json.JSONDecoder().raw_decode(v[v.index('window.VP=') + 10:])[0]
+FP = {x['n']: x['pos'] for x in VPJ.values() if x.get('pos') and x.get('n')}
+open(ROOT + 'fotos-pos.js', 'w', encoding='utf8').write('/* generado por herramientas/build-real.py */\nwindow.FPOS=' + json.dumps(FP, separators=(',', ':')) + ';\n')
