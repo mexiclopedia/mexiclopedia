@@ -164,6 +164,9 @@ PATCH = {
      "var VW=(location.hash.match(/v=([a-z0-9]+)/)||[])[1];if(window.VP&&VP[VW]){VIEW[VW]=[VW,VP[VW].r,VP[VW].l];F[VW]=VF[VW]}if(!VIEW[VW])VW='ajolote';"),
   ],
   'mercado-app.html': [
+    # «abre a las 9:00» chocaba con «Cómo funciona»: el texto puede bajar de línea y dice que es hora de México (Luis 22/12)
+    ('<div class="top"><span style="white-space:nowrap"><span class="k">', '<div class="top" style="gap:10px"><span style="min-width:0;flex:1;line-height:1.4"><span class="k" style="white-space:nowrap">'),
+    ('<span class="hw" id="how">', '<span class="hw" id="how" style="flex:none">'),
     ('<script src="bo-real.js"></script>', '<script src="bo-real.js"></script><script src="mercado-real.js"></script>'),
     # carta del día real (y la carta que te falta) en lugar de Jaguar/Coyote/Gila
     ("if(window.BOMKIDX)BOMKIDX(DAYS,null,null,CDS);", "MKSET(CDS,DAYS);"),

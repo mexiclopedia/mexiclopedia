@@ -40,8 +40,8 @@
     });
     return out.slice(0, 3);
   };
-  window.MKMAN = function () { return D && D.antes ? 'Hoy a las 9:00' : 'Mañana a las 9:00'; };
-  window.MKCL = function () { return D && D.antes ? 'abre a las 9:00' : '19:00'; };
+  window.MKMAN = function () { return D && D.antes ? 'Hoy a las 9:00 (hora de México)' : 'Mañana a las 9:00 (hora de México)'; };
+  window.MKCL = function () { return D && D.antes ? 'abre a las 9:00 (hora de México)' : '19:00'; };
   // Cotización en vivo: se vuelve a pedir al servidor
   window.MKPOLL = function (cb) {
     if (!SB) return;
