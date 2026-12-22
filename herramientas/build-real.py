@@ -31,6 +31,8 @@ PATCH = {
   ],
   'album.html': [("var CD=GFM?[", "var CD=GFM&&window.VP&&VP[GFM[1]]?[{img:GFM[1],u:0,s:0,n:+VP[GFM[1]].n,pos:5,rz:VP[GFM[1]].rz}]:GFM?["),
                  ("src=\"wrapped.html#inapp'", "src=\"r-wrapped.html#inapp'"),
+                 # regalo de código y Mercado: «Lo nuevo» mostraba Arte (universo 0) porque UO se calculaba antes de ubicar la carta real (Luis 22/12, XOCH-2026)
+                 ("c.sec=SECS[c.u][c.s][0]});", "c.sec=SECS[c.u][c.s][0]});if(CD.length){var _u0=[];CD.forEach(function(c){if(_u0.indexOf(c.u)<0)_u0.push(c.u)});UO=_u0}"),
                  # casillas de la página del tema = cartas reales del tema (orden N.º); las que ya tienes muestran su foto (Luis 21/12)
                  ('<head>', '<head><script>function RSLOTS(c,i){var H=location.hash,ow={},nw=((H.match(/-nw([a-z0-9!~]*)/)||[0,""])[1]).split("~"),v=VP[c.img];'
                   '((H.match(/-ow([v0-9~]+)/)||[0,""])[1]).split("~").forEach(function(x){if(x&&nw.indexOf(x)<0)ow[x]=1});'
