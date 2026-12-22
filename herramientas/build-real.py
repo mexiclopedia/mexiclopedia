@@ -4,8 +4,8 @@
 import re, sys
 ROOT = '/home/user/repo/public/'
 PAGES = sys.argv[1:] or ['escena.html', 'album.html', 'mialbum.html', 'wrapped.html', 'retos-app.html', 'tienda-app.html', 'mercado-app.html',
-                         'como-app.html', 'prob-app.html', 'legal-app.html', 'perfil-app.html', 'ranking-app.html', 'ajustes-app.html', 'codigos-app.html', 'carta.html']
-SIN_CARTAS = {'retos-app.html', 'mercado-app.html', 'como-app.html', 'prob-app.html', 'legal-app.html', 'ajustes-app.html', 'codigos-app.html', 'carta.html'}  # páginas sin vpool.js ni bloque CIFRAS
+                         'como-app.html', 'prob-app.html', 'legal-app.html', 'perfil-app.html', 'ranking-app.html', 'ajustes-app.html', 'codigos-app.html', 'carta.html', 'amigos-app.html']
+SIN_CARTAS = {'retos-app.html', 'mercado-app.html', 'como-app.html', 'prob-app.html', 'legal-app.html', 'ajustes-app.html', 'codigos-app.html', 'carta.html', 'amigos-app.html'}  # páginas sin vpool.js ni bloque CIFRAS
 # Cambios por página: datos reales en lugar de los de ejemplo
 UN = "((location.hash.match(/-un[A-Za-z0-9_.%]*/)||[''])[0])+((location.hash.match(/-rk\\d+-pop\\d+(-dt[^-&/]*)?/)||[''])[0])"
 PATCH = {
@@ -63,14 +63,56 @@ PATCH = {
     ("function confirmAma(art,q,unit,price,btn,onOk,label,retry){", "function confirmAma(art,q,unit,price,btn,onOk,label,retry){toast('Los pagos con amatista llegan muy pronto');return;"),
     ("var g=app.querySelector('.gold');if(g)g.onclick=function(){", "var g=app.querySelector('.gold');if(g)g.onclick=function(){toast('Socio llega muy pronto · aún no se cobra nada');return;"),
   ],
+  'amigos-app.html': [
+    # Amigos real (hoja: Invitar, Confiar; Luis 22/12): lista, solicitudes, enlace y regalos secretos del servidor (amigos_estado)
+    ('<script src="bo-real.js"></script>', '<script src="bo-real.js"></script><script src="amigos-real.js"></script>'),
+    ("var AG={i:0,o:[],p:[],f:['Ana','Diego'],r:1,c:[]};", "var AG={i:0,o:[],p:[],f:[],r:0,c:[]};"),
+    ("function us(n){if(n=='Rocío')return '@rocio.pv';return '@'+n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')+['.mx','_tcg','.flores','xochi','.qro'][hs(n)%5]}", "function us(n){return '@'+n}"),
+    ("var p=pctOf(n);return", "var p=(AG.k&&AG.k[n])||0;return"),
+    ("col(n))+'\">'+n[0]+'</div>'", "col(n))+'\">'+n.charAt(0).toUpperCase()+'</div>'"),
+    ("<div class=\"ag-pc\">'+nf(p/100*2552)+'<small>cartas</small>", "<div class=\"ag-pc\">'+nf(p)+'<small>'+(p==1?'carta':'cartas')+'</small>"),
+    ('<div class="ag-av" style="background:#B07A1E;width:32px;height:32px;font-size:13px">R</div><div class="ag-nm"><b>@rocio.pv</b>quiere ser tu amiga</div>',
+     '<div class="ag-av" style="background:#B07A1E;width:32px;height:32px;font-size:13px">\'+String(AG.ru||\'?\').charAt(0).toUpperCase()+\'</div><div class="ag-nm"><b>@\'+AG.ru+\'</b>te mandó una solicitud de amistad</div>'),
+    ("y.onclick=function(){AG.r=0;AG.f.push('Rocío');save();render();toast('Ahora @rocio.pv es tu amiga')};", "y.onclick=function(){send('am:ac:'+AG.ru)};"),
+    ("n.onclick=function(){AG.r=0;save();render()};", "n.onclick=function(){send('am:no:'+AG.ru)};"),
+    ("toast('Buscar por @usuario: simulado en la demo')", "AGADD(sheet,send,toast)"),
+    ("b.textContent='Enviado';b.classList.add('ag-dn');toast('Le recordamos a '+b.dataset.n+' que abra su sobre')", "toast('Mándale otra vez tu enlace desde «Invitar a un amigo»')"),
+    ('<div class="ag-lnk">mexiclopedia.mx/i/<span>@ajolote_viajero</span></div>', '<div class="ag-lnk">\'+AGLINK(AG.inv).replace(/^https?:\\/\\//,\'\')+\'</div>'),
+    ('<p class="ag-sm">En la demo, al compartir se simula que un amigo crea su cuenta con tu enlace.</p>', '<p class="ag-sm">Cuando tu amigo abra su primer sobre, tú ganas un regalo secreto.</p>'),
+    ("s.querySelectorAll('.ag-shr div').forEach(function(b){b.onclick=function(){var nm=POOL", "s.querySelectorAll('.ag-shr div').forEach(function(b){b.onclick=function(){AGSHARE(b.textContent,AG.inv,toast);s.cls()};b.onclick0=function(){var nm=POOL"),
+    ("app.querySelectorAll('.ag-pk').forEach(function(b){b.onclick=function(){var nm=b.dataset.n;", "app.querySelectorAll('.ag-pk').forEach(function(b){b.onclick=function(){var nm=b.dataset.n;send('am:esc:'+(AG.gs||{})[nm]);"),
+    ("var UNI=[['Arte','#3FA7C9'],['Deportes','#C2462E'],['Naturaleza','#5E7D4C'],", "var UNI=[['Naturaleza','#5E7D4C']],UNI0=[['Arte','#3FA7C9'],['Deportes','#C2462E'],['Naturaleza','#5E7D4C'],"),
+    ("setTimeout(function(){send('buy:u'+sel)},300)", "setTimeout(function(){send('buy:fu2')},300)"),
+    ("send('cd:pend:u'+sel);toast('Sobre de '+UNI[sel][0]+' guardado en «Por abrir»')", "toast('Tu sobre de universo te espera en la Tienda')"),
+    ("P.textContent='10 sobres sorpresa para abrir de un jalón.';B.innerHTML='<button class=\"ag-btn\" id=\"pzO\">Abrir los 10</button>", "P.textContent='Ya están en tu reserva, listos para abrir.';B.innerHTML='<button class=\"ag-btn\" id=\"pzO\">Ir a mis sobres</button>"),
+    ("send('buy:pkSx10')", "send('home')"),
+    ("send('cd:pend:pSx10');toast('Pack de 10 guardado en «Por abrir»')", "toast('Tus 10 sobres ya están en tu reserva')"),
+  ],
   'retos-app.html': [
     ('<script src="bo-real.js"></script>', '<script src="bo-real.js"></script><script src="fotos-pos.js"></script>'),
     ('<script src="bo-real.js"></script>', '<script src="bo-real.js"></script><script src="retos-real.js"></script>'),
+    # Confiar (Amigos, hoja): amigos reales, confianza en el servidor, enlace real, confianza recibida y su ámbar
+    ("function sent(){", "function sent(){if(FN!='tu amigo')send('am:conf:'+FN+':'+UA);else send('am:link');"),
+    ("/*RETADO*/var f=FN,u=UA;setTimeout(function(){notify(f,u)},3500)}", "}"),
+    ("if(V=='amL'){if(c('.shr span')){toast(c('.shr span').textContent=='Copiar enlace'?'Enlace copiado':'Se abriría '+c('.shr span').textContent);FN='tu amigo';setTimeout(function(){T('sheetout');amS('tu amigo')},900);return}",
+     "if(V=='amL'){if(c('.shr span')){var _sl=c('.shr span').textContent;if(window.__rcl)return;window.__rcl=1;RCL(UA,_sl,function(ok,msg){window.__rcl=0;if(msg)toast(msg);if(!ok)return;FN='tu amigo';setTimeout(function(){T('sheetout');amS('tu amigo')},700)});return}"),
+    ("if(V=='amU'){var u=c('.ut');if(u){", "if(V=='amU'){var u=c('.ut');if(u&&u.textContent.trim()!='Naturaleza'){toast('Por ahora solo hay cartas y preguntas de Naturaleza');return}if(u){"),
+    ("if(/-fr/.test(H)){render(SCR.amR,'fr');var _cl=app.querySelector('.tmA b');}", "if(/-fr/.test(H)){render(SCR.amR,'fr');var _cl=app.querySelector('.tmA b');if(window.RCFR)RCFR(app);}"),
+    ("'Perderás esta confianza de @luis y no ganarán ámbar.'", "'Perderás esta confianza de @'+(window.RCU||'tu amigo')+' y no ganarán ámbar.'"),
+    ("'@luis confía en lo que sabes de '", "'@'+decodeURIComponent((location.hash.match(/-un([^-&]*)/)||[0,'jugador'])[1])+' confía en lo que sabes de '"),
+    ("if(n>=3)earn([5,8,10][n-3])}", "if(n>=3)earn(window.RCAMB!=null?RCAMB:[5,8,10][n-3]);if(window.RCFIN)RCFIN();var _s=r.querySelector('small');if(_s)_s.textContent='EN EQUIPO CON @'+String(window.RCU||'tu amigo').toUpperCase()+' · '+String(AMI[0]&&AMI[0].u||'Naturaleza').toUpperCase()}"),
+    ("if(V=='amR2'){if(c('.cbt')){if(AG>=3){toast('Ya confiaste en 3 amigos hoy');return}FN='Ana';", "if(V=='amR2'){if(c('.cbt')){if(AG>=3){toast('Ya confiaste en 3 amigos hoy');return}FN=window.RCU||FN;"),
+    ("var nm=name.charAt(0).toUpperCase()+name.slice(1);", "var nm=name=='tu amigo'?'Tu amigo':'@'+name;"),
+    ("s.textContent='CONFIASTE EN '+name.toUpperCase()", "s.textContent='CONFIASTE EN '+(name=='tu amigo'?'TU AMIGO':'@'+name.toUpperCase())"),
+    ("mexiclopedia.mx/r/k7Q2", "Tu enlace personal · vale 48 h"),
+    ("'CON @LUIS · '+(QI+1)+' DE 5'", "'CON @'+String(window.RCU||'tu amigo').toUpperCase()+' · '+(QI+1)+' DE 5'"),
+    ('var f=["Ana","Diego"];try{var a=JSON.parse(window.__AGS||"null");if(a&&a.f&&a.f.length)f=a.f}catch(e){}return f', 'var f=[];try{var a=JSON.parse(window.__AGS||"null");if(a)f=a.fc||a.f||[]}catch(e){}return f'),
+    ('r.querySelector("small").textContent="Jugó hoy"', 'r.querySelector("small").textContent="@"+n'),
     # el reloj de la pantalla sigue al del servidor (cuenta desde que el servidor dio la pregunta, también al volver a media pregunta)
     ("render(h,'q');T0=performance.now()+600;", "render(h,'q');T0=q._rest!=null?q._t-(15-q._rest)*1000:performance.now()+600;"),
-    ("function startQ(mode,i){MODE=mode;", "function startQ(mode,i){if(mode=='dia'&&window.RTQ&&!(DIA[i]&&DIA[i]._ok)){RTQ(DIA,i,function(){startQ(mode,i)});return}MODE=mode;"),
-    ("function answer(ch){window.__rtFresh=1;stopT();", "function answer(ch){stopT();if(MODE=='dia'&&window.RTA&&!DIA[QI]._r){RTA(DIA,QI,ch,function(c){answer(c)});return}window.__rtFresh=1;"),
-    ("function quitGo(){stopT();", "function quitGo(){stopT();if(MODE=='dia'&&window.RTX)RTX();"),
+    ("function startQ(mode,i){MODE=mode;", "function startQ(mode,i){if(mode=='dia'&&window.RTQ&&!(DIA[i]&&DIA[i]._ok)){RTQ(DIA,i,function(){startQ(mode,i)});return}if(mode=='ami'&&window.RCQ&&!(AMI[i]&&AMI[i]._ok)){RCQ(AMI,i,function(){startQ(mode,i)});return}MODE=mode;"),
+    ("function answer(ch){window.__rtFresh=1;stopT();", "function answer(ch){stopT();if(MODE=='dia'&&window.RTA&&!DIA[QI]._r){RTA(DIA,QI,ch,function(c){answer(c)});return}if(MODE=='ami'&&window.RCA&&!AMI[QI]._r){RCA(AMI,QI,ch,function(c){answer(c)});return}window.__rtFresh=1;"),
+    ("function quitGo(){stopT();", "function quitGo(){stopT();if(MODE=='dia'&&window.RTX)RTX();if(MODE=='ami'&&window.RCX)RCX();"),
     ("<div class=\"dato\" style=\"border-color:'+a[0]+'\"><small>DATO</small>'+q.dato+'</div>", "'+(q.dato?'<div class=\"dato\" style=\"border-color:'+a[0]+'\"><small>DATO</small>'+q.dato+'</div>':'')+'"),
     # ámbar por pregunta según la hoja (2·2·3·3·4·5·6·7·8) y racha real de los 6 días anteriores (-wk: 0 sin jugar, 1 jugado, 2 perfecto)
     ("var WK=[['M',2],['J',0],['V',0],['S',2],['D',1],['L',2]];", "var WK=[['M',2],['J',0],['V',0],['S',2],['D',1],['L',2]];(function(){var w=(location.hash.match(/-wk([012]{6})/)||[])[1]||'000000';WK.forEach(function(x,k){x[1]=+w.charAt(k)})})();DIA.forEach(function(q,k){q.v=[2,2,3,3,4,5,6,7,8][k]});"),
@@ -217,6 +259,14 @@ MENU = [("<div><b>@ajolote_viajero</b><i>Colección '+String(ST&&ST.own!=null?ST
         # sin @usuario el texto quedaba igual y el observador del menú se volvía a disparar sin fin (página congelada)
         ("if(b.textContent=='@jugador')b.textContent='@'+(ST&&ST.un||'jugador')", "if(b.textContent=='@jugador'&&ST&&ST.un)b.textContent='@'+ST.un"),
         ("+' / 2,552';if(pfi.textContent!=ptx)", "+' / '+String(ST.tot||0).replace(/\\B(?=(\\d{3})+(?!\\d))/g,',');if(pfi.textContent!=ptx)")]
+# campana: confianza recibida y solicitud de amistad reales (Amigos, 22/12)
+MENU.append(("if(ST.rfp)r.push({i:IC.retos,c:'#9B2C8E',t:'@luis confía en ti',p:'Naturaleza · 5 preguntas. Si aciertas 3, los dos ganan ámbar.',b:'JUGAR',go:'retos:fr',a:1});",
+             "if(ST.rfp)r.push({i:IC.retos,c:'#9B2C8E',t:'@'+ST.rfp.u+' confía en ti',p:ST.rfp.uni+' · 5 preguntas. Si aciertas 3, los dos ganan ámbar.',b:'JUGAR',go:'retos:fr:'+ST.rfp.id,a:1});"))
+MENU.append(("if(ag.r)r.push({l:'R',c:'#B07A1E',t:'@rocio.pv quiere ser tu amiga',p:'Acepta su solicitud en Amigos.',",
+             "if(ag.r)r.push({l:String(ag.ru||'?').charAt(0).toUpperCase(),c:'#B07A1E',t:'@'+ag.ru+' te mandó una solicitud de amistad',p:'Acéptala en Amigos.',"))
+MENU.append(("t:n.fn.charAt(0).toUpperCase()+n.fn.slice(1)+' acertó en '+n.uni", "t:(n.fn=='tu amigo'?'Tu amigo':'@'+n.fn)+' acertó en '+n.uni"))
+MENU.append(("t:n+' abrió su primer sobre'", "t:'@'+n+' abrió su primer sobre'"))
+MENU.append(("t:n+' aceptó tu invitación'", "t:'@'+n+' aceptó tu invitación'"))
 # reloj de la reserva con segundos (Luis 22/12): HH:MM:SS
 MENU.append(('if(s>0&&s<60)m=1;return (h<10?"0":"")+h+":"+(m<10?"0":"")+m}', 'var z=s%60;return (h<10?"0":"")+h+":"+(m<10?"0":"")+m+":"+(z<10?"0":"")+z}'))
 LIVE = ("function live(){if(CLO)return;MKPOLL(function(d){if(!d.abierto){parent.postMessage('mercado','*');return}NOW=MKNOW();window.__cdx=0;HIST=MKHIST();COT=+d.cot;MX=mxR();"

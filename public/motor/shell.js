@@ -49,9 +49,8 @@ function clk() { if (!ST || !ST.next_at) return -1; return Math.max(0, Math.roun
 function shState() {
   const mi = ST && ST.mision;
   return JSON.stringify({ clk: clk(), own: ownIds().length, un: ST ? ST.username || '' : '', tot: CAT.tot, nu: CAT.nu, sal: ST ? ST.saldo_m : 0, amb: ST ? ST.ambar : 0, amt: ST ? ST.amatista : 0,
-    soc: false, res: res(), gx: 0, rnt: '', pend: 0, rfp: 0, step: STEP, nof: [], ud: !!(ST && ST.uni_hoy), // ud: ya usó hoy su sobre de universo con ámbar
-    // Pantallas aún no conectadas (Mercado, Amigos): sin avisos de ejemplo en la campana
-    rd: rdStr(), mk: mkSt(), ag: '{"i":0,"o":[],"p":[],"f":[],"r":0,"c":[]}',
+    soc: false, res: res(), gx: 0, rnt: rntStr(), pend: 0, rfp: rfpObj(), step: STEP, nof: (ST && ST.ajustes && ST.ajustes.off) || [], ud: !!(ST && ST.uni_hoy), // ud: ya usó hoy su sobre de universo con ámbar
+    rd: rdStr(), mk: mkSt(), ag: JSON.stringify(agObj()),
     ms: { i: mi || 0, ok: !!(mi && ST.mision_ok), k: ST ? ST.cal_k || 0 : 0, kok: !!(ST && !mi && ST.cal_ok) } });
 }
 function base() { return '-a' + ST.ambar + '-m' + ST.amatista + '-pva-ow' + ownIds().join('~'); }
@@ -63,7 +62,9 @@ function url(k) {
   if (k === 'abrir') return 'r-escena.html#demo-r' + res() + base() + sm + packH() + (PACK && PACK.uix !== undefined ? '-u' + PACK.uix : '') + '-ga';
   if (k === 'tienda') return 'r-tienda.html#a' + ST.ambar + '-m' + ST.amatista + (ST.uni_hoy ? '-ud' : '') + '-r' + res() + (ST.uni_libre > 0 ? '-fu' + (ST.mision === 7 ? '-fm' : '') : '') + '-tp0-ow' + ownIds().join('~');
   if (k === 'retos') return 'r-retos.html#a' + ST.ambar + '-m' + ST.amatista + '-r' + Math.min(res(), 6) + '-rd' + rdStr().replace(/^a$/, '') +
-    (RT && RT.primero ? '-f1' : '') + '-wk' + wkStr() + '-ag0' + (ST.uni_hoy ? '-ud' : '');
+    (RT && RT.primero ? '-f1' : '') + '-wk' + wkStr() + '-ag' + (AGD ? AGD.enviadas_hoy : 0) + (ST.uni_hoy ? '-ud' : '') +
+    '-un' + enc(ST.username || 'jugador') + (RAF ? '-af' + enc(RAF) : '') + (CONF ? '-fr-fn' + enc(CONF.u) + '-fu' + enc(CONF.universo) + '-fi' + CONF.id + '-ft' + Math.max(0, Math.round((new Date(CONF.vence).getTime() - Date.now() - skew) / 1000)) : '') +
+    (rntStr() ? '-nt' + encodeURIComponent(rntStr()) : '');
   if (k === 'mercado' && MKD) { // datos reales en parent.MKD; el hash usa el formato de la pantalla de la demo
     const o = (MKD.ordenes || []).map(x => x.h + '~' + Math.round(x.pct * 10) + '~' + x.m + '~0').join('.');
     const c = MKD.cierre, f = MKD.falta;
@@ -88,6 +89,7 @@ function url(k) {
   }
   if (k === 'ajustes') return 'r-ajustes.html#a' + ST.ambar + '-m' + ST.amatista + '-r' + res() + '-pd0' +
     (ST.ajustes ? '-st' + enc(JSON.stringify(ST.ajustes)) : '') + '-un' + enc(ST.username || 'jugador') + '-em' + enc(EMAIL);
+  if (k === 'amigos') return 'r-amigos.html#a' + ST.ambar + '-m' + ST.amatista + '-r' + res() + '-st' + enc(JSON.stringify(agObj()));
   if (k === 'codigos') return 'r-codigos.html#a' + ST.ambar + '-m' + ST.amatista + '-r' + res() + '-ow' + ownIds().join('~');
   if (k === 'mialbum') return 'r-mialbum.html#demo-o0-am' + ST.ambar + '-m' + ST.amatista + '-rs' + res() + '-ow' + ownIds().join('~');
   if (k === 'album') {
@@ -142,7 +144,80 @@ function mkSt() {
     au: c ? MKN[c.card] || 'la carta' : 0, as: c ? +c.sobrante || 0 : 0, v: +MKA.avance_pct || 0 };
 }
 async function loadReto() { try { RT = await rpc('reto_estado'); } catch (e) { RT = null; } }
-async function refresh() { await Promise.all([loadState(), loadOwn(), loadReto(), loadMk(), loadCat().catch(() => {})]); pushSh(); }
+async function refresh() { await Promise.all([loadState(), loadOwn(), loadReto(), loadMk(), loadAg(), loadCat().catch(() => {})]); pushSh(); }
+// ---------- Amigos (hoja: Confiar, Invitar) ----------
+let AGD = null, AGI = {}, RNTI = [], RAF = '', CONF = null;
+async function loadAg() { try { AGD = await rpc('amigos_estado'); } catch (e) { AGD = null; } }
+const COLS = ['#F07C5A', '#3FA7C9', '#7A4FA0', '#5E7D4C', '#E07B22', '#B07A1E', '#2E6F73', '#C2462E', '#3A6EA5'];
+const colOf = n => { let h = 0; for (let j = 0; j < n.length; j++) h = (h * 31 + n.charCodeAt(j)) | 0; return COLS[Math.abs(h) % COLS.length]; };
+function agObj() { // estado en el formato de la pantalla Amigos de la demo
+  const g = { i: 0, o: [], p: [], f: [], fc: [], r: 0, c: [], dn: [], n: [], gs: {}, k: {}, inv: '' };
+  if (!AGD) return g;
+  g.i = AGD.i; g.inv = AGD.inv; AGI = {};
+  const abr = [];
+  (AGD.amigos || []).forEach(a => {
+    AGI[a.u] = a.id; g.k[a.u] = a.cartas || 0; g.fc.push(a.u); if (a.confiado) g.c.push(a.u);
+    if (a.origen === 'invite') { if (a.abrio) abr.push(a.u); else g.p.push(a.u); if (!a.visto) g.n.push(a.u); } else g.f.push(a.u);
+  });
+  const s = [1, 5, 10].find(x => x <= AGD.i && x > AGD.cobrado); // regalo secreto por abrir (se cobran en orden)
+  const nm = s ? abr[Math.min(s, abr.length) - 1] : null;
+  if (nm) { g.o = [nm]; g.gs[nm] = s; }
+  g.dn = abr.filter(x => x !== nm);
+  const q = (AGD.solicitudes || [])[0]; if (q) { g.r = 1; g.ru = q.u; AGI[q.u] = q.id; }
+  return g;
+}
+function rfpObj() { const c = AGD && (AGD.recibidas || [])[0]; return c ? { u: c.u, uni: c.universo, id: c.id } : 0; }
+function rntStr() { // «Ganaron juntos» (RECOGER): nombre~universo~ámbar~recogido~color
+  const a = (AGD && AGD.ganadas) || []; RNTI = a.map(x => x.id);
+  return a.map(x => [x.u, x.universo, x.ambar, x.cobrado || !x.ambar ? 1 : 0, colOf(x.u)].join('~')).join(',');
+}
+let RNTP = '';
+async function agMsg(m) {
+  if (m === 'amigos') { await refresh().catch(() => {}); go('amigos'); return true; }
+  if (m.indexOf('am:ac:') === 0 || m.indexOf('am:no:') === 0) {
+    const u = m.slice(6), si = m.indexOf('am:ac:') === 0;
+    try { await rpc('amigo_responder', { de_id: AGI[u], si }); if (si) toast('Ahora @' + u + ' y tú son amigos'); } catch (_) { toast('No se pudo, intenta de nuevo'); }
+    await refresh().catch(() => {}); go('amigos'); return true;
+  }
+  if (m.indexOf('am:sol:') === 0) {
+    const u = m.slice(7);
+    try { const r = await rpc('amigo_solicitar', { u }); toast(r && r.amigos ? 'Ahora @' + u + ' y tú son amigos' : 'Le mandamos tu solicitud a @' + u); }
+    catch (x) { toast({ no_existe: 'No encontramos a @' + u, eres_tu: 'Ese eres tú', ya_amigos: 'Ya son amigos' }[x.message] || 'No se pudo mandar la solicitud'); return true; }
+    await refresh().catch(() => {}); go('amigos'); return true;
+  }
+  if (m.indexOf('am:esc:') === 0) { try { await rpc('escalon_reclamar', { n: +m.slice(7) }); await refresh(); } catch (_) { toast('Este regalo aún no está listo'); } return true; }
+  if (m.indexOf('amigos:seen:') === 0) { const u = m.slice(12); if (AGI[u]) await rpc('amigo_visto', { amigo_id: AGI[u] }).catch(() => {}); await refresh().catch(() => {}); go('amigos'); return true; }
+  if (m.indexOf('am:conf:') === 0) { // confiar en un amigo de tu lista (el enlace lo crea la pantalla del Reto)
+    const q = m.slice(8).split(':'), u = q[0], uni = q.slice(1).join(':');
+    try { await rpc('confiar', { amigo_id: AGI[u] || null, univ: uni }); } catch (x) { toast(x.message === 'tope_confianzas' ? 'Ya confiaste en 3 amigos hoy' : 'No se pudo mandar tu confianza'); }
+    loadAg().then(pushSh); return true;
+  }
+  if (m.indexOf('am:link') === 0) { loadAg().then(pushSh); return true; }
+  if (m.indexOf('retos:af:') === 0) { RAF = m.slice(9); await refresh().catch(() => {}); go('retos'); RAF = ''; return true; }
+  if (m === 'retos:fr' || m.indexOf('retos:fr:') === 0) { await refresh().catch(() => {}); openConf(+m.slice(9) || 0); return true; }
+  if (m.indexOf('rc:fin') === 0 || m.indexOf('rc:x') === 0) { CONF = null; refresh().catch(() => {}); return true; }
+  if (m.indexOf('rn:') === 0) { // RECOGER en la campana: el servidor paga lo que confiaste y ganaron juntos
+    const now = m.slice(3).split(',').map(x => x.split('~')[3] === '1'), prev = rntStr().split(',').map(x => x.split('~')[3] === '1');
+    const ids = RNTI.filter((id, k) => now[k] && !prev[k]);
+    for (const id of ids) { try { await rpc('confianza_recoger', { cid: id }); } catch (_) {} }
+    await loadAg(); setTimeout(() => refresh().catch(() => {}), 4000); return true; // el saldo se actualiza después de la animación de RECOGER
+  }
+  if (m.indexOf('perfil:f:') === 0) { toast('El perfil de tus amigos llega muy pronto'); return true; }
+  return false;
+}
+function openConf(id) {
+  const r = (AGD && AGD.recibidas) || [];
+  CONF = r.find(x => x.id === id) || r[0] || null;
+  if (!CONF) { toast('Esta confianza ya no está disponible'); go('retos'); return; }
+  go('retos'); CONF = null;
+}
+// enlaces de invitación (?i=) y de confianza (?c=) guardados por index.html antes de entrar
+async function enlaces() {
+  let i = null, c = null; try { i = localStorage.getItem('mxinv'); c = localStorage.getItem('mxconf'); localStorage.removeItem('mxinv'); localStorage.removeItem('mxconf'); } catch (_) {}
+  if (i) { try { const r = await rpc('invitacion_usar', { c: i }); if (r && r.ok) toast('@' + r.de + ' te invitó: recibiste 20 ámbar'); } catch (_) {} }
+  if (c) { try { const r = await rpc('confianza_tomar', { t: c }); if (r && r.ok) return r.id; } catch (_) {} }
+  return 0;
+}
 function rdStr() { // respuestas de hoy en el formato de la pantalla: o acierto, x error, aaaaaaaaa = se salió
   if (!RT) return 'a';
   if (RT.estado === 'salio') return 'aaaaaaaaa';
@@ -173,7 +248,7 @@ async function toAbrirUni(ix) { // sobre de universo (40 ámbar 1 al día, o el 
   PACK.uix = ix; go('abrir');
 }
 const PAGO = { 'buy:u': 1, 'buy:s1': 1, 'tienda:amatista': 1 }; // se pagan con amatista: pagos aún no conectados
-const PRONTO = { amigos: 1, 'tienda:amatista': 1, 'buy:s1': 1 };
+const PRONTO = { 'tienda:amatista': 1, 'buy:s1': 1 };
 
 // Varias pestañas: lo que se anima tiene que ser el sobre que el servidor va a guardar (Luis 22/12)
 async function vigente() {
@@ -209,6 +284,7 @@ window.addEventListener('message', async e => {
     }
     toInicio(); return;
   }
+  if (await agMsg(m)) return;
   if (m === 'home') { toInicio(); return; }
   if (m === 'album') { GIFT = null; await refresh().catch(() => {}); go('mialbum'); return; }
   if (m === 'again' || m === 'pay' || m === 'sobre:ambar') { if (STEP === 'album' || STEP === 'retos') toAbrir(); return; }
@@ -244,7 +320,7 @@ window.addEventListener('message', async e => {
   if (m.indexOf('rt:error:') === 0) { toast(m.indexOf('ya_jugado') > 0 ? 'Ya jugaste el Reto de hoy' : 'No se pudo cargar la pregunta'); await refresh().catch(() => {}); go('retos'); return; }
   if (m.indexOf('rt:') === 0 || m.indexOf('earnx:') === 0) return;
   if (m.indexOf('earn:') === 0) { refresh().catch(() => {}); return; } // el servidor ya sumó el ámbar
-  if ( m.indexOf('rn:') === 0 || m.indexOf('pend:') === 0 || m === 'cmp-done') return;
+  if (m.indexOf('pend:') === 0 || m === 'cmp-done' || m.indexOf('am:') === 0) return;
   if (PRONTO[m]) { toast('Muy pronto en el juego'); return; }
 });
 function next() {
@@ -258,9 +334,10 @@ function next() {
   const { data } = await sb.auth.getSession();
   if (!data || !data.session) { location.replace('index.html'); return; }
   EMAIL = (data.session.user && data.session.user.email) || '';
-  try { await refresh(); await prepare(); }
+  let cf = 0;
+  try { cf = await enlaces(); await refresh(); await prepare(); }
   catch (e) { carga.textContent = /cuenta_borrada/.test(e.message) ? 'Esta cuenta está en proceso de borrarse.' : 'No se pudo cargar tu partida. Recarga la página.'; return; }
-  go('inicio');
+  if (cf) openConf(cf); else go('inicio');
   setInterval(() => { if (STEP === 'inicio' && ST && ST.next_at && clk() === 0) toInicio(); }, 15000);
   nueva(); setInterval(() => nueva(true), 5 * 60000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') nueva(true); });

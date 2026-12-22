@@ -47,6 +47,8 @@ button:disabled{opacity:.5}
 <script src="config.js"></script>
 <script>
 var sb=supabase.createClient(MX_CONFIG.supabaseUrl,MX_CONFIG.supabaseAnonKey);
+// enlaces de Amigos: ?i= invitación, ?c= confianza; el juego los usa al entrar (shell.js, enlaces())
+try{var qs=new URLSearchParams(location.search);if(qs.get('i'))localStorage.setItem('mxinv',qs.get('i'));if(qs.get('c'))localStorage.setItem('mxconf',qs.get('c'))}catch(e){}
 var msg=document.getElementById('msg'),entering=false;
 function enter(ses){if(entering)return;entering=true;msg.textContent='Cargando tu partida…';location.replace('app.html')}
 sb.auth.onAuthStateChange(function(ev,ses){if(ses)enter(ses)});
