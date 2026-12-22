@@ -328,6 +328,10 @@ for p in PAGES:
     s = s.replace('<head>', '<head><!-- copia generada por herramientas/build-real.py: no editar a mano -->', 1)
     for a, b in MENU:
         s = s.replace(a, b)
+    # foto de perfil (Luis 22/12): motor/avatar.js en todas las pantallas
+    s = s.replace('<script src="bo-real.js"></script>', '<script src="bo-real.js"></script><script src="motor/avatar.js"></script>', 1)
+    if 'motor/avatar.js' not in s:
+        k = s.find('</head>'); s = s[:k] + '<script src="motor/avatar.js"></script>' + s[k:]
     # la capa común reconoce cada pantalla por su nombre de archivo de la demo (mercado-app…); aquí se llaman r-mercado
     # (y el sitio quita el .html): sin esto el botón Menú no abría desde Mercado, Retos, Ranking… (Luis 22/12)
     s = re.sub(r"/([a-z]+)-app/\.test\(location\.pathname\)", r"/\1-app|\\/r-\1\\b/.test(location.pathname)", s)

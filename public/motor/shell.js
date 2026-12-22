@@ -49,6 +49,7 @@ const res = () => (ST ? ST.reserve + (ST.extra || 0) : 0);
 function clk() { if (!ST || !ST.next_at) return -1; return Math.max(0, Math.round((new Date(ST.next_at).getTime() - (Date.now() + skew)) / 1000)); }
 function shState() {
   const mi = ST && ST.mision;
+  window.MXUN = ST ? ST.username || '' : '';
   return JSON.stringify({ clk: clk(), own: ownIds().length, un: ST ? ST.username || '' : '', tot: CAT.tot, nu: CAT.nu, sal: ST ? ST.saldo_m : 0, amb: ST ? ST.ambar : 0, amt: ST ? ST.amatista : 0,
     soc: false, res: res(), gx: 0, rnt: rntStr(), pend: 0, rfp: rfpObj(), step: STEP, nof: (ST && ST.ajustes && ST.ajustes.off) || [], ud: !!(ST && ST.uni_hoy), // ud: ya usó hoy su sobre de universo con ámbar
     rd: rdStr(), mk: mkSt(), ag: JSON.stringify(agObj()),
@@ -344,6 +345,7 @@ function next() {
   EMAIL = (data.session.user && data.session.user.email) || '';
   // Registro 22/12: sin @ y fecha de nacimiento no se entra al juego (index.html pide «Un paso más»)
   try { const ce = await rpc('cuenta_estado'); if (ce && ce.falta) { location.replace('index.html'); return; } } catch (_) {}
+  rpc('mi_avatar').then(a => { window.MXAV = a || ''; }).catch(() => {});
   let cf = 0;
   try { cf = await enlaces(); await refresh(); await prepare(); }
   catch (e) { carga.textContent = /cuenta_borrada/.test(e.message) ? 'Esta cuenta está en proceso de borrarse.' : 'No se pudo cargar tu partida. Recarga la página.'; return; }
