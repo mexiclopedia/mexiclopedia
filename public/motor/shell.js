@@ -195,7 +195,7 @@ async function agMsg(m) {
   if (m.indexOf('amigos:seen:') === 0) { const u = m.slice(12); if (AGI[u]) await rpc('amigo_visto', { amigo_id: AGI[u] }).catch(() => {}); await refresh().catch(() => {}); go('amigos'); return true; }
   if (m.indexOf('am:conf:') === 0) { // confiar en un amigo de tu lista (el enlace lo crea la pantalla del Reto)
     const q = m.slice(8).split(':'), u = q[0], uni = q.slice(1).join(':');
-    try { await rpc('confiar', { amigo_id: AGI[u] || null, univ: uni }); } catch (x) { toast(x.message === 'tope_confianzas' ? 'Ya confiaste en 3 amigos hoy' : 'No se pudo mandar tu confianza'); }
+    try { await rpc('confiar', { amigo_id: AGI[u] || null, univ: uni }); } catch (x) { toast({ tope_confianzas: 'Ya confiaste en 3 amigos hoy', ya_confiaste: 'Ya confiaste en @' + u + '. Podrás otra vez en 24 h' }[x.message] || 'No se pudo mandar tu confianza'); }
     loadAg().then(pushSh); return true;
   }
   if (m.indexOf('am:link') === 0 || m === 'am:enl') { rpc('marcar_enlace').catch(() => {}).then(() => refresh()).catch(() => {}); return true; } // misión 8 de las cuentas nuevas
@@ -224,7 +224,7 @@ function openConf(id) {
 async function enlaces() {
   let i = null, c = null; try { i = localStorage.getItem('mxinv'); c = localStorage.getItem('mxconf'); localStorage.removeItem('mxinv'); localStorage.removeItem('mxconf'); } catch (_) {}
   if (i) { try { const r = await rpc('invitacion_usar', { c: i }); if (r && r.ok) toast('@' + r.de + ' te invitó: recibiste 20 ámbar'); } catch (_) {} }
-  if (c) { try { const r = await rpc('confianza_tomar', { t: c }); if (r && r.ok) return r.id; } catch (_) {} }
+  if (c) { try { const r = await rpc('confianza_tomar', { t: c }); if (r && r.ok) return r.id; if (r && r.ya) setTimeout(() => toast('Ya jugaste una confianza de esa persona en las últimas 24 h'), 1500); } catch (_) {} }
   return 0;
 }
 function rdStr() { // respuestas de hoy en el formato de la pantalla: o acierto, x error, aaaaaaaaa = se salió

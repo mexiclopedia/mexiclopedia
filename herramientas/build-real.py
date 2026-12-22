@@ -116,10 +116,15 @@ PATCH = {
     ("if(V=='amR2'){if(c('.cbt')){if(AG>=3){toast('Ya confiaste en 3 amigos hoy');return}FN='Ana';", "if(V=='amR2'){if(c('.cbt')){if(AG>=3){toast('Ya confiaste en 3 amigos hoy');return}FN=window.RCU||FN;"),
     ("var nm=name.charAt(0).toUpperCase()+name.slice(1);", "var nm=name=='tu amigo'?'Tu amigo':'@'+name;"),
     ("s.textContent='CONFIASTE EN '+name.toUpperCase()", "s.textContent='CONFIASTE EN '+(name=='tu amigo'?'TU AMIGO':'@'+name.toUpperCase())"),
-    ("mexiclopedia.mx/r/k7Q2", "Tu enlace personal · vale 48 h"),
+    ("mexiclopedia.mx/r/k7Q2", "Tu enlace personal · vale 24 h"),
+    ("nm+' tiene 48 h'", "nm+' tiene 24 h'"),
+    # un mismo amigo, una vez cada 24 h (Luis 22/12): el amigo en quien ya confiaste sale marcado y no se puede elegir
+    ("if(V=='amF'){var f=c('.fr');if(f){FN=f.querySelector('b').textContent;", "if(V=='amF'){var f=c('.fr');if(f&&_yc(f.querySelector('b').textContent)){toast('Ya confiaste en @'+f.querySelector('b').textContent+'. Podrás otra vez en 24 h');return}if(f){FN=f.querySelector('b').textContent;"),
+    ("if(c('.cbt')){T('push');amS(FN);return}", "if(c('.cbt')){if(_yc(FN)){toast('Elige un amigo en quien no hayas confiado en las últimas 24 h');return}T('push');amS(FN);return}"),
+    ("function amF(){", "function _yc(n){try{var a=JSON.parse(window.__AGS||'null');return !!(a&&a.c&&a.c.indexOf(n)>=0)}catch(e){return false}}function amF(){"),
     ("'CON @LUIS · '+(QI+1)+' DE 5'", "'CON @'+String(window.RCU||'tu amigo').toUpperCase()+' · '+(QI+1)+' DE 5'"),
     ('var f=["Ana","Diego"];try{var a=JSON.parse(window.__AGS||"null");if(a&&a.f&&a.f.length)f=a.f}catch(e){}return f', 'var f=[];try{var a=JSON.parse(window.__AGS||"null");if(a)f=a.fc||a.f||[]}catch(e){}return f'),
-    ('r.querySelector("small").textContent="Jugó hoy"', 'r.querySelector("small").textContent="@"+n'),
+    ('r.querySelector("small").textContent="Jugó hoy"', 'r.querySelector("small").textContent="@"+n+((function(){try{var a=JSON.parse(window.__AGS||"null");return a&&a.c&&a.c.indexOf(n)>=0}catch(e){}})()?" · ya confiaste hoy":"");if(/ya confiaste/.test(r.querySelector("small").textContent))r.style.opacity=".45"'),
     # el reloj de la pantalla sigue al del servidor (cuenta desde que el servidor dio la pregunta, también al volver a media pregunta)
     ("render(h,'q');T0=performance.now()+600;", "render(h,'q');T0=q._rest!=null?q._t-(15-q._rest)*1000:performance.now()+600;"),
     ("function startQ(mode,i){MODE=mode;", "function startQ(mode,i){if(mode=='dia'&&window.RTQ&&!(DIA[i]&&DIA[i]._ok)){RTQ(DIA,i,function(){startQ(mode,i)});return}if(mode=='ami'&&window.RCQ&&!(AMI[i]&&AMI[i]._ok)){RCQ(AMI,i,function(){startQ(mode,i)});return}MODE=mode;"),
