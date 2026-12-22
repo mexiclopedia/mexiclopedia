@@ -52,6 +52,9 @@ PATCH = {
                    ("'<div class=\"xsub\"><span class=\"xl\">Donde más destaco</span>'+[[6,'Pop y balada','Música','Top 3 %'],[2,'Mamíferos','Naturaleza','Top 8 %'],[4,'Platillos','Sabores y hogar','Top 15 %']].map(",
                     "(WDT().length?'<div class=\"xsub\"><span class=\"xl\">Donde más destaco</span>':'<div>')+WDT().map(")],
   'tienda-app.html': [
+    # aún no hay Full art: se muestran las probabilidades reales (el 1 % de FA repartido entre UR/M/L, migr. 05)
+    ('<span><b>37 %</b>Ultra Rara</span><span><b>36.5 %</b>Mística</span><span><b>21 %</b>Legendaria</span><span><b>4.5 %</b>Ultra Leg.</span><span><b>1 %</b>Full art</span>',
+     '<span><b>37.4 %</b>Ultra Rara</span><span><b>36.9 %</b>Mística</span><span><b>21.2 %</b>Legendaria</span><span><b>4.5 %</b>Ultra Leg.</span>'),
     # el crédito gratis también llega con la misión 7 (Luis 22/12)
     ("<div class=\"hnt2\">Regalo del día 5 de tu calendario</div>", "<div class=\"hnt2\">'+(/-fm/.test(location.hash)?'Regalo de tu misión 7':'Regalo del día 5 de tu calendario')+'</div>"),
     # las nuevas aseguradas son solo para lo pagado con amatista (hoja sec. 3); con ámbar es regalo
@@ -211,6 +214,17 @@ PATCH = {
     ('<script src="lib.js"></script>', '<script src="lib.js"></script><script src="vpool-real.js"></script>'),
     ("var VW=(location.hash.match(/v=([a-z]+)/)||[])[1];if(!VIEW[VW])VW='ajolote';",
      "var VW=(location.hash.match(/v=([a-z0-9]+)/)||[])[1];if(window.VP&&VP[VW]){VIEW[VW]=[VW,VP[VW].r,VP[VW].l];F[VW]=VF[VW]}if(!VIEW[VW])VW='ajolote';"),
+  ],
+  'prob-app.html': [
+    # aún no hay Full art: probabilidades reales (carta 5: el 1 % se reparte entre UR/M/L; Mercado: pesos sin FA, migr. 05 y 11)
+    ("var C5=[['Ultra Rara',37],['Mística',36.5],['Legendaria',21],['Ultra Legendaria',4.5],['Full art',1]];",
+     "var C5=[['Ultra Rara',37.4],['Mística',36.9],['Legendaria',21.2],['Ultra Legendaria',4.5]];"),
+    ("+h('Carta 6 · carta de saldo')", "+'<p class=\"pb-n\">Las Full art llegan más adelante. Mientras no haya, su parte se reparte entre las demás rarezas.</p>'+h('Carta 6 · carta de saldo')"),
+    (" La Full art sale <b>a más tardar en el sobre 250</b>.", " Cuando lleguen las Full art, la Full art saldrá <b>a más tardar en el sobre 250</b>."),
+    ("r([['Común',25],['Rara',25],['Ultra Rara',20],['Mística',15],['Legendaria',10],['Ultra Legendaria',4],['Full art',1]])",
+     "r([['Común',25.3],['Rara',25.3],['Ultra Rara',20.2],['Mística',15.2],['Legendaria',10.1],['Ultra Legendaria',4]])"),
+    ("r([['Legendaria',60],['Ultra Legendaria',30],['Full art',10]])",
+     "r([['Legendaria',66.7],['Ultra Legendaria',33.3]])+'<p class=\"pb-n\">Las Full art llegan más adelante. Mientras no haya, su parte se reparte entre las demás rarezas.</p>'"),
   ],
   'mercado-app.html': [
     # sin tope diario de M (Luis 22/12, migración 20)
