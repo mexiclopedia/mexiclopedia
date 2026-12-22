@@ -25,7 +25,7 @@ function IX(items,title,show){var sel=0;function run(){var inn=document.querySel
 if(P=='ajustes-app')IX(function(inn){return [].slice.call(inn.querySelectorAll(':scope>.aj-g'))},function(g){var t=g.querySelector('small');return t?t.textContent.trim().charAt(0)+t.textContent.trim().slice(1).toLowerCase():'Más'},function(L,sel){L.forEach(function(g,i){g.style.display=i==sel?'':'none'})});
 if(P=='como-app')IX(function(inn){return [].slice.call(inn.querySelectorAll('.cj-l>.cj-a'))},function(a){var h=a.querySelector('.cj-h');return h?h.textContent.replace(/[+−–-]\s*$/,'').trim():''},function(L,sel){L.forEach(function(a,i){a.style.display=i==sel?'':'none';if(i==sel&&!a.classList.contains('op')){var h=a.querySelector('.cj-h');if(h&&!a._pc){a._pc=1;h.click();setTimeout(function(){a._pc=0},500)}}})});
 
-if(P=='escena')document.addEventListener('keydown',function(e){if(/^(ArrowRight|ArrowLeft|Enter|Escape)$/.test(e.key)){try{parent.document.dispatchEvent(new KeyboardEvent('keydown',{key:e.key}))}catch(x){}e.preventDefault();return}if(e.code=='Space'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){var b=document.querySelector('#DM .bt');if(b&&b.offsetParent&&+getComputedStyle(b).opacity>.5){e.preventDefault();b.click()}}});
+if(P=='album')document.addEventListener('keydown',function(e){if((e.code=='Space'||e.key=='Escape')&&parent.document.body.classList.contains('wrp')){e.preventDefault();try{parent.document.dispatchEvent(new KeyboardEvent('keydown',{key:e.key,code:e.code}))}catch(x){}}});if(P=='escena')document.addEventListener('keydown',function(e){if(/^(ArrowRight|ArrowLeft|Enter|Escape)$/.test(e.key)){try{parent.document.dispatchEvent(new KeyboardEvent('keydown',{key:e.key}))}catch(x){}e.preventDefault();return}if(e.code=='Space'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){var b=document.querySelector('#DM .bt');if(b&&b.offsetParent&&+getComputedStyle(b).opacity>.5){e.preventDefault();b.click()}}});
 })();
 /* ÁLBUM · IDEA C TABLERO DE TEMAS (computadora) */
 (function(){var PF=window.PCPF;if(PF!='mialbum.html')return;
@@ -90,3 +90,15 @@ function build(){if(!document.documentElement.classList.contains('pc'))return;va
 function copy(){try{navigator.clipboard.writeText(LKF()||('https://'+LINK))}catch(x){}try{if(LKF())parent.postMessage('am:enl','*')}catch(x){}var b=document.querySelector('.pcinv .cp');if(b){b.textContent='¡COPIADO!';setTimeout(function(){b.textContent='COPIAR'},1600)}}
 document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='c'&&!String(getSelection())&&document.querySelector('.pcinv')){copy()}});
 setInterval(build,300);setTimeout(build,60)})();
+/* Notificaciones en computadora = diseño A: ventana con las 3 más recientes; «Ver todas» abre la lista completa */
+(function(){var s=document.createElement('style');s.textContent=
+'html.pc .shq.pcn:not(.pcall) .shlst .nr:nth-child(n+4){display:none}'+
+'html.pc .shq.pcn .pcnf{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font:500 12px Rubik,sans-serif;color:#8a817a}html.pc .shq.pcn .pcnf b{background:#1B1817;color:#F2EEE7;border-radius:99px;padding:9px 14px;font:800 11.5px Rubik,sans-serif;letter-spacing:.06em;cursor:pointer}'+
+'html.pc .shq.pcn h4 small{float:right;font:700 12px Rubik,sans-serif;color:#8a817a;margin-top:8px}'+
+'@media(min-width:900px){html.pc .shq.pcn:not(.pcall){left:auto!important;right:14px!important;top:62px!important;width:420px!important;transform:translateY(-8px)!important}html.pc .shq.pcn.on:not(.pcall){transform:none!important}html.pc .shq.pcn:not(.pcall) h4{text-align:left!important}}'+
+'html.pc .shq.pcall{width:560px!important}html.pc .shq.pcall .shlst{max-height:calc(80vh - 120px);overflow:auto}';
+document.head.appendChild(s);
+setInterval(function(){document.querySelectorAll('.shq').forEach(function(q){var l=q.querySelector('.shlst');if(!l||!l.querySelector('.nr'))return;q.classList.add('pcn');if(!q.classList.contains('on')){q.classList.remove('pcall');return}var n=l.querySelectorAll('.nr').length,h=q.querySelector('h4');
+ if(h&&!h.querySelector('small'))h.insertAdjacentHTML('beforeend','<small></small>');if(h)h.querySelector('small').textContent=n==1?'1 aviso':n+' avisos';
+ var f=q.querySelector('.pcnf');if(!f){f=document.createElement('div');f.className='pcnf';f.innerHTML='<span></span><b>VER TODAS ›</b>';f.querySelector('b').onclick=function(e){e.stopPropagation();q.classList.toggle('pcall')};l.after(f)}
+ f.style.display=n>3?'':'none';f.querySelector('span').textContent=q.classList.contains('pcall')?'Todas tus notificaciones':'Las 3 más recientes';f.querySelector('b').textContent=q.classList.contains('pcall')?'VER MENOS':'VER TODAS ›'})},300)})();

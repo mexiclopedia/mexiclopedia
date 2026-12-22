@@ -44,6 +44,7 @@ async function loadOwn() {
 async function prepare() { PACK = await rpc('preparar_sobre'); if (!PACK || !PACK.fuente) PACK = null; }
 
 const ownIds = () => Object.keys(OWN).filter(k => window.VP ? VP[k] : true);
+window.MXOWN = () => ownIds();
 const res = () => (ST ? ST.reserve + (ST.extra || 0) : 0);
 function clk() { if (!ST || !ST.next_at) return -1; return Math.max(0, Math.round((new Date(ST.next_at).getTime() - (Date.now() + skew)) / 1000)); }
 function shState() {
