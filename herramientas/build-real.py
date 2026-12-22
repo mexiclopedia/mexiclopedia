@@ -61,6 +61,8 @@ PATCH = {
     ("(o.t?'Al menos 4 de 5 · 1 por semana':'Al menos 4 de 5')", "(o.t?'Al menos 4 de 5 con amatista · 1 por semana':'Al menos 4 de 5 con amatista')"),
     # solo los universos que ya tienen cartas activas (orden de lib.js: 2 = Naturaleza)
     ("var UNIV=[2,0,3,4,7,11,12];", "var UNIV=[2];"),
+    # la estantería de sobres de universo también solo con los universos activos (salía Arte, Historia…)
+    ("'<div class=\"ssec\">Sobres de universo<i>Ver los 7 ›</i></div><div class=\"shelf\">'+[2,0,3,4,7,11].map", "'<div class=\"ssec\">Sobres de universo</div><div class=\"shelf\">'+UNIV.map"),
     # pagos aún no conectados (amatista y Socio): no se simula ningún cobro
     ("function buyAma(n,tot,price,first,lvl){", "function buyAma(n,tot,price,first,lvl){toast('Los pagos llegan muy pronto · aún no se cobra nada');return;"),
     ("function confirmAma(art,q,unit,price,btn,onOk,label,retry){", "function confirmAma(art,q,unit,price,btn,onOk,label,retry){toast('Los pagos con amatista llegan muy pronto');return;"),

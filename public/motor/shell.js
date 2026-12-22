@@ -119,6 +119,10 @@ function go(k) {
   n.onload = () => { n.onload = null; swapTo(n, k === 'album'); };
   n.src = u + '&t=' + Date.now();
 }
+// modo computadora (motor/pc-real.js): pantalla actual y navegación desde el menú izquierdo
+Object.defineProperty(window, 'STEP', { get: () => STEP });
+const PCG = { inicio: 'home', mialbum: 'album' };
+window.SHGO = g => window.postMessage(PCG[g] || g, '*');
 function preload(k) { // carga la pantalla siguiente en el iframe oculto (como la demo)
   const n = fr[1 - fi]; n.onload = null; n.src = url(k) + '&t=' + Date.now(); PRE = n;
 }
@@ -147,7 +151,7 @@ async function loadReto() { try { RT = await rpc('reto_estado'); } catch (e) { R
 async function refresh() { await Promise.all([loadState(), loadOwn(), loadReto(), loadMk(), loadAg(), loadCat().catch(() => {})]); pushSh(); }
 // ---------- Amigos (hoja: Confiar, Invitar) ----------
 let AGD = null, AGI = {}, RNTI = [], RAF = '', CONF = null, PFA = null;
-async function loadAg() { try { AGD = await rpc('amigos_estado'); } catch (e) { AGD = null; } }
+async function loadAg() { try { AGD = await rpc('amigos_estado'); } catch (e) { AGD = null; } window.AGINV = AGD && AGD.inv || ''; }
 const COLS = ['#F07C5A', '#3FA7C9', '#7A4FA0', '#5E7D4C', '#E07B22', '#B07A1E', '#2E6F73', '#C2462E', '#3A6EA5'];
 const colOf = n => { let h = 0; for (let j = 0; j < n.length; j++) h = (h * 31 + n.charCodeAt(j)) | 0; return COLS[Math.abs(h) % COLS.length]; };
 function agObj() { // estado en el formato de la pantalla Amigos de la demo
@@ -270,7 +274,7 @@ window.addEventListener('message', async e => {
     if (STEP === 'inicio' || STEP === 'mialbum') { if (STEP === 'inicio') toInicio(); else { await refresh(); go('mialbum'); } } else await loadState();
     return;
   }
-  if (cur && e.source !== cur.contentWindow) return;
+  if (cur && e.source !== cur.contentWindow && e.source !== window) return; // window = menú de computadora (pc-real.js)
   if (m === 'stage:abrir') { STEP = 'abrir'; if (!GIFT) vigente(); return; }
   if (m === 'stage:cartas') {
     if (busy) return; busy = true;
