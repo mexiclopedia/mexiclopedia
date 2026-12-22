@@ -138,10 +138,20 @@ PATCH = {
      "var e=document.getElementById('ed');if(e)e.onclick=function(){var s=sheet('<h4>Editar perfil</h4><p>Tu @usuario se ve en tu perfil y en el Ranking: de 3 a 20 letras, números, punto o guion bajo.</p><div class=\"pf-un\"><b>@</b><input id=\"unin\" maxlength=\"20\" autocapitalize=\"none\" autocomplete=\"off\" spellcheck=\"false\" value=\"'+PUN()+'\"></div><button class=\"pf-btn\" id=\"svu\">Guardar @usuario</button><button class=\"pf-btn pf-sec\" id=\"cv2\">Cambiar mi vitrina</button>');"
      "s.querySelector('#cv2').onclick=function(){s.cls();setTimeout(edit,350)};s.querySelector('#svu').onclick=function(){var v=s.querySelector('#unin').value.trim().replace(/^@/,'').toLowerCase();if(!/^[a-z0-9_.]{3,20}$/.test(v)){toast('Usa de 3 a 20 letras, números, punto o guion bajo');return}send('pf:un:'+v);s.cls()}};"),
     ('</head>', '<style>.pf-un{display:flex;align-items:center;gap:6px;margin-top:12px;padding:0 14px;border-radius:14px;background:rgba(0,0,0,.06);border:1.5px solid rgba(0,0,0,.12)}.pf-un b{font:800 18px Rubik;opacity:.6}.pf-un input{flex:1;border:0;background:none;font:700 17px Rubik;padding:13px 0;outline:none;color:inherit;min-width:0}.pf-btn.pf-sec{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.2);margin-top:10px}</style></head>'),
-    ("<small>Coleccionista desde '+(me?'diciembre':f[4])+' 2026</small>", "<small>Coleccionista desde '+(me?PDS():f[4]+' 2026')+'</small>"),
+    ("<small>Coleccionista desde '+(me?'diciembre':f[4])+' 2026</small>", "<small>Coleccionista desde '+(me?PDS():f[4]+(PJ?'':' 2026'))+'</small>"),
     ("pct=(n/2552*100)", "pct=(n/CIF.TOT*100)"),
     ("stat(nf(n),'de '+nf(2552)+' cartas'", "stat(nf(n),'de '+nf(CIF.TOT)+' cartas'"),
     ("'Ver los 7 ›'", "'Ver todos ›'"),
+    # perfil de un amigo con datos reales (perfil_amigo, migr. 23; el shell manda -f<usuario>-pj<json>)
+    ("function hs(t){", "var PJ=(function(){try{return JSON.parse(decodeURIComponent((location.hash.match(/-pj([^-&]*)/)||[0,''])[1]))}catch(e){return null}})();if(PJ&&PJ.conf)RT=true;"
+     "function PFR(n){if(!PJ)return fr(n);var d=new Date(PJ.creado),ms=isNaN(d)?'':d.toLocaleDateString('es-MX',{month:'long',year:'numeric',timeZone:'America/Mexico_City'}).replace(' de ',' ');"
+     "return ['@'+PJ.u,COL[hs(PJ.u)%COL.length],(PJ.vit||[]).filter(function(x){return window.VP&&VP[x]}),PJ.n,ms]}function hs(t){"),
+    ("f=me?null:fr(FN)", "f=me?null:PFR(FN)"),
+    ("var uu=me?U:U.map(function(u){return [u[0],u[1],Math.max(3,Math.min(80,Math.round(u[2]*n/N+hs(FN+u[0])%9-4)))]});",
+     "var uu=me?U:U.map(function(u){var x=PJ&&(PJ.uni||[]).filter(function(z){return z.u==u[0]})[0];return [u[0],u[1],x?x.pct:0]});"),
+    ("stat('#'+nf(CIF.rank(n)),'ranking','ranking')", "stat('#'+nf(me||!PJ?CIF.rank(n):PJ.pos),'ranking','ranking')"),
+    ("stat(me?G:3+hs(FN)%14,'amigos',me?'amigos':'')", "stat(me?G:(PJ?PJ.amigos:0),'amigos',me?'amigos':'')"),
+    ("vit.map(card).join('')", "(vit.length?vit.map(card).join(''):'<small style=\"opacity:.6\">Aún no elige su vitrina</small>')"),
   ],
   'ranking-app.html': [
     ('<head>', '<head><script>function RKD(){try{return parent.RKL||null}catch(e){return null}}</script>'),

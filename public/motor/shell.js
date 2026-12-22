@@ -79,7 +79,7 @@ function url(k) {
     const mes = ST.creado ? new Date(ST.creado).toLocaleDateString('es-MX', { month: 'long', year: 'numeric', timeZone: 'America/Mexico_City' }).replace(' de ', ' ') : '';
     return 'r-perfil.html#a' + ST.ambar + '-m' + ST.amatista + '-r' + res() + '-n' + ownIds().length + '-ow' + ownIds().join('~') + '-g0' +
       (ST.vitrina && ST.vitrina.length ? '-v' + ST.vitrina.join('~') : '') + '-un' + enc(ST.username || 'jugador') + '-ds' + enc(mes) +
-      (RKL ? '-rk' + RKL.pos + '-pop' + RKL.pop : '');
+      (RKL ? '-rk' + RKL.pos + '-pop' + RKL.pop : '') + (PFA ? '-f' + enc(PFA.u) + '-pj' + enc(JSON.stringify(PFA)) : '');
   }
   if (k === 'ranking') {
     let prev = null; try { prev = JSON.parse(localStorage.getItem('mxrk') || 'null'); } catch (e) {}
@@ -146,7 +146,7 @@ function mkSt() {
 async function loadReto() { try { RT = await rpc('reto_estado'); } catch (e) { RT = null; } }
 async function refresh() { await Promise.all([loadState(), loadOwn(), loadReto(), loadMk(), loadAg(), loadCat().catch(() => {})]); pushSh(); }
 // ---------- Amigos (hoja: Confiar, Invitar) ----------
-let AGD = null, AGI = {}, RNTI = [], RAF = '', CONF = null;
+let AGD = null, AGI = {}, RNTI = [], RAF = '', CONF = null, PFA = null;
 async function loadAg() { try { AGD = await rpc('amigos_estado'); } catch (e) { AGD = null; } }
 const COLS = ['#F07C5A', '#3FA7C9', '#7A4FA0', '#5E7D4C', '#E07B22', '#B07A1E', '#2E6F73', '#C2462E', '#3A6EA5'];
 const colOf = n => { let h = 0; for (let j = 0; j < n.length; j++) h = (h * 31 + n.charCodeAt(j)) | 0; return COLS[Math.abs(h) % COLS.length]; };
@@ -202,7 +202,10 @@ async function agMsg(m) {
     for (const id of ids) { try { await rpc('confianza_recoger', { cid: id }); } catch (_) {} }
     await loadAg(); setTimeout(() => refresh().catch(() => {}), 4000); return true; // el saldo se actualiza después de la animación de RECOGER
   }
-  if (m.indexOf('perfil:f:') === 0) { toast('El perfil de tus amigos llega muy pronto'); return true; }
+  if (m.indexOf('perfil:f:') === 0) { // perfil de un amigo (migr. 23)
+    try { PFA = await rpc('perfil_amigo', { u: m.slice(9) }); } catch (_) { toast('No pudimos abrir su perfil'); return true; }
+    go('perfil'); return true;
+  }
   return false;
 }
 function openConf(id) {
@@ -290,7 +293,7 @@ window.addEventListener('message', async e => {
   if (m === 'again' || m === 'pay' || m === 'sobre:ambar') { if (STEP === 'album' || STEP === 'retos') toAbrir(); return; }
   if (m === 'mercado') { toMercado(); return; }
   if (m === 'como' || m === 'prob' || m === 'legal') { go(m); return; }
-  if (m === 'rk:back') { toInicio(); return; }
+  if (m === 'rk:back') { if (PFA) { PFA = null; go('amigos'); return; } toInicio(); return; }
   if (m === 'codigos') { try { await refresh(); window.CDH = await rpc('mis_codigos'); } catch (_) { toast('Sin conexión'); return; } go('codigos'); return; }
   if (m.indexOf('cd:gift:') === 0) { const q = m.split(':'); GIFT = { id: q[2], nueva: q[3] === '1', m: +q[4] || 0, who: q.slice(5).join(':') || 'Mexiclopedia' }; RES = null; STEP = 'abrir'; go('abrir'); return; }
   if (m.indexOf('cd:card:') === 0) { refresh().catch(() => {}); return; } // el servidor ya entregó la carta o el sobre
@@ -298,7 +301,7 @@ window.addEventListener('message', async e => {
   if (m.indexOf('aj:st:') === 0) { try { await rpc('guardar_ajustes', { a: JSON.parse(m.slice(6)) }); await loadState(); } catch (_) { toast('No se pudo guardar'); } return; }
   if (m === 'aj:out') { await sb.auth.signOut().catch(() => {}); location.replace('index.html'); return; }
   if (m === 'aj:del') { try { await rpc('borrar_cuenta'); } catch (_) { toast('No se pudo borrar la cuenta'); return; } await sb.auth.signOut().catch(() => {}); location.replace('index.html'); return; }
-  if (m === 'perfil' || m === 'ranking') { try { await refresh(); RKL = window.RKL = await rpc('ranking_lista'); } catch (_) { toast('Sin conexión'); return; } go(m); return; }
+  if (m === 'perfil' || m === 'ranking') { PFA = null; try { await refresh(); RKL = window.RKL = await rpc('ranking_lista'); } catch (_) { toast('Sin conexión'); return; } go(m); return; }
   if (m.indexOf('rk:seen:') === 0) { try { localStorage.setItem('mxrk', JSON.stringify({ n: RKL ? RKL.cartas : +m.slice(8), pos: RKL ? RKL.pos : 1 })); } catch (_) {} return; }
   if (m.indexOf('pf:un:') === 0) {
     try { await rpc('cambiar_usuario', { u: m.slice(6) }); toast('¡Listo! Ahora eres @' + m.slice(6)); }

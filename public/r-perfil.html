@@ -193,7 +193,7 @@ function tabbar(){return '<div class="tbar2">'+tb('sob','Sobres')+tb('ret','Reto
 var CN={},ORD=CIF.uniq(CIF.ids()).filter(function(i){return window.VP&&VP[i]}).sort(function(a,b){return VP[b].r-VP[a].r||(+VP[a].n)-(+VP[b].n)});ORD.forEach(function(i){CN[i]=VP[i].t});
 var VIT=hv('v','').replace(/!/g,'-').split('~').filter(function(x){return CN[x]});ORD.forEach(function(i){if(VIT.length<3&&VIT.indexOf(i)<0)VIT.push(i)});
 var FR={Ana:['@ana.mx','#F07C5A',['d-villa','c8','d-frida'],2417,'noviembre'],Diego:['@diego_tcg','#3FA7C9',['c7','d-fua','c3'],2319,'octubre'],'Rocío':['@rocio.pv','#B07A1E',['d-frida','c5','e-dm'],1659,'diciembre']};
-function hs(t){var h=0;for(var k=0;k<t.length;k++)h=(h*31+t.charCodeAt(k))%997;return h}
+var PJ=(function(){try{return JSON.parse(decodeURIComponent((location.hash.match(/-pj([^-&]*)/)||[0,''])[1]))}catch(e){return null}})();if(PJ&&PJ.conf)RT=true;function PFR(n){if(!PJ)return fr(n);var d=new Date(PJ.creado),ms=isNaN(d)?'':d.toLocaleDateString('es-MX',{month:'long',year:'numeric',timeZone:'America/Mexico_City'}).replace(' de ',' ');return ['@'+PJ.u,COL[hs(PJ.u)%COL.length],(PJ.vit||[]).filter(function(x){return window.VP&&VP[x]}),PJ.n,ms]}function hs(t){var h=0;for(var k=0;k<t.length;k++)h=(h*31+t.charCodeAt(k))%997;return h}
 var COL=['#F07C5A','#3FA7C9','#7A4FA0','#5E7D4C','#E07B22','#B07A1E','#2E6F73','#C2462E','#3A6EA5'];
 function fr(n){if(FR[n])return FR[n];var p=8+hs(n)%38;return ['@'+n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')+['.mx','_tcg','.flores','xochi','.qro'][hs(n)%5],COL[hs(n)%COL.length],[ORD[hs(n)%5],ORD[5+hs(n+'a')%4],ORD[9+hs(n+'b')%5]],Math.round(p/100*2552),'diciembre']}
 var U=[['Naturaleza','#5E7D4C',38],['Internet y cultura pop','#E4007C',31],['Historia','#8C5A2B',24],['Música','#7A4FA0',22],['Sabores y hogar','#E07B22',19],['Deportes','#C2462E',12],['Arte','#3FA7C9',17],['Genio mexicano','#2E6F73',9],['Patrimonio y cultura','#C98A72',15],['Cine','#5a5a5a',11],['Oficios','#B07A1E',8],['Televisión','#3A6EA5',20],['Mitos y leyendas','#8E2340',6]];/*CIFRAS*/(function(){var S=CIF.st(CIF.ids());U.forEach(function(u){var k=CIF.ui(u[0]);if(k>=0)u[2]=Math.floor(S.u[k].own/S.u[k].tot*100)})})();U=U.filter(function(u){var k=CIF.ui(u[0]);return k>=0&&CIF.U[k][1].some(function(t){return t[1]>0})});
@@ -201,15 +201,15 @@ var ALL=0;
 var app=document.getElementById('app');
 function card(id){return '<img class="pf-c" data-id="'+id+'" src="cartas/'+id+'.webp" alt="'+CN[id]+'">'}
 function stat(v,l,go){return '<div data-go="'+go+'"><b>'+v+'</b><small>'+l+'</small></div>'}
-function render(){var me=!FN,f=me?null:fr(FN),n=me?N:f[3],pct=(n/CIF.TOT*100).toFixed(1).replace(',','.'),vit=me?VIT:f[2];
- var uu=me?U:U.map(function(u){return [u[0],u[1],Math.max(3,Math.min(80,Math.round(u[2]*n/N+hs(FN+u[0])%9-4)))]});uu=uu.slice().sort(function(a,b){return b[2]-a[2]});
+function render(){var me=!FN,f=me?null:PFR(FN),n=me?N:f[3],pct=(n/CIF.TOT*100).toFixed(1).replace(',','.'),vit=me?VIT:f[2];
+ var uu=me?U:U.map(function(u){var x=PJ&&(PJ.uni||[]).filter(function(z){return z.u==u[0]})[0];return [u[0],u[1],x?x.pct:0]});uu=uu.slice().sort(function(a,b){return b[2]-a[2]});
  app.innerHTML=header()+'<div class="rsc"><div class="in">'+
  '<div class="pf-bk"><span id="bk">‹</span><b>'+(me?'Mi perfil':'Perfil')+'</b></div>'+
  '<div class="pf-hd">'+(me?'<img class="pf-av'+(SOC?' soc':'')+'" src="cartas/avatar.webp">':'<div class="pf-av pf-l" style="background:'+f[1]+'">'+FN[0]+'</div>')+
-  '<div class="pf-nm"><b>'+(me?'@'+PUN():f[0])+'</b><small>Coleccionista desde '+(me?PDS():f[4]+' 2026')+'</small>'+(me&&SOC?'<span class="pf-soc">SOCIO</span>':'')+'</div>'+(me?'<span class="pf-ed" id="ed">Editar</span>':'')+'</div>'+
+  '<div class="pf-nm"><b>'+(me?'@'+PUN():f[0])+'</b><small>Coleccionista desde '+(me?PDS():f[4]+(PJ?'':' 2026'))+'</small>'+(me&&SOC?'<span class="pf-soc">SOCIO</span>':'')+'</div>'+(me?'<span class="pf-ed" id="ed">Editar</span>':'')+'</div>'+
  (me?'':'<div class="pf-sw">'+(RT?'<span class="pf-dn">Confiado</span>':'<span class="pf-p" id="rt">Confiar</span>')+'<span id="am">Amigos</span></div>')+
- '<div class="pf-st">'+stat(nf(n),'de '+nf(CIF.TOT)+' cartas',me?'album':'')+stat('#'+nf(CIF.rank(n)),'ranking','ranking')+stat(me?G:3+hs(FN)%14,'amigos',me?'amigos':'')+'</div>'+
- '<div class="pf-sbh"><span class="pf-lbl">'+(me?'Mi vitrina':'Su vitrina')+'</span>'+(me?'<span id="cv">Cambiar ›</span>':'')+'</div><div class="pf-lin">'+vit.map(card).join('')+'</div>'+
+ '<div class="pf-st">'+stat(nf(n),'de '+nf(CIF.TOT)+' cartas',me?'album':'')+stat('#'+nf(me||!PJ?CIF.rank(n):PJ.pos),'ranking','ranking')+stat(me?G:(PJ?PJ.amigos:0),'amigos',me?'amigos':'')+'</div>'+
+ '<div class="pf-sbh"><span class="pf-lbl">'+(me?'Mi vitrina':'Su vitrina')+'</span>'+(me?'<span id="cv">Cambiar ›</span>':'')+'</div><div class="pf-lin">'+(vit.length?vit.map(card).join(''):'<small style="opacity:.6">Aún no elige su vitrina</small>')+'</div>'+
  '<div class="pf-sbh"><span class="pf-lbl">'+(me?'Mi colección':'Su colección')+' por universo</span><span id="vu">'+(ALL?'Ver menos':'Ver todos ›')+'</span></div><div class="pf-uni">'+uu.slice(0,ALL?13:6).map(function(u){return '<div>'+u[0]+' · '+u[2]+' %<i><em style="width:'+u[2]+'%;background:'+u[1]+'"></em></i></div>'}).join('')+'</div>'+
  '</div></div>'+tabbar();wire()}
 function toast(t){if(window.SHT){window.SHT(t);return}var e=document.createElement('div');e.className='pf-tst';e.textContent=t;app.appendChild(e);setTimeout(function(){e.classList.add('on')},20);setTimeout(function(){e.remove()},2200)}
