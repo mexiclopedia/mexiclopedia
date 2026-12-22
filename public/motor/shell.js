@@ -114,7 +114,7 @@ function swapTo(n, start) {
   setTimeout(() => { if (o && o !== n && !o.classList.contains('on') && o !== PRE) o.src = 'about:blank'; }, 600);
 }
 function go(k) {
-  if (NUEVA && (k === 'inicio' || k === 'mialbum')) { location.reload(); return; }
+  if (NUEVA && k === 'inicio' && !GIFT) { location.reload(); return; }
   const u = url(k); if (!u) { toast('Muy pronto en el juego'); return; }
   STEP = k; PRE = null;
   const n = fr[1 - fi];
@@ -366,5 +366,6 @@ async function nueva(ver) {
     if (VER === null) { VER = v; return; }
     if (v !== VER) NUEVA = true;
   } catch (_) { return; }
-  if (ver && NUEVA && !GIFT && STEP !== 'abrir' && STEP !== 'cartas' && STEP !== 'album' && STEP !== 'retos') location.reload();
+  // solo en Sobres: en cualquier otra pantalla una recarga corta lo que estás viendo (Luis 22/12: la carta del Mercado al 100 % sin animación)
+  if (ver && NUEVA && !GIFT && STEP === 'inicio') location.reload();
 }

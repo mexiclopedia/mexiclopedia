@@ -99,6 +99,8 @@ PATCH = {
     ("send('cd:pend:pSx10');toast('Pack de 10 guardado en «Por abrir»')", "toast('Tus 10 sobres ya están en tu reserva')"),
   ],
   'retos-app.html': [
+    # «Confían en ti» en pantallas bajas (iPhone con barras de Safari): la tarjeta tapaba «JUGAR POR LOS DOS» (Luis 22/12)
+    ('var ug=ph.querySelector(".ug");', 'var rc=ph.querySelector(".rcE"),ta=ph.querySelector(".tmA");if(rc&&cb){var cv=ph.querySelector(".cv");[rc,cv].forEach(function(e){if(e){e.style.translate="";e.style.scale=""}});var lim=Math.min(cb.getBoundingClientRect().top,ta?ta.getBoundingClientRect().top:1e4),rr=rc.getBoundingClientRect(),d3=rr.bottom+10-lim;if(d3>0){var u3=Math.min(d3,Math.max(0,rr.top-(cv?cv.getBoundingClientRect().top+40:130))),q3=d3-u3,s3=Math.max(.72,(rr.height-q3)/rr.height);rc.style.transformOrigin="50% 0";rc.style.translate="0 "+(-u3)+"px";rc.style.scale=String(s3);if(cv){cv.style.transformOrigin="50% 0";cv.style.translate="0 "+(-u3*.5)+"px";cv.style.scale=String(Math.max(.6,1-u3/300))}}}var ug=ph.querySelector(".ug");'),
     ('<script src="bo-real.js"></script>', '<script src="bo-real.js"></script><script src="fotos-pos.js"></script>'),
     ('<script src="bo-real.js"></script>', '<script src="bo-real.js"></script><script src="retos-real.js"></script>'),
     # Confiar (Amigos, hoja): amigos reales, confianza en el servidor, enlace real, confianza recibida y su ámbar
