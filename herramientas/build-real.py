@@ -16,6 +16,8 @@ PATCH = {
                  ("pc.width=ENG.CW*dpr;pc.height=ENG.CH*dpr;",
                   "ENG.fit(RR.offsetWidth,RR.offsetHeight);pc.width=ENG.CW*dpr;pc.height=ENG.CH*dpr;"),
                  ("var tw=262/360*W,tcx", "var tw=262*Math.min(W/360,H/780),tcx"),
+                 # pista de rareza en el canto: Mística, Legendaria y Ultra Legendaria se reconocen por su borde al inclinar el mazo (regla 03/12, colores vigentes; Luis 22/12)
+                 ('</head>', '<style>#R .rc[data-r="3"]::before,#R .rc[data-r="4"]::before,#R .rc[data-r="5"]::before{content:"";position:absolute;inset:-4px;border-radius:6.5%;transform:translateZ(-1px);pointer-events:none;transition:opacity .3s}#R .rc[data-r="3"]::before{background:linear-gradient(135deg,#F0B23A,#E4007C 55%,#F0B23A);box-shadow:0 0 22px rgba(228,0,124,.75)}#R .rc[data-r="4"]::before{background:linear-gradient(135deg,#d8dbe0,#3a3532 40%,#8c857e 70%,#e9ebee);box-shadow:0 0 20px rgba(220,225,232,.6)}#R .rc[data-r="5"]::before{background:linear-gradient(135deg,#3FB8B0,#d9b36a 50%,#3FB8B0);box-shadow:0 0 24px rgba(63,184,176,.8)}#R .rc.top::before{opacity:0}</style></head>'),
   ],
   'album.html': [("src=\"wrapped.html#inapp'", "src=\"r-wrapped.html#inapp'"),
                  # casillas de la página del tema = cartas reales del tema (orden N.º); las que ya tienes muestran su foto (Luis 21/12)
