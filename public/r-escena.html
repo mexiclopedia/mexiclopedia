@@ -937,11 +937,11 @@ function fmtA(v){return v.toLocaleString('en-US')}
    var md=P.querySelector('.pmd');md.querySelector('.pko').onclick=function(e){e.stopPropagation();send('pend:open:0')};md.querySelector('.lk').onclick=function(e){e.stopPropagation();md.remove();send('pend:later')};md.onclick=function(e){e.stopPropagation()}}
  })();
  if(r<1&&!PAID&&!window.P10){var bt0=P.querySelector('.bt'),stg=P.querySelector('.stage'),inf=document.createElement('div');inf.className='pinf';var PR=function(){return ' <span class="pprice">'+amb('miel')+'20</span>'};
-  function wait(){stg.classList.add('pwait');stg.insertAdjacentHTML('beforeend','<div class="ptim"><small>Gratis en</small><b>01:12</b></div>')}
-  if(AM>=20){if(PV=='a'){bt0.innerHTML='Abrir sobre'+PR();inf.innerHTML='Reserva vacía · el próximo gratis en <b>01:12</b>'}
-   else if(PV=='b'){inf.innerHTML='Reserva vacía · el próximo gratis en <b>01:12</b>'}
+  function wait(){stg.classList.add('pwait');stg.insertAdjacentHTML('beforeend','<div class="ptim"><small>Próximo sobre en</small><b>01:12</b></div>')}
+  if(AM>=20){if(PV=='a'){bt0.innerHTML='Abrir sobre'+PR();inf.innerHTML='Ya abriste todos tus sobres. El siguiente llega en <b>01:12</b>'}
+   else if(PV=='b'){inf.innerHTML='Ya abriste todos tus sobres. El siguiente llega en <b>01:12</b>'}
    else{wait();bt0.innerHTML='Abrir ya'+PR()}}
-  else{wait();bt0.textContent='Gana ámbar en Retos';inf.innerHTML='Reserva vacía · el próximo gratis en <b>01:12</b>';var lk0=P.querySelector('.lnk');if(lk0){lk0.textContent='¿No quieres esperar? Consigue sobres en la Tienda ›';lk0.dataset.s1=1}}
+  else{wait();bt0.textContent='Gana ámbar en Retos';inf.innerHTML='Ya abriste todos tus sobres. El siguiente llega en <b>01:12</b>';var lk0=P.querySelector('.lnk');if(lk0){lk0.textContent='¿No quieres esperar? Consigue sobres en la Tienda ›';lk0.dataset.s1=1}}
   if(inf.innerHTML)bt0.parentNode.insertBefore(inf,bt0);
   if(/-sh/.test(location.hash)&&AM>=20&&PV=='b')setTimeout(function(){PSHEET(P,0,function(){PAID=true;window.AMBP=1;send('pay');setTimeout(open,350)},AM)},300)}
  var going=false;function open(){if(going)return;if(r<1&&!PAID&&!window.P10){if(AM<20){send('retos');return}if(PV=='b'){PSHEET(P,0,function(){PAID=true;window.AMBP=1;send('pay');setTimeout(open,350)},AM);return}PAID=true;window.AMBP=1;send('pay')}going=true;close();var pf0=P.querySelector('.pinf');if(pf0)pf0.animate([{opacity:1},{opacity:0}],{duration:250,fill:'forwards'}).onfinish=function(){pf0.style.visibility='hidden'};

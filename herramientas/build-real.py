@@ -10,6 +10,9 @@ SIN_CARTAS = {'retos-app.html', 'mercado-app.html', 'como-app.html', 'prob-app.h
 UN = "((location.hash.match(/-un[A-Za-z0-9_.%]*/)||[''])[0])+((location.hash.match(/-rk\\d+-pop\\d+(-dt[^-&/]*)?/)||[''])[0])"
 PATCH = {
   'escena.html': [
+    # frase menos robótica (Luis 22/12)
+    ("'Reserva vacía · el próximo gratis en <b>01:12</b>'", "'Ya abriste todos tus sobres. El siguiente llega en <b>01:12</b>'"),
+    ("<small>Gratis en</small>", "<small>Próximo sobre en</small>"),
     # sin sobres ni ámbar: el enlace lleva a la Tienda con una frase clara (Luis 22/12: «Abrir uno ya · 1 amatista no tiene sentido»)
     ("if(lk&&r<1&&AM<20)lk.textContent='Abrir uno ya · 1 amatista ›';", "if(lk&&r<1&&AM<20)lk.textContent='¿No quieres esperar? Consigue sobres en la Tienda ›';"),
     ("lk0.textContent='Abrir uno ya · 1 amatista ›';", "lk0.textContent='¿No quieres esperar? Consigue sobres en la Tienda ›';"),
@@ -34,6 +37,9 @@ PATCH = {
   ],
   'album.html': [("var CD=GFM?[", "var CD=GFM&&window.VP&&VP[GFM[1]]?[{img:GFM[1],u:0,s:0,n:+VP[GFM[1]].n,pos:5,rz:VP[GFM[1]].rz}]:GFM?["),
                  ("src=\"wrapped.html#inapp'", "src=\"r-wrapped.html#inapp'"),
+                 ("' Reserva vacía · el próximo en 01:12'", "' Tu próximo sobre llega en 01:12'"),
+                 ("' Reserva vacía · el próximo gratis en 01:12'", "' Tu próximo sobre llega en 01:12'"),
+                 ("' El próximo gratis llega en 01:12'", "' Tu próximo sobre llega en 01:12'"),
                  ("'<span class=\"plk\">Abrir uno ya · 1 amatista</span>'", "'<span class=\"plk\">Consigue sobres en la Tienda ›</span>'"),
                  # regalo de código y Mercado: «Lo nuevo» mostraba Arte (universo 0) porque UO se calculaba antes de ubicar la carta real (Luis 22/12, XOCH-2026)
                  ("c.sec=SECS[c.u][c.s][0]});", "c.sec=SECS[c.u][c.s][0]});if(CD.length){var _u0=[];CD.forEach(function(c){if(_u0.indexOf(c.u)<0)_u0.push(c.u)});UO=_u0}"),
