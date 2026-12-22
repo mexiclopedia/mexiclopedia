@@ -296,6 +296,8 @@ MENU.append(("t:n.fn.charAt(0).toUpperCase()+n.fn.slice(1)+' acertó en '+n.uni"
 MENU.append(("t:n+' abrió su primer sobre'", "t:'@'+n+' abrió su primer sobre'"))
 MENU.append(("t:n+' aceptó tu invitación'", "t:'@'+n+' aceptó tu invitación'"))
 # reloj de la reserva con segundos (Luis 22/12): HH:MM:SS
+# Probabilidades no estaba en la lista de pantallas con botón Menú en la 5.ª pestaña
+MENU.append(('if(RET||MER||RKP||CDP||AMP||PFP||CJP||AJP){var tb', 'if(RET||MER||RKP||CDP||AMP||PFP||CJP||AJP||/prob-app|\\/r-prob\\b/.test(location.pathname)){var tb'))
 MENU.append(('if(s>0&&s<60)m=1;return (h<10?"0":"")+h+":"+(m<10?"0":"")+m}', 'var z=s%60;return (h<10?"0":"")+h+":"+(m<10?"0":"")+m+":"+(z<10?"0":"")+z}'))
 LIVE = ("function live(){if(CLO)return;MKPOLL(function(d){if(!d.abierto){parent.postMessage('mercado','*');return}NOW=MKNOW();window.__cdx=0;HIST=MKHIST();COT=+d.cot;MX=mxR();"
         "var qv=$('#qv');if(qv){qv.innerHTML=am(th(COT));qv.animate([{color:'#FF5FA8'},{color:'#fff'}],{duration:700})}"

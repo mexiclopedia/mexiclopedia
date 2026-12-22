@@ -366,7 +366,7 @@ document.addEventListener('click',function(e){var t=e.target;if(!t.closest)retur
  var stg=t.closest('.stage');if(stg&&!t.closest('.na,.pk10,.x')){var ph=stg.closest('.ph'),hb=ph&&ph.querySelector('.hb');if(hb&&e.clientY<hb.getBoundingClientRect().bottom+44){stop();return}}
  var tab=t.closest('.tab2 s,.tbar2 .tb');if(tab&&!tab.classList.contains('on')){var tt=tab.textContent,go=/Sobres/.test(tt)?'home':/Álbum/.test(tt)?'album':/Retos/.test(tt)?'retos':/Mercado/.test(tt)?'mercado':/Tienda/.test(tt)?'tienda':'';if(go){stop();send(go);return}}
  if(/tienda-app|mialbum|album\.html|\/r-(tienda|mialbum|album)\b/.test(location.pathname)){var ts=t.closest('.tab2 s');if(ts&&/Menú/.test(ts.textContent)){stop();menu();return}}
- if(RET||MER||RKP||CDP||AMP||PFP||CJP||AJP){var tb=t.closest('.tb');if(tb&&[].indexOf.call(tb.parentNode.children,tb)==4){stop();menu();return}}
+ if(RET||MER||RKP||CDP||AMP||PFP||CJP||AJP||/prob-app|\/r-prob\b/.test(location.pathname)){var tb=t.closest('.tb');if(tb&&[].indexOf.call(tb.parentNode.children,tb)==4){stop();menu();return}}
 },true);
 function openPageMenu(){var m=[].slice.call(document.querySelectorAll('.tab2 s')).filter(function(s){return /Menú/.test(s.textContent)&&s.getBoundingClientRect().width>0})[0];if(!m)return false;m.click();return true}
 
