@@ -110,6 +110,7 @@ function swapTo(n, start) {
   setTimeout(() => { if (o && o !== n && !o.classList.contains('on') && o !== PRE) o.src = 'about:blank'; }, 600);
 }
 function go(k) {
+  if (NUEVA && (k === 'inicio' || k === 'mialbum')) { location.reload(); return; }
   const u = url(k); if (!u) { toast('Muy pronto en el juego'); return; }
   STEP = k; PRE = null;
   const n = fr[1 - fi];
@@ -261,4 +262,20 @@ function next() {
   catch (e) { carga.textContent = /cuenta_borrada/.test(e.message) ? 'Esta cuenta está en proceso de borrarse.' : 'No se pudo cargar tu partida. Recarga la página.'; return; }
   go('inicio');
   setInterval(() => { if (STEP === 'inicio' && ST && ST.next_at && clk() === 0) toInicio(); }, 15000);
+  nueva(); setInterval(() => nueva(true), 5 * 60000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') nueva(true); });
 })();
+
+// Versión nueva publicada con la pestaña abierta: las pantallas se cargan nuevas pero este shell seguía viejo
+// y no entendía sus mensajes (Luis 22/12: «Abrir ahora» de los códigos no hacía nada). Se recarga solo, fuera de un sobre.
+let VER = null, NUEVA = false;
+async function nueva(ver) {
+  try {
+    const r = await fetch(new URL('shell.js', import.meta.url), { method: 'HEAD', cache: 'no-store' });
+    const v = r.ok && (r.headers.get('etag') || r.headers.get('last-modified'));
+    if (!v) return;
+    if (VER === null) { VER = v; return; }
+    if (v !== VER) NUEVA = true;
+  } catch (_) { return; }
+  if (ver && NUEVA && !GIFT && STEP !== 'abrir' && STEP !== 'cartas' && STEP !== 'album' && STEP !== 'retos') location.reload();
+}

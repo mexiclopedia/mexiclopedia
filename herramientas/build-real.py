@@ -73,6 +73,7 @@ PATCH = {
     ("var WK=[['M',2],['J',0],['V',0],['S',2],['D',1],['L',2]];", "var WK=[['M',2],['J',0],['V',0],['S',2],['D',1],['L',2]];(function(){var w=(location.hash.match(/-wk([012]{6})/)||[])[1]||'000000';WK.forEach(function(x,k){x[1]=+w.charAt(k)})})();DIA.forEach(function(q,k){q.v=[2,2,3,3,4,5,6,7,8][k]});"),
   ],
   'como-app.html': [
+    (" Los sobres gratis suman hasta 30 M al día.", ""),
     # catálogo real (lo escribe el shell en localStorage mxst: tot cartas activas, nu universos con cartas)
     ("México en <b>2,552 cartas</b> y <b>7 universos</b>,", "México en <b>'+MXN('tot')+' cartas</b> y <b>'+MXN('nu')+(MXN('nu')=='1'?' universo':' universos')+'</b>,"),
     ('<head>', '<head><script>function MXN(k){try{return String(JSON.parse(localStorage.getItem("mxst"))[k]||0).replace(/\\B(?=(\\d{3})+(?!\\d))/g,",")}catch(e){return "0"}}</script>'),
@@ -167,6 +168,8 @@ PATCH = {
      "var VW=(location.hash.match(/v=([a-z0-9]+)/)||[])[1];if(window.VP&&VP[VW]){VIEW[VW]=[VW,VP[VW].r,VP[VW].l];F[VW]=VF[VW]}if(!VIEW[VW])VW='ajolote';"),
   ],
   'mercado-app.html': [
+    # sin tope diario de M (Luis 22/12, migración 20)
+    (",key('Sobres gratis: hasta 30 de saldo al día'));", ",key('Tu saldo crece con cada sobre'));"),
     # «abre a las 9:00» chocaba con «Cómo funciona»: el texto puede bajar de línea y dice que es hora de México (Luis 22/12)
     ('<div class="top"><span style="white-space:nowrap"><span class="k">', '<div class="top" style="gap:10px"><span style="min-width:0;flex:1;line-height:1.4"><span class="k" style="white-space:nowrap">'),
     ('<span class="hw" id="how">', '<span class="hw" id="how" style="flex:none">'),
@@ -231,6 +234,10 @@ for p in PAGES:
     s = s.replace('<head>', '<head><!-- copia generada por herramientas/build-real.py: no editar a mano -->', 1)
     for a, b in MENU:
         s = s.replace(a, b)
+    # la capa común reconoce cada pantalla por su nombre de archivo de la demo (mercado-app…); aquí se llaman r-mercado
+    # (y el sitio quita el .html): sin esto el botón Menú no abría desde Mercado, Retos, Ranking… (Luis 22/12)
+    s = re.sub(r"/([a-z]+)-app/\.test\(location\.pathname\)", r"/\1-app|\\/r-\1\\b/.test(location.pathname)", s)
+    s = s.replace("/tienda-app|mialbum|album\\.html/.test(location.pathname)", "/tienda-app|mialbum|album\\.html|\\/r-(tienda|mialbum|album)\\b/.test(location.pathname)")
     for a, b in PATCH.get(p, []):
         assert a in s, (p, a)
         s = s.replace(a, b)
