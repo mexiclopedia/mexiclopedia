@@ -1,3 +1,4 @@
+-- APLICADA 22/12/2026 con el OK de Luis (tarjeta).
 -- Borrado definitivo: 30 días después de pedir «Borrar mi cuenta» (borrar_cuenta, migr. 14) se borra la cuenta
 -- de Auth; todas las tablas del juego tienen on delete cascade. Corre cada día a las 3:00 (hora de México = 09:00 UTC).
 create extension if not exists pg_cron;
