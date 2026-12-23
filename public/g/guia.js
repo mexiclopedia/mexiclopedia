@@ -159,7 +159,7 @@
     if (p.modo == 'pop') {
       c.innerHTML = '<svg class="m"><rect width="100%" height="100%" fill="#120F0E" fill-opacity=".8"/></svg><section class="pop p-' + p.x + '" style="pointer-events:auto">' + X[p.x][0] + '<div class="t"><h1>' + dice(p.t) + '</h1>' + (p.d ? '<p>' + dice(p.d) + '</p>' : '') + X[p.x][1] + '</div></section>'; cierra(null);
       cabe(); if (document.fonts) document.fonts.ready.then(cabe);
-      if (p.x == 'hola') { $('sid').onclick = function () { ir(1); }; $('nod').onclick = salta; }
+      if (p.x == 'hola') { $('sid').onclick = function () { ir(1); }; $('nod').onclick = pregunta; }
       if (p.x == 'regalo' || p.x == 'regaloM') { var m = p.x == 'regalo', v = 0, T = setInterval(function () { var e = $('cu'); if (!e) return clearInterval(T); e.textContent = v += m ? 2 : 1; if (v >= (m ? 40 : MG)) clearInterval(T); }, m ? 38 : Math.max(40, Math.round(780 / MG))); }
       return;
     }
@@ -265,10 +265,10 @@
     })();
   }
   function salta() { if (n >= REG) { D.termina(true); va('home'); ir(FIN); } else ir(SIN); }
-  function pregunta() { // «Saltar» confirma antes: la demo no se vuelve a ver
-    if (duda) return; duda = true; pone('--c', CAP[P[n].c][1]); document.documentElement.classList.add('duda');
-    $('gd').innerHTML = '<section class="pop p-duda" role="alertdialog" aria-modal="true" aria-labelledby="dt"><div class="t"><h1 id="dt">¿Quieres saltarte la demo?</h1><p>Si la saltas, termina aquí y ya no la vas a poder ver de nuevo.</p><div class="bo"><button id="dn">Seguir con la demo</button><button id="ds">Sí, saltarla</button></div></div></section>';
-    $('dn').onclick = no; $('ds').onclick = function () { no(); salta(); }; $('dn').focus({ preventScroll: true });
+  function pregunta() { // «Saltar» y «Ya conozco el juego» confirman antes: la demo no se vuelve a ver
+    var ini = n == 0; if (duda) return; duda = true; pone('--c', CAP[P[n].c][1]); document.documentElement.classList.add('duda');
+    $('gd').innerHTML = '<section class="pop p-duda" role="alertdialog" aria-modal="true" aria-labelledby="dt"><div class="t"><h1 id="dt">' + (ini ? '¿Seguro que no quieres hacer la demo?' : '¿Quieres saltarte la demo?') + '</h1><p>' + (ini ? 'Solo se puede ver esta vez. Después ya no vas a poder abrirla.' : 'Si la saltas, termina aquí y ya no la vas a poder ver de nuevo.') + '</p><div class="bo"><button id="dn">' + (ini ? 'Hacer la demo' : 'Seguir con la demo') + '</button><button id="ds">' + (ini ? 'Sí, ya conozco el juego' : 'Sí, saltarla') + '</button></div></div></section>';
+    $('dn').onclick = function () { no(); if (ini) ir(1); }; $('ds').onclick = function () { no(); salta(); }; $('dn').focus({ preventScroll: true });
   }
   function no() { duda = false; $('gd').innerHTML = ''; document.documentElement.classList.remove('duda'); }
   function acaba() { if (window.DEMO_FIN) return window.DEMO_FIN();  fin = true; turno++; limpia(); $('gb').innerHTML = ''; $('ba').className = 'fin'; $('si').textContent = 'Ver la demo otra vez'; }
