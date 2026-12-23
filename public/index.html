@@ -33,7 +33,7 @@ var sb=supabase.createClient(MX_CONFIG.supabaseUrl,MX_CONFIG.supabaseAnonKey);
 try{var qs=new URLSearchParams(location.search);if(qs.get('i'))localStorage.setItem('mxinv',qs.get('i'));if(qs.get('c'))localStorage.setItem('mxconf',qs.get('c'))}catch(e){}
 function PRE(){try{return localStorage.getItem('mxpre')||''}catch(e){return ''}}
 function PREC(){try{return (localStorage.getItem('mxpre_c')||'').split('~').filter(Boolean)}catch(e){return []}}
-var app=document.getElementById('app'),EXT={google:false,apple:false},BUSY=false,REC=false;
+var app=document.getElementById('app'),EXT={google:false,apple:false},EXTP=null,BUSY=false,REC=false;
 var MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 var D=[],M=[],Y=[],HOY=new Date();for(var i=1;i<=31;i++)D.push([i,i]);MES.forEach(function(m,i){M.push([i,m])});for(var y=HOY.getFullYear();y>=1920;y--)Y.push([y,y]);
 function $(i){return document.getElementById(i)}
@@ -49,7 +49,8 @@ function fecha(){return '<div class="cu-l">Fecha de nacimiento</div><div class="
 function acepto(){return '<label class="cu-c"><input type="checkbox" id="ok"><span>Acepto los <u id="t1">Términos y condiciones</u> y el <u id="t2">Aviso de privacidad</u>.</span></label>'}
 var SOC='<button class="rg-sb" id="gg"><i>G</i>Continuar con Google</button><button class="rg-sb" id="ap"><i>●</i>Continuar con Apple</button>';
 function social(){['gg','ap'].forEach(function(k){var b=$(k);if(b)b.onclick=function(){oauth(k=='gg'?'google':'apple')}})}
-async function oauth(p){if(!EXT[p]){toast((p=='google'?'Google':'Apple')+' llega muy pronto. Por ahora usa tu correo.');return}
+/* espera los ajustes del servidor: con internet lento aún no llegaban y salía «llega muy pronto» */
+async function oauth(p){await EXTP;if(!EXT[p]){toast((p=='google'?'Google':'Apple')+' llega muy pronto. Por ahora usa tu correo.');return}
  var r=await sb.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+'/'}});if(r.error)toast('No se pudo abrir '+p+'. Intenta con tu correo.')}
 
 /* ---------- pantallas ---------- */
@@ -147,7 +148,7 @@ async function despues(){if(REC)return nueva();var s=(await sb.auth.getSession()
 
 sb.auth.onAuthStateChange(function(ev,s){if(ev=='PASSWORD_RECOVERY'){REC=true;setTimeout(nueva,0)}});
 (async function(){
- fetch(MX_CONFIG.supabaseUrl+'/auth/v1/settings',{headers:{apikey:MX_CONFIG.supabaseAnonKey}}).then(function(r){return r.json()}).then(function(j){EXT=j.external||EXT}).catch(function(){});
+ EXTP=fetch(MX_CONFIG.supabaseUrl+'/auth/v1/settings',{headers:{apikey:MX_CONFIG.supabaseAnonKey}}).then(function(r){return r.json()}).then(function(j){EXT=j.external||EXT}).catch(function(){});
  if(/type=recovery/.test(location.hash))REC=true;
  var s=(await sb.auth.getSession()).data.session;
  if(/error_description/.test(location.hash)){var m=decodeURIComponent((location.hash.match(/error_description=([^&]*)/)||[])[1]||'').replace(/\+/g,' ');history.replaceState(null,'',location.pathname+location.search);inicio();if(/expired|invalid/i.test(m))toast('El enlace ya venció. Pide otro.');return}
