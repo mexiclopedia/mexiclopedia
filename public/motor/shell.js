@@ -49,13 +49,14 @@ window.MXOWN = () => ownIds();
 const res = () => (ST ? ST.reserve + (ST.extra || 0) : 0);
 function clk() { if (!ST || !ST.next_at) return -1; return Math.max(0, Math.round((new Date(ST.next_at).getTime() - (Date.now() + skew)) / 1000)); }
 window.MXCLK = () => ST ? clk() : null; // las pantallas arrancan su reloj con el dato real
+const MISIONES_ON = false;
 function shState() {
-  const mi = ST && ST.mision;
+  const mi = MISIONES_ON && ST && ST.mision; // Luis 23/12: misiones apagadas hasta tener la lista nueva (datos guardados)
   window.MXUN = ST ? ST.username || '' : '';
   return JSON.stringify({ clk: clk(), own: ownIds().length, un: ST ? ST.username || '' : '', tot: CAT.tot, nu: CAT.nu, sal: ST ? ST.saldo_m : 0, amb: ST ? ST.ambar : 0, amt: ST ? ST.amatista : 0,
     soc: false, res: res(), gx: 0, rnt: rntStr(), pend: 0, rfp: rfpObj(), step: STEP, nof: (ST && ST.ajustes && ST.ajustes.off) || [], ud: !!(ST && ST.uni_hoy), // ud: ya usó hoy su sobre de universo con ámbar
     rd: rdStr(), mk: mkSt(), ag: JSON.stringify(agObj()),
-    ms: { i: mi || 0, ok: !!(mi && ST.mision_ok), k: ST ? ST.cal_k || 0 : 0, kok: !!(ST && !mi && ST.cal_ok), am: !!(AGD && AGD.ms_amigos) } });
+    ms: { i: mi || 0, ok: !!(mi && ST.mision_ok), k: ST ? ST.cal_k || 0 : 0, kok: !!(ST && !ST.mision && ST.cal_ok), am: !!(AGD && AGD.ms_amigos) } });
 }
 function base() { return '-a' + ST.ambar + '-m' + ST.amatista + '-pva-ow' + ownIds().join('~'); }
 function packH() { return PACK ? '-c6-dw' + PACK.cartas.join('~') + '-nf' + PACK.nf + '-mc' + PACK.mc : ''; }
@@ -64,7 +65,7 @@ function url(k) {
   if (k === 'inicio') return 'r-escena.html#demo-r' + res() + base() + sm + packH();
   if (k === 'abrir' && GIFT) return 'r-escena.html#demo-r' + res() + base() + sm + giftH() + '-ga';
   if (k === 'abrir') return 'r-escena.html#demo-r' + res() + base() + sm + packH() + (PACK && PACK.uix !== undefined ? '-u' + PACK.uix : '') + '-ga';
-  if (k === 'tienda') return 'r-tienda.html#a' + ST.ambar + '-m' + ST.amatista + (ST.uni_hoy ? '-ud' : '') + '-r' + res() + (ST.uni_libre > 0 ? '-fu' + (ST.mision === 7 ? '-fm' : '') : '') + '-tp0-ow' + ownIds().join('~');
+  if (k === 'tienda') return 'r-tienda.html#a' + ST.ambar + '-m' + ST.amatista + (ST.uni_hoy ? '-ud' : '') + '-r' + res() + (ST.uni_libre > 0 ? '-fu' + (MISIONES_ON && ST.mision === 7 ? '-fm' : '') : '') + '-tp0-ow' + ownIds().join('~');
   if (k === 'retos') return 'r-retos.html#a' + ST.ambar + '-m' + ST.amatista + '-r' + Math.min(res(), 6) + '-rd' + rdStr().replace(/^a$/, '') +
     (RT && RT.primero ? '-f1' : '') + '-wk' + wkStr() + '-ag' + (AGD ? AGD.enviadas_hoy : 0) + (ST.uni_hoy ? '-ud' : '') +
     '-un' + enc(ST.username || 'jugador') + (RAF ? '-af' + enc(RAF) : '') + (CONF ? '-fr-fn' + enc(CONF.u) + '-fu' + enc(CONF.universo) + '-fi' + CONF.id + '-ft' + Math.max(0, Math.round((new Date(CONF.vence).getTime() - Date.now() - skew) / 1000)) : '') +
