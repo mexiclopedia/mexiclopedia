@@ -400,6 +400,8 @@ MENU.append(("t:n+' abrió su primer sobre'", "t:'@'+n+' abrió su primer sobre'
 MENU.append(("t:n+' aceptó tu invitación'", "t:'@'+n+' aceptó tu invitación'"))
 # «Cerrar sesión» del menú no hacía nada («Próximamente en la demo»): ahora manda aj:out al shell (Luis 22/12)
 MENU.append(("x=='Ajustes'?'ajustes':'')+'\"'+((x=='Mi perfil'", "x=='Ajustes'?'ajustes':'aj:out')+'\"'+((x=='Mi perfil'"))
+# el menú propio de Sobres y Mi álbum (.drw) seguía diciendo «Próximamente en la demo» (Luis 24/12)
+MENU.append(("if(/Cerrar sesión/.test(tx)){stop();toast('Próximamente en la demo');return}", "if(/Cerrar sesión/.test(tx)){stop();closeDrw();send('aj:out');return}"))
 # reserva sin tope diario, 1 sobre cada 2 h (Luis 22/12: «No pongas límites, son cada 2h»; migr. 29)
 MENU.append(("Ganas uno cada 3 horas, hasta '+(ST.soc?4:3)+' al día.", "Ganas uno cada 2 horas, sin límite al día."))
 MENU.append(("gana un sobre gratis <b>cada 3 horas</b>, hasta <b>3 al día</b>, y guarda", "gana un sobre gratis <b>cada 2 horas</b>, sin límite al día, y guarda"))
