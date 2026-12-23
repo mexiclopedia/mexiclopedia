@@ -126,7 +126,7 @@ PATCH = {
     ("/*RETADO*/var f=FN,u=UA;setTimeout(function(){notify(f,u)},3500)}", "}"),
     ("if(V=='amL'){if(c('.shr span')){toast(c('.shr span').textContent=='Copiar enlace'?'Enlace copiado':'Se abriría '+c('.shr span').textContent);FN='tu amigo';setTimeout(function(){T('sheetout');amS('tu amigo')},900);return}",
      "if(V=='amL'){if(c('.shr span')){var _sl=c('.shr span').textContent;if(window.__rcl)return;window.__rcl=1;RCL(UA,_sl,function(ok,msg){window.__rcl=0;if(msg)toast(msg);if(!ok)return;FN='tu amigo';setTimeout(function(){T('sheetout');amS('tu amigo')},700)});return}"),
-    ("if(V=='amU'){var u=c('.ut');if(u){", "if(V=='amU'){var u=c('.ut');if(u&&['Naturaleza','Patrimonio y cultura','Sabores y hogar','Historia','Arte','Oficios','Genio mexicano'].indexOf(u.textContent.trim())<0){toast('Todavía no hay preguntas con foto de '+u.textContent.trim());return}if(u){"),
+    ("if(V=='amU'){var u=c('.ut');if(u){", "if(V=='amU'){var u=c('.ut');if(u&&false/*desde 23/12 todas las preguntas tienen foto*/){toast('Todavía no hay preguntas con foto de '+u.textContent.trim());return}if(u){"),
     ("if(/-fr/.test(H)){render(SCR.amR,'fr');var _cl=app.querySelector('.tmA b');}", "if(/-fr/.test(H)){render(SCR.amR,'fr');var _cl=app.querySelector('.tmA b');if(window.RCFR)RCFR(app);}"),
     ("'Perderás esta confianza de @luis y no ganarán ámbar.'", "'Perderás esta confianza de @'+(window.RCU||'tu amigo')+' y no ganarán ámbar.'"),
     ("'@luis confía en lo que sabes de '", "'@'+decodeURIComponent((location.hash.match(/-un([^-&]*)/)||[0,'jugador'])[1])+' confía en lo que sabes de '"),
