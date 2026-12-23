@@ -16,6 +16,7 @@
   function va(m) { window.postMessage(m, '*'); }
   function ficha() { var f = win() && win().document.querySelector('.fiche.on'); return !!f; }
   function carta(n) { return function () { var e = esc(); return e.phase == 'cards' && e.pos == n && !e.busy; }; }
+  function pasa() { var e = esc(); if (ficha()) { var x = q('.fiche .x'); return x && x.click(); } if (abierto && e.phase == 'cards' && !e.busy) { cierra(null); limpia(); e.next(0); } } // pasa la carta aunque el juego no haya contado el toque
   function mazo() { return function () { return q('.rc.top'); }; }
   function mias() { return Object.keys(D.uno()); }
   function lleno() { // tema con más cartas: {n, tot, tema, universo}
@@ -37,13 +38,13 @@
     { c: 0, modo: 'toca', mantener: 1, ya: 500, en: function () { return [circ(q('.hu.on'), 62)]; }, t: 'Deja el dedo en el círculo', d: 'No lo levantes hasta que el sobre se abra.', listo: function () { return !q('.hu.on'); } },
     { c: 0, modo: 'toca', ya: 1300, si: carta(0), en: function () { return [q('.dbtn')]; }, y: 't', claro: .5, t: 'Tu primera carta', d: 'Toca «Descúbrelo» para leer su historia.', listo: ficha },
     { c: 0, modo: 'hoja', ya: 500, si: ficha, en: function () { return [q('.fiche .x')]; }, listo: function () { return !ficha(); } },
-    { c: 0, modo: 'toca', ya: 350, si: carta(0), en: mazo(), y: 't', t: 'Todas traen una historia', d: 'Ahora toca la carta para ver la que sigue.', listo: function () { return esc().pos > 0; } },
-    { c: 0, modo: 'libre', si: carta(1), en: mazo(), listo: function () { return esc().pos > 1; } },
-    { c: 0, modo: 'toca', ya: 900, si: carta(2), en: function () { return [q('.rc.top')]; }, y: 't', t: 'Esta es una carta Rara', d: 'Sale menos que una Común. Tócala para seguir.', listo: function () { return esc().pos > 2; } },
-    { c: 0, modo: 'libre', si: carta(3), en: mazo(), listo: function () { return esc().pos > 3; } },
+    { c: 0, modo: 'toca', pasa: 1, ya: 350, si: carta(0), en: mazo(), y: 't', t: 'Todas traen una historia', d: 'Ahora toca la carta para ver la que sigue.', listo: function () { return esc().pos > 0; } },
+    { c: 0, modo: 'libre', pasa: 1, si: carta(1), en: mazo(), listo: function () { return esc().pos > 1; } },
+    { c: 0, modo: 'toca', pasa: 1, ya: 900, si: carta(2), en: function () { return [q('.rc.top')]; }, y: 't', t: 'Esta es una carta Rara', d: 'Sale menos que una Común. Tócala para seguir.', listo: function () { return esc().pos > 2; } },
+    { c: 0, modo: 'libre', pasa: 1, si: carta(3), en: mazo(), listo: function () { return esc().pos > 3; } },
     { c: 0, modo: 'toca', mantener: 1, ya: 700, salta: function () { return esp() != 'UL'; }, si: function () { return q('.hold'); }, en: function () { return [circ(q('.hold'), 60)]; }, t: '¡Ojo! Aquí viene algo especial', d: 'Deja el dedo en el círculo para descubrir qué carta es.', listo: function () { return !q('.hold') && !qq('.rc.veiled').length; } },
-    { c: 0, modo: 'toca', ya: 3200, si: carta(4), en: mazo(), y: 't', claro: .5, t: function () { return '¡Te salió una ' + RZ[esp()] + '!'; }, d: function () { return esp() == 'UL' ? 'No hay carta más difícil de encontrar.' : 'De estas salen muy pocas.'; }, listo: function () { return esc().pos > 4; } },
-    { c: 0, modo: 'toca', ya: 900, si: carta(5), en: function () { return [q('.rc.top'), q('.rc.top .new')]; }, y: 't', t: 'Esta ya te había salido', d: 'Te da M: tus puntos para el Mercado.', listo: function () { return esc().phase == 'sum'; } },
+    { c: 0, modo: 'toca', pasa: 1, ya: 3200, si: carta(4), en: mazo(), y: 't', claro: .5, t: function () { return '¡Te salió una ' + RZ[esp()] + '!'; }, d: function () { return esp() == 'UL' ? 'No hay carta más difícil de encontrar.' : 'De estas salen muy pocas.'; }, listo: function () { return esc().pos > 4; } },
+    { c: 0, modo: 'toca', pasa: 1, ya: 900, si: carta(5), en: function () { return [q('.rc.top'), q('.rc.top .new')]; }, y: 't', t: 'Esta ya te había salido', d: 'Te da M, tus puntos para el Mercado. Toca la carta para seguir.', listo: function () { return esc().phase == 'sum'; } },
     { c: 0, modo: 'info', ya: 1300, si: function () { return q('.g5n'); }, en: function () { return [q('.g5n')]; }, t: 'Te llevas 5 cartas nuevas', d: 'Todas van a tu álbum.' },
     { c: 0, modo: 'pop', x: 'rar', t: 'Hay 6 tipos de carta', d: 'De la más fácil a la más difícil de encontrar. Cuenta los rombos: con más rombos, más difícil.', sale: function () { var s = q('.sum'); s && s.click(); } },
 
@@ -186,13 +187,13 @@
     var d = w.document, fuera = function (e) { return !fin && !dedo && (!abierto || !dentro(hues, e.clientX, e.clientY)); };
     d.addEventListener('pointerdown', function (e) { if (!e.isTrusted || fin) return; if (!abierto) { e.stopImmediatePropagation(); return; } dedo = 1; if (P[n].mantener) try { d.documentElement.setPointerCapture(e.pointerId); } catch (x) {} if (P[n].modo == 'toca' && !P[n].desliza) limpia(); }, true);
     ['pointerup', 'pointercancel'].forEach(function (t) { d.addEventListener(t, function (e) { if (!e.isTrusted) return; var id = turno; setTimeout(function () { dedo = 0; if (id == turno && abierto && P[n].modo != 'pop') setTimeout(function () { if (id == turno && !dedo && abierto) dibuja(P[n]); }, P[n].varios && huec ? 500 : P[n].mantener ? 900 : 1500); }, 60); }, true); });
-    d.addEventListener('click', function (e) { if (!e.isTrusted || fin) return; if (soltar || !abierto) { e.stopImmediatePropagation(); e.preventDefault(); return; } if (e.target.closest('.out')) { e.stopImmediatePropagation(); return; } if (P[n].roba) { e.stopImmediatePropagation(); e.preventDefault(); } tocado = 1; if (P[n].modo == 'toca' && !P[n].mantener && (!P[n].varios || e.target.closest('.cbt'))) cierra(null); }, true);
+    d.addEventListener('click', function (e) { if (!e.isTrusted || fin) return; if (soltar || !abierto) { e.stopImmediatePropagation(); e.preventDefault(); return; } if (e.target.closest('.out')) { e.stopImmediatePropagation(); return; } if (P[n].roba) { e.stopImmediatePropagation(); e.preventDefault(); } tocado = 1; if (P[n].pasa && !e.target.closest('.dbtn,.fiche,.x')) { var id = turno, u = esc().pos; setTimeout(function () { if (id == turno && esc().pos == u) pasa(); }, 60); } if (P[n].modo == 'toca' && !P[n].mantener && (!P[n].varios || e.target.closest('.cbt'))) cierra(null); }, true);
   }
   var soltar = 0; // tras mantener el dedo, el clic que queda al levantarlo no debe abrir «Descúbrelo»
 
   // ---- pasos
   function barra() {
-    var p = P[n]; pone('--c', CAP[p.c][1]); $('no').textContent = CAP[p.c][0]; $('ba').className = n == 0 ? 'nada' : p.modo == 'toca' || p.modo == 'libre' || !abierto ? 'juega' : p.modo == 'final' ? 'fin' : '';
+    var p = P[n]; pone('--c', CAP[p.c][1]); $('no').textContent = CAP[p.c][0]; $('ba').className = n == 0 ? 'nada' : !abierto || !p.pasa && (p.modo == 'toca' || p.modo == 'libre') ? 'juega' : p.modo == 'final' ? 'fin' : '';
     $('si').textContent = p.b || 'Siguiente';
     [].forEach.call($('se').children, function (b, i) { var L = P.map(function (_, j) { return j; }).filter(function (j) { return P[j].c == i && j <= FIN; }), k = L.filter(function (j) { return j <= n; }).length; b.firstChild.style.width = k / L.length * 100 + '%'; });
   }
@@ -220,7 +221,7 @@
   }
   function salta() { ir(n >= REG ? FIN - 1 : SIN); }
   function acaba() { if (window.DEMO_FIN) return window.DEMO_FIN();  fin = true; turno++; limpia(); $('gb').innerHTML = ''; $('ba').className = 'fin'; $('si').textContent = 'Ver la demo otra vez'; }
-  function sigue() { if (fin) { D.nuevo(); va('home'); return ir(0); } if (!abierto) return; var m = P[n].modo; if (m == 'final') return acaba(); if (m == 'hoja') { var x = q('.fiche .x'); return x && x.click(); } if (m == 'info' || m == 'pop' && n) ir(n + 1); }
+  function sigue() { if (fin) { D.nuevo(); va('home'); return ir(0); } if (!abierto) return; if (P[n].pasa) return pasa(); var m = P[n].modo; if (m == 'final') return acaba(); if (m == 'hoja') { var x = q('.fiche .x'); return x && x.click(); } if (m == 'info' || m == 'pop' && n) ir(n + 1); }
   var ba = document.createElement('nav'); ba.id = 'ba'; ba.innerHTML = '<button id="sa">Saltar</button><div id="ce"><div id="no"></div><div id="se">' + CAP.map(function (c) { return '<i style="--k:' + c[1] + '"><b></b></i>'; }).join('') + '</div></div><button id="si">Siguiente</button>'; tel.after(ba);
   $('sa').onclick = salta; $('si').onclick = sigue;
   $('gb').addEventListener('click', sigue);
