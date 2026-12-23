@@ -46,7 +46,7 @@
     { c: 0, modo: 'toca', pasa: 1, ya: 3200, si: carta(4), en: mazo(), y: 't', claro: .5, t: function () { return '¡Te salió una ' + RZ[esp()] + '!'; }, d: function () { return esp() == 'UL' ? 'No hay carta más difícil de encontrar.' : 'De estas salen muy pocas.'; }, listo: function () { return esc().pos > 4; } },
     { c: 0, modo: 'toca', pasa: 1, ya: 900, si: carta(5), en: function () { return [q('.rc.top'), q('.rc.top .new')]; }, y: 't', t: 'Esta ya te había salido', d: 'Te da M, tus puntos para el Mercado. Toca la carta para seguir.', listo: function () { return esc().phase == 'sum'; } },
     { c: 0, modo: 'info', ya: 1300, si: function () { return q('.g5n'); }, en: function () { return [q('.g5n')]; }, t: 'Te llevas 5 cartas nuevas', d: 'Todas van a tu álbum.' },
-    { c: 0, modo: 'pop', x: 'rar', t: 'Hay 7 tipos de cartas', d: 'De la más fácil a la más difícil de encontrar. Las cuatro de abajo son un secreto: las irás descubriendo al abrir sobres.', sale: function () { var s = q('.sum'); s && s.click(); } },
+    { c: 0, modo: 'pop', x: 'rar', t: 'Hay 7 tipos de cartas', d: 'De la más fácil a la más difícil de encontrar. Algunas todavía no se dejan ver…', sale: function () { var s = q('.sum'); s && s.click(); } },
 
     { c: 1, modo: 'toca', ya: 900, si: function () { return en('r-album') && q('.nx .bt', /siguiente/i); }, en: function () { return [q('.nx .bt')]; }, t: 'Vamos a guardarlas', d: 'Cada carta tiene su lugar en el álbum. Toca «Siguiente» y mira a dónde se va esta.', listo: toco },
     { c: 1, modo: 'libre', si: guarda(2), en: function () { return [q('.nx .bt')]; }, listo: toco },
