@@ -60,3 +60,38 @@ body #tel{height:calc(100svh - var(--barra) - env(safe-area-inset-bottom))}
 @media(prefers-reduced-motion:reduce){#g *{animation-duration:.01s!important;animation-delay:0s!important}.onda{display:none}}
 .eme svg{width:76px;filter:drop-shadow(0 0 22px rgba(47,229,143,.45))}
 .rar .q{filter:blur(3.6px)}
+/* confirmación de «Saltar» */
+#gd:not(:empty){position:absolute;inset:0;z-index:3;pointer-events:auto;background:rgba(18,15,14,.86);animation:vela .25s both}
+@keyframes vela{from{opacity:0}}
+.p-duda .t{padding:26px 22px 22px}#gd button:focus:not(:focus-visible){outline:0}
+.duda #ba>*{visibility:hidden!important}
+/* computadora (body.pc, motor/pc-real.js): la guía cubre la ventana y la barra va abajo, a todo lo ancho */
+body.pc{--barra:64px}
+body.pc #tel{bottom:var(--barra)!important}
+body.pc #pcs{bottom:var(--barra)}
+body.pc #pcs .ft{display:none}
+body.pc>#g{position:fixed;bottom:var(--barra);z-index:80;font-family:Rubik,system-ui,sans-serif}
+body.pc #ba{position:fixed;left:0;right:0;bottom:0;z-index:81;max-width:none;padding:0 28px;gap:28px;background:#1B1817;border-top:1px solid #332c29;box-sizing:border-box}
+body.pc #ce{max-width:560px;margin:0 auto}
+body.pc #sa,body.pc #si{min-width:130px}body.pc #sa{text-align:left}
+body.pc #ba.fin #si{min-width:220px}
+body.pc .tx{left:0;right:auto;width:400px}
+body.pc .tx::before{inset:-44px -64px}
+body.pc .alto{width:640px}body.pc .alto::before{inset:-14px -40px -10px}
+body.pc #g h1{font-size:30px}body.pc #g p{font-size:18px}
+body.pc #g .alto h1{font-size:26px}body.pc #g .alto p{font-size:17px}
+body.pc .pop{width:440px}body.pc .pop .t{padding:24px 34px 32px}
+body.pc #g .pop h1{font-size:28px}body.pc #g .pop p{font-size:17px}body.pc #g .pop .no{font-size:14.5px}
+body.pc .pop.p-hola{width:560px}
+body.pc .p-hola .aba{height:270px;margin-top:24px}
+body.pc .p-hola .aba img{width:158px;margin-left:-79px;border-radius:13px}
+body.pc .p-hola .aba img:nth-child(1){--x:-160px;--y:20px}body.pc .p-hola .aba img:nth-child(3){--x:160px;--y:20px}
+body.pc .p-hola .bo{grid-template-columns:1fr 1fr}
+body.pc .pop.p-rar{width:min(1040px,calc(100% - 60px))}
+body.pc .rar{flex-wrap:nowrap;gap:16px;padding:34px 34px 0}
+body.pc .rar hr{display:none}body.pc .rar figure{width:auto;flex:1}
+body.pc .rar span{border-radius:8px}body.pc .rar figcaption{font-size:14px;margin-top:10px}
+body.pc .pop.p-reglas{width:720px}
+body.pc .rg{grid-template-columns:1fr 1fr;gap:20px 30px;margin-top:24px}body.pc .rg li{font-size:16px}body.pc .rg b{font-size:17px}
+body.pc .caja{background:#2A2421;border-radius:22px;padding:20px 24px 22px;box-sizing:border-box;box-shadow:0 14px 40px rgba(0,0,0,.45)}body.pc .caja::before{display:none}
+body.pc .bo button:hover,body.pc #si:hover{filter:brightness(1.08)}
