@@ -36,7 +36,9 @@ html,body{margin:0;height:100%;background:#1B1817;overflow:hidden;font-family:Ru
   var C = window.MX_CONFIG || {}, R = window.SBREAL = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey), CIERRE = null;
   var carga = document.getElementById('carga');
   function app() { location.replace('app.html'); }
-  window.DEMO_CIERRA = function (demo) { if (!CIERRE) CIERRE = R.rpc('demo_cerrar', { hecha: !!demo }).catch(function () {}); return CIERRE; };
+  // R.rpc() no es una promesa completa (tiene then, pero no catch): se envuelve en una. Si falla, se intenta una vez más.
+  function cierra(demo, otra) { return Promise.resolve(R.rpc('demo_cerrar', { hecha: !!demo })).then(function (r) { if (r && r.error && !otra) return cierra(demo, true); }, function () { if (!otra) return cierra(demo, true); }); }
+  window.DEMO_CIERRA = function (demo) { if (!CIERRE) CIERRE = cierra(demo); return CIERRE; };
   window.DEMO_FIN = function () { carga.textContent = 'Preparando tu partida…'; carga.classList.remove('fuera'); carga.style.zIndex = 99;
     (CIERRE || window.DEMO_CIERRA(true)).then(app, app); };
   function js(src, mod) { return new Promise(function (ok) { var e = document.createElement('script'); if (mod) e.type = 'module'; e.src = src; e.onload = e.onerror = ok; document.body.appendChild(e); }); }

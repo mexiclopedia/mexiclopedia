@@ -3,7 +3,7 @@
 (function () {
   var $ = function (i) { return document.getElementById(i); }, D = window.DEMO, tel = $('tel');
   var PC = document.body.classList.contains('pc'); // computadora (motor/pc-real.js): la guía cubre toda la ventana, menú y encabezado incluidos
-  var CAP = [['Sobres', '#FFC629'], ['Álbum', '#3CCBF2'], ['Inicio', '#C09BFF'], ['Temas', '#FF7DB8'], ['Retos', '#FF8148'], ['Amigos', '#5AA8FF'], ['Mercado', '#2FE58F'], ['Códigos', '#FFC629'], ['Reglas', '#FF7DB8']];
+  var CAP = [['Sobres', '#FFC629'], ['Álbum', '#3CCBF2'], ['Inicio', '#C09BFF'], ['Temas', '#FF7DB8'], ['Retos', '#FF8148'], ['Amigos', '#5AA8FF'], ['Mercado', '#2FE58F'], ['Reglas', '#FF7DB8']];
   var RZ = { C: 'Común', R: 'Rara', UR: 'Ultra Rara', M: 'Mística', L: 'Legendaria', UL: 'Ultra Legendaria' };
 
   // ---- acceso a la pantalla abierta del juego
@@ -100,13 +100,10 @@
     { c: 6, modo: 'toca', ya: 300, si: function () { return q('.mk-sh #ok'); }, en: function () { return [q('.mk-sh #ok'), q('.mk-sh')]; }, y: 'a', t: 'Confirma tu compra', d: 'El precio se queda fijo un minuto, así que tienes tiempo de pensarlo.', listo: function () { vence(); return D.compro(); } },
     { c: 6, modo: 'info', ya: 2600, si: function () { return q('.bd1', /avance/i); }, en: function () { return [q('.bd1')]; }, t: 'Ya tienes el 20 % de la carta', d: 'Cuando llegues al 100 %, te quedas con la carta. Si hoy no llegas, no pierdes nada: tu avance se guarda para la carta de mañana.' },
 
-    { c: 7, modo: 'toca', si: function () { return tab(/Menú/); }, en: function () { return [tab(/Menú/)]; }, t: 'Una última cosa: los códigos', d: 'También están en el menú.', listo: function () { return q('.shm [data-go=codigos],.drw .cdx'); }, pc: { salta: function () { return true; } } },
-    { c: 7, modo: 'toca', ya: 450, si: function () { return q('.shm [data-go=codigos],.drw .cdx'); }, en: function () { return [q('.shm [data-go=codigos],.drw .cdx')]; }, t: 'Entra a «Canjear código»', d: '', listo: function () { return en('r-codigos'); }, pc: { en: function () { return [men('codigos')]; }, si: null, t: 'Una última cosa: los códigos', d: 'Haz clic en «Canjear código», en el menú.' } },
-    { c: 7, modo: 'info', ya: 500, si: function () { return q('#code'); }, en: function () { return [q('#code')]; }, t: '¿Tienes un código? Escríbelo aquí', d: 'Te puede dar cartas, sobres o ámbar. Los vas a encontrar en museos, en lugares y con tus creadores favoritos.' },
 
-    { c: 8, modo: 'pop', x: 'reglas', entra: function () { D.termina(true); va('home'); }, t: 'Para que no se te olvide', d: '' },
-    { c: 8, modo: 'final', ya: 300, si: inicio, en: function () { return [q('.grp .pp'), qq('.grp .cv')[0]]; }, y: 'b', t: 'Tienes 5 sobres por abrir', d: 'Te regalamos 3 y con tus 40 de ámbar abres otros 2. ¡Que te salgan buenas cartas!', b: 'Empezar a jugar', pc: { en: function () { return [sup('#pcres'), sup('#pch [data-t]')]; } } },
-    { c: 8, modo: 'final', entra: function () { D.termina(false); va('home'); }, ya: 700, si: function () { return inicio() && D.st.reserve == 3; }, en: function () { return [q('.grp .pp'), tab(/Retos/)]; }, t: 'Tienes 3 sobres por abrir', d: 'Son un regalo de bienvenida. Y si juegas el Reto del día, puedes ganar ámbar para abrir otros 2.', b: 'Empezar a jugar', pc: { en: function () { return [sup('#pcres'), men('retos')]; } } }
+    { c: 7, modo: 'pop', x: 'reglas', entra: function () { D.termina(true); va('home'); }, t: 'Para que no se te olvide', d: '' },
+    { c: 7, modo: 'final', ya: 300, si: inicio, en: function () { return [q('.grp .pp'), qq('.grp .cv')[0]]; }, y: 'b', t: 'Tienes 5 sobres por abrir', d: 'Te regalamos 3 y con tus 40 de ámbar abres otros 2. ¡Que te salgan buenas cartas!', b: 'Empezar a jugar', pc: { en: function () { return [sup('#pcres'), sup('#pch [data-t]')]; } } },
+    { c: 7, modo: 'final', entra: function () { D.termina(false); va('home'); }, ya: 700, si: function () { return inicio() && D.st.reserve == 3; }, en: function () { return [q('.grp .pp'), tab(/Retos/)]; }, t: 'Tienes 3 sobres por abrir', d: 'Son un regalo de bienvenida. Y si juegas el Reto del día, puedes ganar ámbar para abrir otros 2.', b: 'Empezar a jugar', pc: { en: function () { return [sup('#pcres'), men('retos')]; } } }
   ];
   if (PC) P.forEach(function (p) { for (var k in p.pc) p[k] = p.pc[k]; });
   function tema() { var t = lleno().tema; return qq('.pcab .tc').filter(function (e) { return e.querySelector('b').textContent.trim() == t; })[0]; }
@@ -243,7 +240,8 @@
     if (P[n].sale && i == n + 1) P[n].sale();
     n = i; while (P[n].salta && P[n].salta()) n++;
     var p = P[n], id = ++turno, t0 = Date.now(), ant = '', est = 0; tocado = 0; leia = false; abierto = false; fin = false; limpia(); cierra(null);
-    if (p.entra) p.entra(); if (p.va) va(p.va); barra();
+    if (p.entra) try { p.entra(); } catch (x) { console.error('demo', x); } // una falla del servidor nunca debe dejar atorada la demo
+    if (p.va) va(p.va); barra();
     (function espera() {
       if (id != turno) return;
       if (duda) return setTimeout(espera, 120);
