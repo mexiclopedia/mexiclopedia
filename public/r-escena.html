@@ -150,7 +150,7 @@
 @keyframes shake{0%,100%{transform:none}20%{transform:translate(-5px,2px) rotate(-1.5deg)}40%{transform:translate(5px,-2px) rotate(1.5deg)}60%{transform:translate(-4px,1px) rotate(-1deg)}80%{transform:translate(3px,0) rotate(.6deg)}}
 #R .rc.boom .cd{animation:boom .9s cubic-bezier(.2,1.4,.4,1)}
 @keyframes boom{0%{transform:scale(.82)}55%{transform:scale(1.12)}100%{transform:scale(1)}}
-#R .rc.pulse .cd{animation:pulse .5s ease-out}
+#R .rc.pulse .cd{animation:pulse .5s ease-out}#R .fr.plzon{box-shadow:0 0 0 1.5px #ff8fc4,0 0 18px 3px rgba(255,40,150,.75)}#R .plz{position:absolute;inset:0;width:100%;height:100%;z-index:3}
 @keyframes pulse{0%{transform:scale(.94)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
 #R .new.rp{background:#000;color:#3DF5A0;border:1.5px solid #3DF5A0;box-shadow:0 0 14px rgba(61,245,160,.55),inset 0 0 8px rgba(61,245,160,.18),0 3px 8px rgba(0,0,0,.5);text-shadow:0 0 6px rgba(61,245,160,.7);font-size:15px;letter-spacing:0;font-variant-numeric:tabular-nums;padding:4px 10px;border-radius:8px;display:inline-flex;align-items:center;gap:4px}#R .new.rp svg{width:15px;height:15px;filter:drop-shadow(0 0 4px rgba(61,245,160,.7))}#R .new.rp{left:auto;right:-5%;top:-2%;border-radius:3px;transform:translateZ(12px) translateX(36px);opacity:0}#R .rc.top .new.rp{animation:rpin .45s .3s cubic-bezier(.2,1.4,.4,1) forwards}@keyframes rpin{to{transform:translateZ(12px) translateX(0);opacity:1}}/*RPPOS*/.sm1 .smr{display:block;margin-top:4px;font-size:12px;font-weight:700;color:#3DF5A0}#R .new{position:absolute;top:-2.5%;left:-5%;z-index:30;transform:translateZ(12px) rotate(-8deg) scale(0);background:#E4007C;color:#fff;font-weight:800;font-size:11px;letter-spacing:.08em;padding:5px 9px;border-radius:99px;box-shadow:0 3px 8px rgba(0,0,0,.4);opacity:0;pointer-events:none}
 #R .rc.top .new{animation:pop .45s .3s cubic-bezier(.3,1.6,.5,1) forwards}
@@ -735,8 +735,8 @@ function zUp(i){return -(i-pos)*GAP}
 function place(c,i){c.el.style.transform='translateZ('+zUp(i)+'px) rotateZ('+c.rot+'deg)'}
 function RVX(c,i){var v=[1,2,3,4,6,14,28][c.r]||1;if(window._MC===undefined){var m=(location.hash.match(/-mc(\d+)/)||[])[1];window._MC=m===undefined?1e9:+m}var g=Math.min(v,window._MC);window._MC-=g;c._v=g;c._cap=g<v;if(CARDS[i])CARDS[i]._v=g;return g}/*RSALDO*/function build(){window._MC=undefined;DK.innerHTML='';var _ow=((location.hash.match(/-ow([A-Za-z0-9_~]*)/)||[])[1]||'').split('~').reduce(function(o,k){if(k)o[k.replace(/_/g,'-')]=1;return o},{}),_sl={};CARDS.forEach(function(c){if(_ow[c[0]]||_sl[c[0]])c[3]=0;_sl[c[0]]=1});deck=CARDS.map(function(a,i){return {img:a[0],r:a[1],ln:a[2],n:a[3],f:a[4],rot:i?rnd(-1.4,1.4):0}});
  deck.forEach(function(c,i){var e=document.createElement('div');e.className='rc';e.dataset.r=c.r;
-  e.innerHTML='<div class="cd" style="transform:rotateY(180deg)"><div class="fc fr"><img src="cartas/'+c.img+'.webp" alt=""><div class="gl"></div>'+(c.r>=5?'<div class="veil"></div>':'')+'</div><div class="fc bk">'+'<img src="'+BACK+'" alt="">'+(i==CARDS.length-1?'<div class="lit">'+rv('top',1)+'</div>':'')+'</div></div>'+(c.n?'<span class="new">NUEVA</span>':'<span class="new rp">+'+RVX(c,i)+' <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="overflow:visible;vertical-align:-2px"><path stroke-width="2.7" stroke-linejoin="miter" stroke-linecap="square" d="M6 19V5.6l6 7.6 6-7.6V19"/><path stroke-width="1.5" stroke-linecap="round" d="M3.4 12.2h17.2M3.4 15.4h17.2"/></svg>'+(c._cap?'<small style="font-size:10px;margin-left:3px">tope del día</small>':'')+'</span>'/*SIGNOM*/);
-  if(c.r>=5)e.classList.add('veiled');c.el=e;DK.appendChild(e);if(window.P10&&i>=6&&i!=CARDS.length-1)e.style.display='none';e.style.transform='translateZ('+(i*GAP)+'px) rotateZ('+(-c.rot)+'deg)'});
+  e.innerHTML='<div class="cd" style="transform:rotateY(180deg)"><div class="fc fr'+(c.r==3?' plzon':'')+'"><img src="cartas/'+c.img+'.webp" alt=""><div class="gl"></div>'+(c.r>=5?'<div class="veil"></div>':'')+(c.r==3?'<canvas class="plz" width="96" height="134"></canvas>':'')+'</div><div class="fc bk">'+'<img src="'+BACK+'" alt="">'+(i==CARDS.length-1?'<div class="lit">'+rv('top',1)+'</div>':'')+'</div></div>'+(c.n?'<span class="new">NUEVA</span>':'<span class="new rp">+'+RVX(c,i)+' <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="overflow:visible;vertical-align:-2px"><path stroke-width="2.7" stroke-linejoin="miter" stroke-linecap="square" d="M6 19V5.6l6 7.6 6-7.6V19"/><path stroke-width="1.5" stroke-linecap="round" d="M3.4 12.2h17.2M3.4 15.4h17.2"/></svg>'+(c._cap?'<small style="font-size:10px;margin-left:3px">tope del día</small>':'')+'</span>'/*SIGNOM*/);
+  if(c.r>=5)e.classList.add('veiled');c.el=e;DK.appendChild(e);if(c.r==3){var _pz=e.querySelector('.plz');if(_pz)plzDraw(_pz,Math.random()*5,0)}if(window.P10&&i>=6&&i!=CARDS.length-1)e.style.display='none';e.style.transform='translateZ('+(i*GAP)+'px) rotateZ('+(-c.rot)+'deg)'});
  DK.style.transform='none';}
 function info(){var c=deck[pos];if(!c)return;var veiled=c.el.classList.contains('veiled');meta.classList.toggle('vl',veiled);R.querySelector('.cnt').textContent=(pos+1)+' / '+deck.length;
  var rr=R.querySelector('.rr');var _tp=/^Temporada/.test(c.ln||'');var _sd=/-c6/.test(location.hash)&&pos%6==5;rr.textContent=veiled?(c.r==5?'Algo muy especial…':'Una obra única…'):_sd?'Carta de saldo · '+RAR[c.r]:_tp?'Edición especial':RAR[c.r];rr.style.color=_sd?'#3DF5A0':_tp?'#C59BE6':RCOL[c.r];
@@ -790,11 +790,46 @@ var CFG={2:{col:['#ffd56b','#e9b524'],rays:'repeating-conic-gradient(from 0deg,r
  4:{col:['#f2f2f2','#c9ccd1','#ffffff'],rays:'repeating-conic-gradient(from 0deg,rgba(235,238,242,.5) 0 3deg,transparent 3deg 11deg)',fl:.6,n:60,rd:2.8}};
 function fire(c,L){var cfg=CFG[L];rays.style.background=cfg.rays;rays.style.setProperty('--rd',cfg.rd+'s');rays.classList.remove('on');void rays.offsetWidth;rays.classList.add('on');
  flash.animate([{opacity:cfg.fl},{opacity:0}],{duration:600,easing:'ease-out'});c.el.classList.remove('boom','pulse');void c.el.offsetWidth;c.el.classList.add(L>=4?'boom':'pulse');burst(cfg.col,cfg.n,L)}
-function reveal(){var c=deck[pos];if(!c)return;var L=c.r;if(window.MXHAP&&L>=3)MXHAP(L>=5?'ul':L==4?'l':'m');setMat(L>=3?L:0);ulOff();
+function reveal(){var c=deck[pos];if(!c)return;var L=c.r;if(window.MXHAP&&L>=4)MXHAP(L>=5?'ul':'l');setMat(L>=3?L:0);ulOff();
  if(L<2){c.el.classList.remove('pulse');void c.el.offsetWidth;c.el.classList.add('pulse');return}
- if(L==2||L==3){fire(c,L);return}
+ if(L==2){fire(c,L);return}
+ if(L==3){mistPlasma(c);return}
  if(L==4){busy=true;c.el.classList.add('shake');setTimeout(function(){c.el.classList.remove('shake');fire(c,4);busy=false},500);return}
  holdUltra(c,L==6)}
+/* Mística (Luis 23/12, maqueta validada): plasma rosa neón en ondas que suben tapa la carta; la carta tiembla de emoción cada vez más, se contiene, el plasma se enciende desde el centro y estalla: destello, chispas, dos ondas de neón, halo y brillo */
+function plzDraw(cv,t,heat){var GW=cv.width,GH=cv.height,g=cv.getContext('2d'),im=cv._im||(cv._im=g.createImageData(GW,GH)),d=im.data,tt=t*(1+heat*1.5);
+ for(var y=0;y<GH;y++)for(var x=0;x<GW;x++){var u=x/GW*4.2,v=y/GH*5.6,w=Math.sin(u*1.3+tt*.9)*.55+Math.sin(u*2.7-tt*1.4)*.25;
+  var q=Math.sin(v*2.2+tt*3.2+w*2.2)*1.6+Math.sin(v*1.1+tt*2.1-u*.6)*1.1+Math.sin(v*3.6+tt*4.4+w*3)*.6+Math.sin(u*.9-tt*.5)*.4;q=Math.max(0,Math.min(1,q/4*.9+.5));
+  var q2=q*q*(3-2*q),r=110+q2*145,G=q2*q2*90,B=55+q2*90,hot=Math.pow(q,7);G+=hot*150;B+=hot*90;
+  if(heat>0){var dx=x/GW-.5,dy=y/GH-.45,core=Math.exp(-(dx*dx+dy*dy)*(14-heat*11)),h=Math.min(1,Math.pow(heat,1.2)*.55+core*heat*1.1);r+=(255-r)*h;G+=(225-G)*h;B+=(240-B)*h}
+  var k=(y*GW+x)*4;d[k]=r;d[k+1]=Math.min(255,G);d[k+2]=Math.min(255,B);d[k+3]=255}
+ g.putImageData(im,0,0)}
+function mistPlasma(c){busy=true;var cd=c.el.querySelector('.cd'),fr=c.el.querySelector('.fr'),pz=c.el.querySelector('.plz');if(!pz){fire(c,3);busy=false;return}
+ var M3=M[3];if(M3){M3.style.filter='brightness(.5) saturate(.9)';M3.classList.add('on')}
+ var t0=performance.now(),open=false,tOpen=0,heat=0,cd0=cd.style.transform;
+ (function step(){if(deck[pos]!==c&&!open){return}var t=(performance.now()-t0)/1000;
+  if(t>2.05&&!open)heat=Math.min(1,(t-2.05)/.38);if(!open)plzDraw(pz,t,heat);
+  var ty=0,rz=0,ry=0,sc=1,tx=0;
+  if(t<2.05){var k=Math.min(1,t/1.8),amp=.35+k*k*2.6,f=t*60;tx=(Math.sin(f*1.7)+Math.sin(f*2.9))*.5*amp*1.4;ty=(Math.sin(f*2.3)*.5+Math.sin(f*1.3)*.5)*amp*.9;rz=Math.sin(f*2.1)*amp*.55;sc=1+k*.05}
+  else if(!open){var u=Math.min(1,(t-2.05)/.38),f2=t*90;sc=1.05-.12*u*u;tx=Math.sin(f2*2.3)*.6*u;rz=Math.sin(f2*1.9)*.3*u;ty=-2*u}
+  else{var u2=t-tOpen;ry=Math.sin(u2*1.4)*3*Math.min(1,u2);rz=Math.sin(u2*1.1)*.8;ty=Math.sin(u2*1.9)*1.5;sc=1+.2*Math.exp(-u2*3.4)*Math.cos(u2*9)}
+  cd.style.transform=(cd0||'')+' translate('+tx+'px,'+ty+'px) rotateY('+ry+'deg) rotateZ('+rz+'deg) scale('+sc+')';
+  if(open&&t-tOpen>2.4){cd.style.transform=cd0;return}
+  requestAnimationFrame(step)})();
+ setTimeout(function(){if(deck[pos]!==c)return;open=true;tOpen=(performance.now()-t0)/1000;pz.remove();fr.classList.remove('plzon');if(window.MXHAP)MXHAP('m');
+  if(M3)M3.style.filter='';var cfg=CFG[3];rays.style.background=cfg.rays;rays.style.setProperty('--rd','3.2s');rays.classList.remove('on');void rays.offsetWidth;rays.classList.add('on');
+  flash.animate([{opacity:.95},{opacity:0}],{duration:900,easing:'cubic-bezier(.2,.8,.3,1)'});
+  var im=fr.querySelector('img');if(im)im.animate([{filter:'brightness(2.4) saturate(1.4)'},{filter:'brightness(1)'}],{duration:1000,easing:'ease-out'});
+  var o=cen(),w=o[2],rb=R.getBoundingClientRect(),bx=w.left-rb.left,by=w.top-rb.top;
+  [0,160].forEach(function(dl,n){var rg=document.createElement('div');rg.style.cssText='position:absolute;left:'+bx+'px;top:'+by+'px;width:'+w.width+'px;height:'+w.height+'px;border-radius:6%;box-shadow:0 0 0 '+(3-n)+'px #ffb3d6,0 0 30px 8px rgba(255,40,150,.85);pointer-events:none;z-index:30';R.appendChild(rg);
+   rg.animate([{transform:'scale(1)',opacity:1},{transform:'scale('+(1.7+n*.4)+')',opacity:0}],{duration:900+n*200,delay:dl,easing:'cubic-bezier(.1,.7,.3,1)',fill:'both'}).onfinish=function(){rg.remove()}});
+  var mt=R.querySelector('.mats'),ha=document.createElement('div');ha.style.cssText='position:absolute;left:'+o[0]+'px;top:'+o[1]+'px;width:'+(R.clientWidth*1.5)+'px;height:'+(R.clientWidth*1.5)+'px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,60,160,.5),rgba(255,180,220,.12) 35%,transparent 60%);pointer-events:none';
+  if(mt&&mt.nextSibling)R.insertBefore(ha,mt.nextSibling);else R.appendChild(ha);
+  ha.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.4)'},{opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:.25},{opacity:0,transform:'translate(-50%,-50%) scale(1.05)'}],{duration:3200,fill:'forwards'}).onfinish=function(){ha.remove()};
+  sizeFx();var C=['#ff3fa4','#ff8fc4','#ffd1e6','#ffffff','#F5C400'];for(var n=0;n<60;n++)parts.push({x:bx+Math.random()*w.width,y:by+w.height*(.2+Math.random()*.8),vx:(Math.random()-.5)*2.2,vy:-3-Math.random()*6,s:2+Math.random()*4,life:1,dec:.012+Math.random()*.012,c:C[n%5],rot:Math.random()*3});
+  burst(cfg.col,30,3);if(!raf)loop();
+  setTimeout(function(){var sw=document.createElement('div');sw.style.cssText='position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(255,240,248,.9) 50%,transparent 70%) -150% 0/200% 100% no-repeat';fr.appendChild(sw);sw.animate([{backgroundPosition:'-150% 0'},{backgroundPosition:'250% 0'}],{duration:850,fill:'forwards'}).onfinish=function(){sw.remove()}},350);
+  setTimeout(function(){busy=false},700)},2450)}
 function ring1(p){return '<svg viewBox="0 0 62 62"><circle cx="31" cy="31" r="27" fill="#2a2523" stroke="#3a3431" stroke-width="5"/><circle cx="31" cy="31" r="27" fill="none" stroke="#E4007C" stroke-width="5" stroke-linecap="round" stroke-dasharray="169.6" stroke-dashoffset="'+(169.6*(1-p))+'" transform="rotate(-90 31 31)"/><circle cx="31" cy="31" r="11" fill="#F2EEE7"/></svg>'}
 /* Ultra Legendaria y Full art: velo de luz que se carga manteniendo presionado, y luego su momento (validado 04/12; Full art en oro con flores xóchitl) */
 function holdUltra(c,fa){busy=true;blk.classList.add('on');if(fa)blk.classList.add('gold');var Mt=M[fa?6:5];if(Mt)Mt.style.clipPath='circle(0% at 50% 44%)';aura.classList.toggle('gold',!!fa);ring.classList.toggle('gold',!!fa);
