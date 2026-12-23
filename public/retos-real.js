@@ -3,6 +3,8 @@
 (function () {
   var SB = null; try { SB = parent.MXSB; } catch (e) {}
   if (!SB) return;
+  // créditos de las fotos de Wikimedia Commons (preguntas sin carta): { 'fi/q/xxx.jpg': 'Autor · Licencia · Wikimedia Commons' }
+  fetch('fi/q/cred.json').then(function (r) { return r.json(); }).then(function (j) { window.QCRED = j; }).catch(function () {});
   var started = /-rd[ox]/.test(location.hash);
   function rpc(n, a) { return SB.rpc(n, a || {}).then(function (r) { if (r.error) throw new Error(r.error.message); return r.data; }); }
   function uni(u) { var x = (window.UNIS || []).filter(function (z) { return z[0] == u; })[0]; return x || [u, '#5E7D4C', 2]; }

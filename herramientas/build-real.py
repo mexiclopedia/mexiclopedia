@@ -115,6 +115,8 @@ PATCH = {
     ("send('cd:pend:pSx10');toast('Pack de 10 guardado en «Por abrir»')", "toast('Tus 10 sobres ya están en tu reserva')"),
   ],
   'retos-app.html': [
+    # Fotos de Wikimedia Commons para preguntas sin carta (Luis 23/12): crédito del autor y licencia sobre la foto
+    ("background-size:cover;background-repeat:no-repeat\"></div></div>'}", "background-size:cover;background-repeat:no-repeat\"></div>'+(window.QCRED&&QCRED[im.bg]?'<div style=\"position:absolute;right:12px;bottom:9px;max-width:78%;font:500 9px/1.25 system-ui,sans-serif;color:#fff;opacity:.85;text-shadow:0 1px 3px rgba(0,0,0,.8);text-align:right\">Foto: '+QCRED[im.bg]+'</div>':'')+'</div>'}"),
     # «Confían en ti» en pantallas bajas (iPhone con barras de Safari): la tarjeta tapaba «JUGAR POR LOS DOS» (Luis 22/12)
     ('var ug=ph.querySelector(".ug");', 'var rc=ph.querySelector(".rcE"),ta=ph.querySelector(".tmA");if(rc&&cb){var cv=ph.querySelector(".cv");[rc,cv].forEach(function(e){if(e){e.style.translate="";e.style.scale=""}});var lim=Math.min(cb.getBoundingClientRect().top,ta?ta.getBoundingClientRect().top:1e4),rr=rc.getBoundingClientRect(),d3=rr.bottom+10-lim;if(d3>0){var u3=Math.min(d3,Math.max(0,rr.top-(cv?cv.getBoundingClientRect().top+40:130))),q3=d3-u3,s3=Math.max(.72,(rr.height-q3)/rr.height);rc.style.transformOrigin="50% 0";rc.style.translate="0 "+(-u3)+"px";rc.style.scale=String(s3);if(cv){cv.style.transformOrigin="50% 0";cv.style.translate="0 "+(-u3*.5)+"px";cv.style.scale=String(Math.max(.6,1-u3/300))}}}var ug=ph.querySelector(".ug");'),
     ('<script src="bo-real.js"></script>', '<script src="bo-real.js"></script><script src="fotos-pos.js"></script>'),
@@ -124,7 +126,7 @@ PATCH = {
     ("/*RETADO*/var f=FN,u=UA;setTimeout(function(){notify(f,u)},3500)}", "}"),
     ("if(V=='amL'){if(c('.shr span')){toast(c('.shr span').textContent=='Copiar enlace'?'Enlace copiado':'Se abriría '+c('.shr span').textContent);FN='tu amigo';setTimeout(function(){T('sheetout');amS('tu amigo')},900);return}",
      "if(V=='amL'){if(c('.shr span')){var _sl=c('.shr span').textContent;if(window.__rcl)return;window.__rcl=1;RCL(UA,_sl,function(ok,msg){window.__rcl=0;if(msg)toast(msg);if(!ok)return;FN='tu amigo';setTimeout(function(){T('sheetout');amS('tu amigo')},700)});return}"),
-    ("if(V=='amU'){var u=c('.ut');if(u){", "if(V=='amU'){var u=c('.ut');if(u&&['Naturaleza','Patrimonio y cultura','Sabores y hogar','Historia'].indexOf(u.textContent.trim())<0){toast('Todavía no hay preguntas con foto de '+u.textContent.trim());return}if(u){"),
+    ("if(V=='amU'){var u=c('.ut');if(u){", "if(V=='amU'){var u=c('.ut');if(u&&['Naturaleza','Patrimonio y cultura','Sabores y hogar','Historia','Arte','Oficios','Genio mexicano'].indexOf(u.textContent.trim())<0){toast('Todavía no hay preguntas con foto de '+u.textContent.trim());return}if(u){"),
     ("if(/-fr/.test(H)){render(SCR.amR,'fr');var _cl=app.querySelector('.tmA b');}", "if(/-fr/.test(H)){render(SCR.amR,'fr');var _cl=app.querySelector('.tmA b');if(window.RCFR)RCFR(app);}"),
     ("'Perderás esta confianza de @luis y no ganarán ámbar.'", "'Perderás esta confianza de @'+(window.RCU||'tu amigo')+' y no ganarán ámbar.'"),
     ("'@luis confía en lo que sabes de '", "'@'+decodeURIComponent((location.hash.match(/-un([^-&]*)/)||[0,'jugador'])[1])+' confía en lo que sabes de '"),
