@@ -38,6 +38,10 @@ PATCH = {
                   "return {draw:sdraw,ring:RING,ready:function(){return RDY},get CW(){return CW},get CH(){return CH},fit:function(w,h){var a=w/h;if(!(a>0))return;if(a>360/780){CW=780*a;CH=780}else{CW=360;CH=360/a}PX.x=CW/2;PX.y=330*CH/780}}"),
                  ("pc.width=ENG.CW*dpr;pc.height=ENG.CH*dpr;",
                   "ENG.fit(RR.offsetWidth,RR.offsetHeight);pc.width=ENG.CW*dpr;pc.height=ENG.CH*dpr;"),
+                 # el marco cambia de ancho en computadora (columna ↔ ventana completa): los lienzos se ajustan en cada cuadro,
+                 # si no, el sobre y las partículas de la explosión salían aplastados o estirados (23/12); en la columna de computadora las orillas se difuminan para que no se corten de golpe
+                 (" function loop(ts){var dt=last", " try{if(parent.document.body.classList.contains('pc'))pc.style.webkitMaskImage=pc.style.maskImage='linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)'}catch(_){}\n var fw=RR.offsetWidth,fh=RR.offsetHeight;function refit(){var w=RR.offsetWidth,h=RR.offsetHeight;if(!w||!h||(w===fw&&h===fh))return;fw=w;fh=h;ENG.fit(w,h);pc.width=ENG.CW*dpr;pc.height=ENG.CH*dpr}\n function loop(ts){refit();var dt=last"),
+                 ("function loop(t){t=t||performance.now();", "function loop(t){var w0=cv.width/Math.min(2,devicePixelRatio||1);sizeFx();var dw=(R.clientWidth-w0)/2;if(Math.abs(dw)>1)parts.forEach(function(p){p.x+=dw});t=t||performance.now();"),
                  ("var tw=262/360*W,tcx", "var tw=262*Math.min(W/360,H/780),tcx"),
                  # computadora: los fondos y efectos de las cartas especiales llenan toda la ventana (Luis 22/12), dibujados a ese tamaño sin estirarse
                  ("s0=(262*.74*1.12*kx)/SW.offsetWidth", "s0=(262*.74*1.12*Math.min(kx,ky))/SW.offsetWidth"),
