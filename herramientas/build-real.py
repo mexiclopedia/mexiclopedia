@@ -151,6 +151,8 @@ PATCH = {
     ("var WK=[['M',2],['J',0],['V',0],['S',2],['D',1],['L',2]];", "var WK=[['M',2],['J',0],['V',0],['S',2],['D',1],['L',2]];(function(){var w=(location.hash.match(/-wk([012]{6})/)||[])[1]||'000000';WK.forEach(function(x,k){x[1]=+w.charAt(k)})})();DIA.forEach(function(q,k){q.v=[2,2,3,3,4,5,6,7,8][k]});"),
   ],
   'como-app.html': [
+    # ya no hay sorteo: al cierre, lo que no llega al 100 % pasa a mañana (regla actual del Mercado)
+    ("Al 100 % es tuya; si no, tu parte es tu probabilidad en el sorteo de las 19:00.", "Al llegar al 100 % es tuya. Si no llegas, a las 19:00 tu avance se guarda y pasa a mañana."),
     (" Los sobres gratis suman hasta 30 M al día.", ""),
     # catálogo real (lo escribe el shell en localStorage mxst: tot cartas activas, nu universos con cartas)
     ("México en <b>2,552 cartas</b> y <b>7 universos</b>,", "México en <b>'+MXN('tot')+' cartas</b> y <b>'+MXN('nu')+(MXN('nu')=='1'?' universo':' universos')+'</b>,"),
