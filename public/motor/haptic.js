@@ -14,10 +14,10 @@
       lab.click();
     } catch (e) {}
   }
-  var P = { open: [35], m: [60], l: [70, 50, 120], ul: [90, 60, 90, 60, 220] };
-  var T = { open: 1, m: 1, l: 2, ul: 3 };
+  var P = { hold: [30], open: [90, 40, 160], m: [60], l: [70, 50, 120], ul: [90, 60, 90, 60, 220] };
+  var T = { hold: 1, tk: 1, open: 2, m: 1, l: 2, ul: 3 };
   window.MXHAP = function (k) {
-    if (navigator.vibrate) { try { navigator.vibrate(P[k] || [30]); } catch (e) {} return; }
+    if (navigator.vibrate) { if (k === 'tk') return; try { navigator.vibrate(P[k] || [30]); } catch (e) {} return; }
     for (var n = 0; n < (T[k] || 1); n++) setTimeout(tick, n * 130);
   };
 })();

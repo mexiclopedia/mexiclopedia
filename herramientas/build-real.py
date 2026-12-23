@@ -13,6 +13,9 @@ PATCH = {
     # Vibración (Luis 23/12): al reventar el sobre y al revelar Mística (L=3), Legendaria (4) y UL (5)
     ('<script src="lib.js"></script>', '<script src="motor/haptic.js"></script><script src="lib.js"></script>'),
     ("function doBurst(){", "function doBurst(){if(window.MXHAP)MXHAP('open');"),
+    # mientras mantienes el sobre: en iPhone toques que se aceleran (Android ya vibra en el bucle)
+    ("rg.onpointerdown=function(ev){ev.preventDefault();holding=true;if(navigator.vibrate)navigator.vibrate(30)};", "rg.onpointerdown=function(ev){ev.preventDefault();holding=true;if(window.MXHAP)MXHAP('hold')};"),
+    ("if(holding&&navigator.vibrate&&ts-(window._vb||0)>200-140*T){window._vb=ts;navigator.vibrate(15+35*T)}", "if(holding&&ts-(window._vb||0)>(navigator.vibrate?200-140*T:380-260*T)){window._vb=ts;if(navigator.vibrate)navigator.vibrate(15+35*T);else if(window.MXHAP)MXHAP('tk')}"),
     ("function reveal(){var c=deck[pos];if(!c)return;var L=c.r;", "function reveal(){var c=deck[pos];if(!c)return;var L=c.r;if(window.MXHAP&&L>=3)MXHAP(L>=5?'ul':L==4?'l':'m');"),
     ("cfg.col,cfg.n,L);if(navigator.vibrate)navigator.vibrate(L*12)}", "cfg.col,cfg.n,L)}"),
     # demo de primera entrada: el resumen del sobre no avanza solo mientras la guía está activa

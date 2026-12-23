@@ -961,7 +961,7 @@ function fmtA(v){return v.toLocaleString('en-US')}
  var dpr=Math.min(2,Math.max(1.25,devicePixelRatio||1));ENG.fit(RR.offsetWidth,RR.offsetHeight);pc.width=ENG.CW*dpr;pc.height=ENG.CH*dpr;
  var T=0,holding=false,last=0,showPack=false,burst=false,flipped=false,auto=/g[ac]/.test(location.hash)&&location.hash.indexOf('gc')>=0,lastRing=-1;
  rg.innerHTML=ENG.ring(0);if(window.P10)hu.querySelector('.msg').textContent='Mantén para abrir los 10';
- rg.onpointerdown=function(ev){ev.preventDefault();holding=true;if(navigator.vibrate)navigator.vibrate(30)};window.addEventListener('pointerup',function(){holding=false});
+ rg.onpointerdown=function(ev){ev.preventDefault();holding=true;if(window.MXHAP)MXHAP('hold')};window.addEventListener('pointerup',function(){holding=false});
  var swapped=false;function swapPack(){if(swapped)return;swapped=true;showPack=true;var pk=P.querySelector('.stage .pk');pc.animate([{opacity:0},{opacity:1}],{duration:140,fill:'backwards'}).onfinish=function(){pk.style.visibility='hidden';P.querySelectorAll('.p10g').forEach(function(g){g.remove()})}}
  function enterOpen(){if(window.T19HIDE)T19HIDE();send('stage:abrir');
   top2.animate([{opacity:0},{opacity:1}],{duration:300,fill:'forwards'});hu.animate([{opacity:0},{opacity:1}],{duration:300,fill:'forwards'});hu.classList.add('on');top2.style.pointerEvents='auto';
@@ -973,7 +973,7 @@ function fmtA(v){return v.toLocaleString('en-US')}
  function doFlip(){flipped=true;RR.classList.add('live');C.flipGo();
   P.querySelectorAll('.stage .glow,.stage .spk,.stage .flr').forEach(function(e,k){e.animate([{opacity:1},{opacity:0}],{duration:900,delay:250+k*40,easing:'ease-in-out',fill:'forwards'})})}
  function loop(ts){var dt=last?Math.min(.1,(ts-last)/1000):0;last=ts;
-  if(T<1){if((holding||auto)&&ENG.ready()){swapPack();T+=dt;if(holding&&navigator.vibrate&&ts-(window._vb||0)>200-140*T){window._vb=ts;navigator.vibrate(15+35*T)}}else T=Math.max(0,T-dt*2);if(T>=1){T=1;holding=false;doBurst()}}else T+=dt;
+  if(T<1){if((holding||auto)&&ENG.ready()){swapPack();T+=dt;if(holding&&ts-(window._vb||0)>(navigator.vibrate?200-140*T:380-260*T)){window._vb=ts;if(navigator.vibrate)navigator.vibrate(15+35*T);else if(window.MXHAP)MXHAP('tk')}}else T=Math.max(0,T-dt*2);if(T>=1){T=1;holding=false;doBurst()}}else T+=dt;
   var rk=Math.round(Math.min(1,T)*60);if(!burst&&rk!==lastRing){lastRing=rk;rg.innerHTML=ENG.ring(Math.min(1,T))}
   if(burst){var e=T-1;if(!flipped&&e>=.62)doFlip()}
   ENG.draw(pc,T,showPack);
