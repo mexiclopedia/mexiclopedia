@@ -10,6 +10,8 @@ SIN_CARTAS = {'retos-app.html', 'mercado-app.html', 'como-app.html', 'prob-app.h
 UN = "((location.hash.match(/-un[A-Za-z0-9_.%]*/)||[''])[0])+((location.hash.match(/-rk\\d+-pop\\d+(-dt[^-&/]*)?/)||[''])[0])"
 PATCH = {
   'escena.html': [
+    # demo de primera entrada: el resumen del sobre no avanza solo mientras la guía está activa
+    ("var tk=setTimeout(toAlbum,window.P10?2600:1700)", "var tk=parent.GUIA&&!parent.GUIA.fin?0:setTimeout(toAlbum,window.P10?2600:1700)"),
     # UL: el dedo que se levanta tras mantener no debe caer en «Descúbrelo», que aparece debajo (prueba del 22/12)
     ("if(p>=1){done=true;window.removeEventListener('pointerup',up);", "if(p>=1){done=true;window.removeEventListener('pointerup',up);if(on){var _sw=function(e){e.stopPropagation();e.preventDefault()};document.addEventListener('click',_sw,true);window.addEventListener('pointerup',function _u(){window.removeEventListener('pointerup',_u);setTimeout(function(){document.removeEventListener('click',_sw,true)},350)})}"),
     # frase menos robótica (Luis 22/12)

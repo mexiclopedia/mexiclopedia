@@ -1,174 +1,59 @@
-<!DOCTYPE html><html lang="es"><head><script src="vpool.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mexiclopedia · demo completa · abrir sobre</title>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#1B1817">
+<title>Mexiclopedia · Aprende a jugar</title>
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@600&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-html,body{margin:0;background:#E8E1D6;color:#1B1817;font-family:Rubik,sans-serif}
-.wrap{display:flex;gap:40px;justify-content:center;align-items:flex-start;padding:26px 20px 40px;flex-wrap:wrap}
-.side{max-width:340px;padding-top:8px}
-h1{font-family:Teko;font-weight:600;font-size:46px;line-height:.95;margin:0 0 10px}
-.lead{font-size:14.5px;line-height:1.5;color:#3a3532;margin:0 0 18px}
-.lbl{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8a8077;margin:18px 0 8px}
-.pks{display:flex;flex-direction:column;gap:6px}
-.pks button,.rs{font:600 13px Rubik;text-align:left;border:1.5px solid #cfc6ba;background:#F2EEE7;color:#1B1817;border-radius:12px;padding:10px 14px;cursor:pointer}
-.pks button.on{background:#1B1817;color:#F2EEE7;border-color:#1B1817}
-.pks button small{display:block;font-weight:400;font-size:11.5px;opacity:.7;margin-top:2px}
-.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
-.steps li{display:flex;gap:10px;align-items:center;font-size:13.5px;padding:7px 10px;border-radius:10px;color:#8a8077;cursor:pointer}
-.steps li b{font-family:Teko;font-size:22px;line-height:1;width:20px;text-align:center;color:#c4b9ad}
-.steps li.on{background:#1B1817;color:#F2EEE7}.steps li.on b{color:#E4007C}
-.steps li.dn{color:#1B1817}.steps li.dn b{color:#1B1817}
-.res{display:flex;gap:10px;align-items:center;font-size:13px}.res .pp{display:inline-flex;gap:3px}.res .pp i{width:8px;height:12px;border-radius:2px;border:1.3px solid #8a8077}.res .pp i.f{background:#E8C272;border-color:#b98a35}
-.rs{display:inline-block;margin-top:16px;text-align:center}
-.hint{font-size:12px;color:#8a8077;line-height:1.5;margin-top:16px}
-.stagew{position:relative}
-.phone{position:relative;width:375px;height:812px;border:9px solid #111;border-radius:40px;overflow:hidden;background:#1B1817;box-shadow:0 18px 50px rgba(0,0,0,.25);transform-origin:top left}
-.phone iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;opacity:0;transition:opacity .3s;background:#1B1817}
-.phone iframe.on{opacity:1;z-index:2}
-</style><style id="UIWRAP">h1{font-family:Rubik,sans-serif!important;font-weight:800!important;font-size:34px!important;line-height:1.05!important}.steps li b{font-family:Rubik,sans-serif!important;font-weight:800;font-size:15px!important}@media(max-width:760px){.wrap{padding:0 0 40px!important;gap:24px!important}.stagew{order:-1}.phone{width:100vw!important;height:100svh!important;border:0!important;border-radius:0!important;box-shadow:none!important}.side{padding:0 20px!important;max-width:none!important}}</style></head><body>
-<div class="wrap">
- <div class="side">
-  <h1>Mexiclopedia · demo completa</h1>
-  <p class="lead">Todo el recorrido validado, de la pantalla de inicio hasta «¿Abrir otro sobre?», en un solo teléfono. Se juega con el dedo (o el ratón) como en la app.</p>
-  <div class="lbl">Recorrido</div>
-  <ul class="steps" id="st">
-   <li data-k="inicio"><b>0</b>Inicio · toca «Abrir sobre»</li>
-   <li data-k="abrir"><b>1</b>Abrir · mantén presionado el botón</li>
-   <li data-k="cartas"><b>2</b>Cartas · se voltean solas; toca, desliza o inclina</li>
-   <li data-k="cartas"><b>3</b>Rarezas altas · su momento</li>
-   <li data-k="cartas"><b>4</b>Resumen · pasa solo</li>
-   <li data-k="album"><b>5</b>Al álbum · «Siguiente»</li>
-   <li data-k="album"><b>6</b>Mi sobre de hoy · ¿abrir otro?</li>
-   <li data-k="mialbum"><b>7</b>Mi álbum</li>
-   <li data-k="tienda"><b>8</b>Tienda</li>
-   <li data-k="retos"><b>9</b>Retos · reto del día y Amigos</li>
-   <li data-k="mercado"><b>10</b>Mercado</li>
-  </ul>
-  <div class="lbl">1 · Saldos y día</div>
-  <div class="res"><span class="pp" id="pp"></span><span id="rt"></span></div>
-  <div class="res" id="wal" style="margin-top:6px"></div>
-  <button class="rs" id="dmo" style="display:block;width:100%;margin-top:6px">Dar +100 ámbar y +20 amatista</button>
-  <button class="rs" id="mka" style="display:block;width:100%;margin-top:6px">Dar +90 M de saldo (en la app sale de las repetidas)</button>
-  <button class="rs" id="soc" style="display:block;width:100%;margin-top:6px;color:#9C6A1E;border-color:#E8C272">Activar / quitar Socio</button>
-  <button class="rs" id="nd" style="display:block;width:100%;margin-top:6px">Pasar al día siguiente · 9:00 (reserva, Reto, Mercado, temporada)</button>
-  <button class="rs" id="rs" style="display:block;width:100%;margin-top:6px">↻ Empezar de nuevo (todo en 0)</button>
-  <div class="lbl">2 · Sobres</div>
-  <div class="pks"><button class="x1 on" data-s="1">Sobre al azar<small>3 Común, 1 Rara y 1 especial, de 150 cartas validadas</small></button><button class="x2" data-s="2">Sobre fijo Ultra Rara → Full art<small>Gila, jaguar, ajolote, «El gigante de Xochimilco»</small></button></div>
-  <button class="rs" id="gjd" style="display:block;width:100%;margin-top:6px">Hacer aparecer el sobre de jade en el inicio</button>
-  <button class="rs" id="gcp" style="display:block;width:100%;margin-top:6px">Campaña Día de Muertos: activar / quitar</button>
-  <button class="rs" id="sim" style="display:block;width:100%;margin-top:6px">Compré y cerré sin abrir (queda «por abrir»)</button>
-  <p class="hint" style="margin:10px 0 6px">Abrir directo un sobre comprado:</p>
-  <div class="pks" id="uv" style="flex-direction:row;flex-wrap:wrap"><button class="on" data-u="">Ninguno</button><button data-u="2">Naturaleza</button><button data-u="6">Música</button><button data-u="3">Internet y cultura pop</button><button data-u="11">Historia</button><button data-u="p10">Pack de 10</button></div>
-  <div class="lbl">3 · Tienda</div>
-  <button class="rs" id="gt" style="display:block;width:100%;margin-top:0;background:#E4007C;color:#fff;border-color:#E4007C">Ir a la Tienda ›</button>
-  <div class="lbl">4 · Retos</div>
-  <button class="rs" id="grt" style="display:block;width:100%;margin-top:0;background:#E4007C;color:#fff;border-color:#E4007C">Ir a Retos ›</button>
-  <button class="rs" id="rfr" style="display:block;width:100%;margin-top:6px">Un amigo te reta (llega a la campana)</button>
-  <button class="rs" id="rrd" style="display:block;width:100%;margin-top:6px">Volver a jugar el Reto del día</button>
-  <div class="lbl">5 · Mercado</div>
-  <button class="rs" id="gmk" style="display:block;width:100%;margin-top:0;background:#E4007C;color:#fff;border-color:#E4007C">Ir al Mercado ›</button>
-  <button class="rs" id="mk18" style="display:block;width:100%;margin-top:6px">Son las 18:30 (aviso si compraste hoy)</button>
-  <button class="rs" id="mkc" style="display:block;width:100%;margin-top:6px">Son las 19:00 · cierre del Mercado</button>
-  <button class="rs" id="mktf" style="display:block;width:100%;margin-top:6px">Tienes el 50 % de un tema (sale «La carta que te falta»)</button>
-  <button class="rs" id="mkd" style="display:block;width:100%;margin-top:6px">Volver a ver «Cómo funciona»</button>
-  <div class="lbl">6 · Amigos y perfil</div>
-  <button class="rs" id="gam" style="display:block;width:100%;margin-top:0;background:#E4007C;color:#fff;border-color:#E4007C">Ir a Amigos ›</button>
-  <button class="rs" id="ams" style="display:block;width:100%;margin-top:6px">Un invitado abre su primer sobre (antes, invita a alguien)</button>
-  <button class="rs" id="gpf" style="display:block;width:100%;margin-top:6px">Ir a Mi perfil ›</button>
-  <p class="hint">Cómo probar cada mecánica, en orden:<br>
-  <b>Sobres</b> · «Abrir sobre» en el inicio usa la reserva. El jade sale al frente del inicio y no gasta reserva. Con la campaña activa, el sobre de temporada asoma a la derecha: tócalo para ponerlo al frente (1 gratis al día, 2 con Socio).<br>
-  <b>Tienda</b> · Da amatista y compra un sobre de tema (sección «Sobres de tema»): lleva el nombre del tema.<br>
-  <b>Mercado</b> · Da saldo, compra un % de la carta del día y pulsa 19:00: tu avance pasa a mañana. «Día siguiente» lo recalcula con la carta nueva y, si llega al 100 %, se cierra solo (aviso en la campana). Con la campaña activa hay dos cartas y un solo avance.<br>
-  La ✕ vuelve al inicio. Los pagos son simulados.</p>
- </div>
- <div class="stagew"><div class="phone" id="ph"><iframe id="fa" title="Demo"></iframe><iframe id="fb" title="Demo"></iframe></div></div>
+html,body{margin:0;height:100%;background:#1B1817;overflow:hidden;font-family:Rubik,system-ui,sans-serif}
+#tel{position:relative;width:100%;max-width:480px;height:100svh;margin:0 auto;background:#1B1817;overflow:hidden}
+@media(min-width:700px){#tel{width:390px;height:min(844px,calc(100svh - 40px));margin-top:20px;border-radius:36px;border:9px solid #111;box-shadow:0 18px 50px rgba(0,0,0,.4)}}
+#tel iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;opacity:0;transition:opacity .3s;background:#1B1817}
+#tel iframe.on{opacity:1;z-index:2}
+#carga{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;color:#9a918a;font-size:13px;background:#1B1817;transition:opacity .3s}
+#carga.fuera{opacity:0;pointer-events:none}
+#aviso{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);z-index:9;background:#F2EEE7;color:#1B1817;font:600 12.5px Rubik;padding:9px 16px;border-radius:99px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+#aviso.on{opacity:1}
+</style>
+<link rel="stylesheet" href="g/guia.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<div id="tel">
+  <iframe id="fa" title="Mexiclopedia"></iframe>
+  <iframe id="fb" title="Mexiclopedia"></iframe>
+  <div id="carga">Un momento…</div>
+  <div id="aviso"></div>
 </div>
-<script id="CIFRAS">/*CIFRAS: fuente única de las cifras de la demo (auditoría 10/12, decisión de Luis). Misma copia en cada página.*/var CIF=window.CIF=(function(){
-var U=[["Historia",[["Portada",5,0],["Mesoamérica",53,11],["Conquista y Virreinato",43,12],["Independencia",44,8],["Reforma e Imperio",44,9],["Revolución",45,9],["México moderno",38,4],["México de hoy",26,4],["Eventos y momentos de la historia",70,15]]],["Deportes",[["Portada",5,1],["Futbol",63,7],["Box",34,4],["Lucha libre",29,3],["Otros deportes",29,7],["Olímpicos y Paralímpicos",59,13],["Momentos inolvidables",82,9]]],["Televisión",[["Portada",3,0],["Telenovelas",102,28],["Chespirito",29,6],["Comedia en televisión",44,9],["Programas infantiles",48,5],["Conductores y espectáculos",121,12],["Noticieros y periodismo",59,12],["Cronistas deportivos",56,5],["Doblaje",48,6],["Series y streaming",36,4],["Eventos y momentos de la televisión",73,8]]],["Internet y cultura pop",[["Portada",4,0],["Memes y virales",32,5],["Creadores de internet",223,55],["Comediantes de stand-up",86,16],["Pódcast",22,4],["Gestos y costumbres",33,6],["Tribus urbanas",30,6],["Íconos pop",71,13]]],["Naturaleza",[["Portada",6,6],["Mamíferos",37,34],["Aves",38,38],["Reptiles y anfibios",24,22],["Mares, ríos y lagos",30,30],["Insectos y pequeños seres",25,25],["Plantas y flores",39,39],["Frutos de la tierra",76,76],["Paisajes",142,142],["Animales que marcaron a México",10,10]]],["Cine",[["Portada",4,0],["Época de Oro del cine",34,10],["Directoras y directores",33,9],["Actrices y actores",103,26],["Comedia en el cine",19,4],["Oficios del cine",30,4],["Películas mexicanas",84,12],["Eventos y momentos del cine",43,6]]],["Música",[["Portada",4,0],["Música tradicional",28,6],["Mariachi y ranchera",29,4],["Bolero y trova",29,8],["Música de concierto",29,4],["Pop y balada",72,20],["Rock y alternativo",60,15],["Norteña, banda y grupera",54,4],["Música tropical",28,3],["Urbano y electrónica",49,13],["Músicas de los pueblos indígenas",24,4],["Eventos y momentos de la música",62,17]]],["Genio mexicano",[["Portada",4,0],["Ciencia",53,5],["Medicina y salud",19,3],["Inventos y tecnología",53,13],["Espacio y astronomía",18,2],["Medio ambiente",19,2],["Eventos e inventos que marcaron",23,3]]],["Mitos y leyendas",[["Leyendas de siempre",11,3],["Criaturas y seres",13,3],["Lugares con leyenda",35,8],["Leyendas urbanas",9,2],["Supersticiones de casa",25,3]]],["Oficios",[["Portada",1,0],["Oficios de hoy",189,22],["Oficios que se están perdiendo",30,4]]],["Sabores y hogar",[["Portada",5,0],["Platillos",119,13],["Antojitos tradicionales",62,15],["Ingenio culinario mexicano",22,2],["Panes y dulces",75,15],["Bebidas",65,12],["La cocina",15,1],["Cocineras y chefs",74,17],["Chiles",40,4],["Salsas",31,6]]],["Arte",[["Portada",3,0],["Pintura y muralismo",44,8],["Escultura",28,3],["Arquitectura",28,3],["Gráfica y fotografía",28,8],["Ilustración e historieta",36,9],["Literatura",44,6],["Danza y teatro",28,8],["Arte popular",35,4],["Artesanía local",41,6],["Arte contemporáneo",36,9],["Eventos y obras del arte",66,14]]],["Patrimonio y cultura",[["Portada",3,0],["Zonas arqueológicas",75,21],["Pueblos Mágicos",173,23],["Lugares de la vida diaria",112,16],["Monumentos y museos",68,16],["Tradiciones y fiestas",55,9]]]];
-var C=Object.assign({"c6":[10,1,83],"c0":[4,1,21],"c1":[4,1,19],"c7":[6,5,0],"c2":[4,3,7],"c4":[4,1,1],"c5":[4,3,0],"c8":[4,3,0],"c3":[4,1,16],"d-frida":[4,9,0],"d-fua":[2,10,6],"d-villa":[0,8,62],"d-leydy":[0,7,2]},window.VC||{}),PRE=["c3", "d-frida", "d-fua", "d-villa", "d-leydy"],FA=["c8"],S1=['c6','c0','c1','c7'],S2=['c2','c4','c5','c8'],TOT=2552,BASE=650,POP=38600;window.E1N={"Mamíferos":98,"Aves":263,"Reptiles y anfibios":118,"Mares, ríos y lagos":118,"Insectos y pequeños seres":108,"Plantas y flores":238};U.forEach(function(u){if(u[0]=="Naturaleza")u[1].forEach(function(t){if(window.E1N[t[0]])t[1]=window.E1N[t[0]]})});window.E1T={"Historia":["Mesoamérica","Conquista y Virreinato","Independencia","Reforma e Imperio","Revolución","México moderno","Eventos y momentos de la historia"],"Internet y cultura pop":["Memes y virales"],"Naturaleza":["Mamíferos","Aves","Reptiles y anfibios","Mares, ríos y lagos","Insectos y pequeños seres","Plantas y flores","Frutos de la tierra","Paisajes","Animales que marcaron a México"],"Sabores y hogar":["Platillos","Antojitos tradicionales","Ingenio culinario mexicano","Panes y dulces","Bebidas","La cocina","Chiles","Salsas"],"Arte":["Artesanía local"],"Patrimonio y cultura":["Zonas arqueológicas","Pueblos Mágicos","Lugares de la vida diaria","Monumentos y museos","Tradiciones y fiestas"],"Mitos y leyendas":["Leyendas de siempre","Criaturas y seres","Lugares con leyenda"]};U.forEach(function(u){var k=window.E1T[u[0]]||[];u[1].forEach(function(t){if(k.indexOf(t[0])<0){t[1]=0;t[2]=0}})});if((function(){if(/-z0/.test(location.hash)||window.ZF===true)return true;try{return localStorage.getItem('mxz')=='1'}catch(e){return false}})()){U.forEach(function(u){u[1].forEach(function(t){t[2]=0})});BASE=0}
-function ui(n){for(var i=0;i<U.length;i++)if(U[i][0]==n)return i;return -1}
-function uniq(a){var o=[];(a||[]).forEach(function(x){if(o.indexOf(x)<0)o.push(x)});return o}
-function cnt(id){return C[id]&&PRE.indexOf(id)<0&&FA.indexOf(id)<0}
-function st(ids){ids=uniq(ids);if(ids.some(function(x){return S2.indexOf(x)>=0}))S1.forEach(function(x){if(ids.indexOf(x)<0)ids.push(x)});var r=U.map(function(u){return {th:u[1].map(function(t){return [(function(){if(/-z0/.test(location.hash)||window.ZF===true)return true;try{return localStorage.getItem('mxz')=='1'}catch(e){return false}})()?0:t[2],t[1]]})}}),n=(function(){if(/-z0/.test(location.hash)||window.ZF===true)return true;try{return localStorage.getItem('mxz')=='1'}catch(e){return false}})()?0:BASE;
- ids.forEach(function(id){if(!cnt(id))return;r[C[id][0]].th[C[id][1]][0]++;n++});
- r.forEach(function(x){x.own=0;x.tot=0;x.th.forEach(function(t){x.own+=t[0];x.tot+=t[1]})});return {u:r,n:n}}
-function n0(u,t){var n=1;for(var i=0;i<U.length;i++)for(var j=0;j<U[i][1].length;j++){if(i==u&&j==t)return n;n+=U[i][1][j][1]}return n}
-function num(id){var c=C[id];return c?n0(c[0],c[1])+c[2]:0}
-function share(n){return 0.98*Math.exp(-n/1080)}
-function rank(n){return Math.max(1,Math.round(1+share(n)*(POP-1)))}
-function top(n){return Math.max(1,Math.ceil(share(n)*100))}
-function ids(h){var m=(h||location.hash).match(/-ow([^-&]*)/);return m&&m[1]?m[1].split('~').map(function(x){return x.replace(/_/g,'-')}):[]}
-function nf(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
-return {U:U,C:C,PRE:PRE,FA:FA,S1:S1,S2:S2,TOT:TOT,BASE:BASE,ui:ui,st:st,n0:n0,num:num,rank:rank,top:top,ids:ids,cnt:cnt,uniq:uniq,nf:nf}})();</script><script>
-var S=+((location.hash.match(/s(\d)/)||[0,1])[1])==2?2:1,RES=3,STEP='inicio',cur=null,fr=[document.getElementById('fa'),document.getElementById('fb')],fi=0;
-function url(k){if(k=='abrir')DRAWC=(GIFT||S==2||!window.VDRAW)?null:JADEO&&window.VDRAWJ?VDRAWJ():TPO&&window.VDRAWT?VDRAWT():UV!==''&&UV!='p10'&&window.VDRAWU?VDRAWU(['Arte','Deportes','Naturaleza','Internet y cultura pop','Sabores y hogar','Genio mexicano','Música','Patrimonio y cultura','Cine','Oficios','Televisión','Historia','Mitos y leyendas'][+UV],TMN):VDRAW(UV=='p10');var u=url0(k);if(k=='inicio')u=u.replace(/#demo/,'#demo'+(JADE?'-jd':tpOn()&&TPF?'-tp':'')+(tpOn()&&!JADE?'-cpk':'')+(FLIPX?'-fx':''));if(k=='inicio'&&!GIFT&&S!=2&&window.VDRAW){DRAWC=JADE&&window.VDRAWJ?VDRAWJ():tpOn()&&TPF&&window.VDRAWT?VDRAWT():VDRAW(false);u+='-dw'+DRAWC.join('~')}if(k=='abrir'||k=='cartas')u=u.replace(/#demo/,'#demo'+(JADEO?'-jd':TPO?'-tp':'')+(TMN&&UV!==''&&UV!='p10'?'-tm'+hexs(TMN):''));if(k=='album'&&MKAQ)u+='-mkc'+mkCur();if((k=='abrir'||k=='cartas')&&DRAWC)u+='-dw'+DRAWC.join('~');if(k=='abrir'||k=='cartas')u=u.replace(/(-g[ac])/,(BUY||GIFT?'':'-mc'+Math.max(0,30-MDAY))+'$1');if(GIFT&&k=='album')u=u.replace(/#demo/,'#demo-gf'+GIFT.id+'-gt'+GHEX()+(GIFT.rep?'-gr':''));if(GIFT&&(k=='abrir'||k=='cartas'))u=u.replace(/(-g[ac])/,'-gf'+GIFT.id+'-gt'+Array.prototype.map.call(unescape(encodeURIComponent(GIFT.who)),function(ch){return ('0'+ch.charCodeAt(0).toString(16)).slice(-2)}).join('')+'$1');return k=='mercado'?u:u.replace(/#([^-]*)/,'#$1-sm'+REP.reduce(function(a,b){return a+b},0))}/*HDRSAL*/var RANKX=1,RKN=-1;var CODX=1,CDU=[];var AMIGX=1,AGS='';var PERFX=1,VIT='',PFF='';var AJUSX=1,AJS='';function ajOff(){try{return AJS?JSON.parse(AJS).off:[]}catch(e){return []}}function agO(){var g={f:['Ana','Diego'],dn:[],c:[]};try{if(AGS)g=JSON.parse(AGS)}catch(e){}return g}var GIFTX=1,GIFT=null;function GHEX(){return Array.prototype.map.call(unescape(encodeURIComponent(GIFT.who)),function(ch){return ('0'+ch.charCodeAt(0).toString(16)).slice(-2)}).join('')}function ownU(){return CIF.st(Object.keys(OWN)).n}function url0(k){if(k=='ajustes')return 'ajustes-app.html#a'+AMB+'-m'+AMT+(SOC?'-so':'')+'-r'+(RES+GX)+'-pd'+PEND.length+(AJS?'-st'+encodeURIComponent(AJS):'');if(k=='prob')return 'prob-app.html#a'+AMB+'-m'+AMT+(SOC?'-so':'')+'-r'+(RES+GX);/*COMOX*/if(k=='como')return 'como-app.html#a'+AMB+'-m'+AMT+(SOC?'-so':'')+'-r'+(RES+GX);if(k=='perfil'){var _g=agO();return 'perfil-app.html#a'+AMB+'-m'+AMT+(SOC?'-so':'')+'-r'+(RES+GX)+'-n'+ownU()+'-ow'+Object.keys(OWN).join('~').replace(/-/g,'_')+'-g'+((_g.f||[]).length+(_g.dn||[]).length)+(VIT?'-v'+VIT.replace(/-/g,'!'):'')+(PFF?'-f'+encodeURIComponent(PFF)+((_g.c||[]).indexOf(PFF)>=0?'-rt':''):'')}if(k=='amigos')return 'amigos-app.html#a'+AMB+'-m'+AMT+(SOC?'-so':'')+'-r'+(RES+GX)+(AGS?'-st'+encodeURIComponent(AGS):'');if(k=='codigos')return 'codigos-app.html#a'+AMB+'-m'+AMT+(SOC?'-so':'')+'-r'+(RES+GX)+'-u'+encodeURIComponent(CDU.join('.'))+'-ow'+Object.keys(OWN).join('~').replace(/-/g,'_');if(k=='ranking')return 'ranking-app.html#a'+AMB+'-m'+AMT+(SOC?'-so':'')+'-r'+(RES+GX)+'-n'+ownU()+'-pn'+(RKN<0?ownU():RKN);if(k=='mercado')return 'mercado-app.html#a'+AMB+'-m'+AMT+(SOC?'-so':'')+'-p'+MKP+(MKO?'-o'+encodeURIComponent(MKO):'')+(MKS?'-sn':'')+(MKC?'-c':'')+(MKR?'-r'+MKR:'')+'-rp'+REP.join('.')+(OWN[mkCur()]&&MKR!='w'?'-yt':'')+'-d'+MKD+'-v'+Math.round(MKV)+(CAMP?'-cp':'')+(MKSEL?'-cs':'')+(TF&&(!OWN[TF]||TFB)?'-tf'+TF:'')+(TFB?'-tb':'')+(MKAU?'-au'+MKAU:'');if(k=='retos')return 'retos-app.html#a'+AMB+'-m'+AMT+(SOC?'-so':'')+'-r'+Math.min(RES,6)+'-rd'+RD+(RRU?'-ru':'')+'-ag'+RAG+(RFR?'-fr':'')+(RT2?'-t2':'')+(RAF?'-af'+encodeURIComponent(RAF):'')+(RFST?'-f1':'')+(UAD?'-ud':'')+(RNT?'-nt'+encodeURIComponent(RNT):'');var t=(S==2?'-s2':'')+'-a'+AMB+'-m'+AMT+(SOC?'-so':'')+'-pv'+PV+'-ow'+Object.keys(OWN).join('~').replace(/-/g,'_')+(UV!==''&&k!='inicio'?(UV=='p10'?'-p10'+(PKC?'-pk'+PKC:''):'-u'+UV):'');if(k=='tienda')return 'tienda-app.html#a'+AMB+'-m'+AMT+(SOC?'-so':'')+(UAD?'-ud':'')+(BV?'':'-bv')+'-r'+(RES+GX)+(TGO?'-go-'+TGO:'');if(k=='inicio'&&PEND.length)PEND=PEND.map(function(x){return x=='p'?'pSx10':x});t+='-pd'+PEND.join('~')+(PMS?'-pm':'');if(k=='inicio'&&SNEW){t+='-sn';SNEW=false}return k=='inicio'?'escena.html#demo-r'+(RES+GX)+t:k=='abrir'?'escena.html#demo-r'+(RES+GX)+t+'-ga':k=='cartas'?'escena.html#demo-r'+(RES+GX)+t+'-gc':k=='mialbum'?'mialbum.html#demo-o'+OPN+'-am'+AMB+'-m'+AMT+(SOC?'-so':'')+'-rs'+(RES+GX)+'-ow'+Object.keys(OWN).join('~').replace(/-/g,'_'):'album.html#demo'+t+'-r'+(RES+GX)+(FROMC?'-aw':'')+(MKAQ?'-mk'+MKAQ:'')+(RQ&&!MKAQ?'-rq'+RQ:'')+(RQ&&!MKAQ&&!GIFT?'-nw'+NWL.join('~').replace(/-/g,'!'):'')+(DRAWC&&!GIFT&&!MKAQ?'-dw'+DRAWC.join('~'):'')}
-/*T19*/var MKDAYS=['c4','c7','c3','c2'],MKAP={c4:80,c7:26,c3:26,c2:20,'e-dm':80},MKNM={c4:'el Jaguar',c7:'la carta de Juan Gabriel',c3:'el Coyote',c2:'el Monstruo de Gila','e-dm':'a Xólotl'},MKV=0,MKD=0,MKAU='',CAMP=false,MKSEL=false,TF='',TFB=false,MKB=false,MK18=false,JADE=false,JADEO=false,TPF=false,TPN=0,TPO=false,TMN='';function mkCur(){return CAMP&&MKSEL?'e-dm':MKDAYS[MKD%4]}function tpMax(){return SOC?2:1}function tpOn(){return CAMP&&TPN<tpMax()}function hexs(t){return Array.prototype.map.call(unescape(encodeURIComponent(t)),function(ch){return ('0'+ch.charCodeAt(0).toString(16)).slice(-2)}).join('')}function paySal(p){for(var i=0;i<7&&p>0;i++){var t=Math.min(REP[i],p);REP[i]-=t;p-=t}}function mkDay(){MKD++;MKP=0;MKO='';MKC=false;MKR='';MKSEL=false;TFB=false;MKB=false;MK18=false;MKAU='';if(MKV>0){var n=MKDAYS[MKD%4],ok=false;[n].concat(CAMP?['e-dm']:[]).forEach(function(c){if(ok||OWN[c]||MKV<MKAP[c])return;ok=true;var sb=Math.round(MKV-MKAP[c]);MKAU=c+'_'+Math.round(MKV/MKAP[c]*100)+'_'+Math.round(MKV)+'_'+sb;OWN[c]=1;REP[0]+=sb;MKV=0});if(!ok)MKP=Math.min(99.9,Math.round(MKV/MKAP[n]*1000)/10)}}var FLIPX=false,PREF=null,PREOK=false,PREDW=null;function tpSwap(){var n=PREF,o=cur;PREF=null;TPF=!TPF;DRAWC=PREDW;fi=fr.indexOf(n);n.style.transition='none';o.style.transition='none';n.classList.add('on');o.classList.remove('on');cur=n;ui();setTimeout(function(){n.style.transition='';o.style.transition='';tpPre()},400)}function tpPre(){if(STEP!='inicio'||!tpOn()||JADE||PREF)return;var f=fr[1-fi],sv=DRAWC;TPF=!TPF;FLIPX=true;var u=url('inicio');PREDW=DRAWC;TPF=!TPF;FLIPX=false;DRAWC=sv;PREOK=false;PREF=f;f.onload=null;f.src='about:blank';setTimeout(function(){if(PREF!==f)return;f.onload=function(){f.onload=null;PREOK=true};f.src=u+'&t='+Date.now()},40)}var RAF='';var REGLAS=1,MV=[1,2,3,4,6,14,28],MDAY=0,UAD=false,RFST=true;var SALDOX=1,RSALDO=1,RQ='',OWNX=1,OWN={},CRR={c0:0,c6:0,c1:1,c2:2,'d-leydy':2,'d-villa':2,c7:3,c3:3,c4:4,'d-frida':4,c5:5,'d-fua':5,c8:6},NWL=[],DRAWC=null,SB1=['c6','c0','c0','c1','c7'],SB2=['c2','c2','c4','c5','c8'],SBP=['c6','c0','c0','c1','c2','c6','c0','c6','c1','c7','c0','c6','c0','c1','d-leydy','c6','c0','c6','c1','d-villa','c0','c6','c0','c1','d-frida','c6','c0','c0','c1','d-fua','c0','c0','c0','c1','c3','c0','c0','c0','c1','c4','c0','c0','c0','c1','c2','c0','c0','c0','c1','c5'],REPX=1,REP=[0,0,0,0,0,0,0],AMBP=0,MKAQ='',MKP=0,MKO='',MKS=false,MKC=false,MKR='',PENDS=false,GX=0,RFP=false,RNT='',RD='',RRU=false,RAG=0,RFR=false,RT2=false,SNEW=false,AMB=0,AMT=0,SOC=false,BV=true,PEND=[],PMS=false,BUY=null,PKC='',TGO='',PV='a',UV='';function uvUI(){document.querySelectorAll('#uv button').forEach(function(x){x.classList.toggle('on',x.dataset.u===UV)})}var pend=null,FROMC=false,PRE=null,OPN='';
-function useS(){if(GX>0)GX--;else if(RES>0)RES--}/*RELOJ*/var NXT=Date.now()+72*60000;setInterval(function(){var mx=SOC?8:6,ch=false;if(RES>=mx){if(NXT){NXT=null;ch=true}}else if(!NXT){NXT=Date.now()+7200000;ch=true}else if(Date.now()>=NXT){RES++;NXT=RES>=mx?null:NXT+7200000;ch=true;try{ui()}catch(e){}}if(ch)pushSh()},1000);
-function shState(){return JSON.stringify({clk:NXT?Math.max(0,Math.round((NXT-Date.now())/1000)):-1,own:ownU(),sal:REP.reduce(function(a,b){return a+b},0),amb:AMB,amt:AMT,soc:SOC,res:RES,gx:GX,rd:RD,rnt:RNT,pend:PEND.length,rfp:RFP,step:STEP,ag:AGS,nof:ajOff(),/*AGNOTI*/mk:{p:MKP,c:MKC,r:MKR,v:MKV>0&&!MKB&&MKD>0?MKP:0,au:MKAU?MKNM[MKAU.split('_')[0]]:'',as:MKAU?+MKAU.split('_')[3]:0,b:MKB,e:MK18},ud:UAD})}
-function pushSh(){[fr[0],fr[1]].forEach(function(f){try{f.contentWindow.postMessage('shell:'+shState(),'*')}catch(e){}})}
-var PSTEP='inicio';function go(k){if(pend&&k===STEP)return;PREF=null;PREOK=false;if(GIFT&&k!='abrir'&&k!='cartas'&&k!='album')GIFT=null;if(GIFT&&STEP=='album'&&k=='abrir')GIFT=null;PSTEP=STEP;var TI={inicio:0,retos:1,mercado:2,mialbum:3,tienda:4},ta=TI[STEP],tb=TI[k],dir=(ta!==undefined&&tb!==undefined&&ta!==tb)?(tb>ta?1:-1):0;if(k!='abrir'&&k!='cartas')BUY=BUY&&STEP=='abrir'&&k=='inicio'?BUY:null;STEP=k;PRE=null;var n=fr[fi=1-fi],o=fr[1-fi],waitReady=false,swapped=false,tm=0;o.onload=null;
- function swap(){if(swapped)return;swapped=true;clearTimeout(tm);pend=null;
-  n.style.transition=dir||FLIPX?'none':(k=='album'?'opacity .12s ease':'opacity .3s ease');n.style.transform='';o.style.transition=dir?'none':'';
-  n.classList.add('on');o.classList.remove('on');cur=n;
-  if(dir){try{n.contentWindow.postMessage('shell:enter','*')}catch(e){}}
-  else if(!dir&&!FLIPX){n.classList.remove('on');void n.offsetWidth;requestAnimationFrame(function(){n.classList.add('on')})}FLIPX=false;
-  setTimeout(function(){if(!o.classList.contains('on')&&!o.onload)o.src='about:blank';if(k=='inicio')setTimeout(tpPre,100)},600)}
- pend={f:n,swap:swap};n.onload=function(){n.onload=null;if(!waitReady)swap();else tm=setTimeout(swap,1500)};n.src=url(k)+(dir?'&tx'+(dir>0?'R':'L'):'')+'&t='+Date.now();ui()}
-function ui(){var ks=['inicio','abrir','cartas','cartas','cartas','album','album','mialbum','tienda','retos','mercado'],idx={inicio:0,abrir:1,cartas:2,album:5,mialbum:7,tienda:8,retos:9,mercado:10}[STEP];
- document.querySelectorAll('#st li').forEach(function(li,i){li.className=ks[i]==STEP?'on':(i<idx?'dn':'')});
- var p='';for(var i=0;i<(SOC?8:6);i++)p+='<i'+(i<RES?' class="f"':'')+'></i>';document.getElementById('pp').innerHTML=p;document.getElementById('rt').textContent=RES+' de '+(SOC?8:6)+' sobres';var w=document.getElementById('wal');if(w)w.innerHTML='Ámbar <b>'+AMB+'</b> · Amatista <b>'+AMT+'</b> · '+(SOC?'<b style="color:#9C6A1E">Socio</b>':'Sin socio')+(PEND.length?' · <b>'+PEND.length+'</b> por abrir':'')+' · Saldo <b>'+REP.reduce(function(a,b){return a+b},0)+'</b>';
- document.querySelectorAll('.pks button[data-s]').forEach(function(b){b.classList.toggle('on',+b.dataset.s==S)});pushSh()}
-window.addEventListener('message',function(e){if(e.data=='ready'&&pend&&e.source===pend.f.contentWindow){pend.swap();return}if(e.data=='shell:hi'){try{e.source.postMessage('shell:'+shState(),'*')}catch(_){}return}if(!cur||e.source!==cur.contentWindow)return;var m=e.data;
- if(typeof m=='string'&&m.indexOf('st:')==0){var q=m.slice(3).split(',');AMB=+q[0];AMT=+q[1];if(!SOC&&q[2]=='1'){SNEW=true;GX=2}SOC=q[2]=='1';if(!SOC)GX=0;BV=q[3]=='1';ui();return}
- if(m=='retos'){go('retos');return}
- /*RETADO*/if(typeof m=='string'&&m.indexOf('am:ret:')==0){var _g={i:0,o:[],p:[],f:['Ana','Diego'],r:1,c:[]};try{if(AGS)_g=JSON.parse(AGS)}catch(_){}_g.c=_g.c||[];var _n=m.slice(7);if(_g.c.indexOf(_n)<0)_g.c.push(_n);AGS=JSON.stringify(_g);return}
- /*RETAR*/if(typeof m=='string'&&m.indexOf('retos:af:')==0){RAF=m.slice(9);go('retos');RAF='';return}
- if(m=='mercado'){go('mercado');return}
- if(m=='ranking'){go('ranking');return}
- if(m=='codigos'){go('codigos');return}  if(m=='amigos'){go('amigos');return}  if(m=='perfil'){PFF='';go('perfil');return}  if(m=='como'){go('como');return}if(m=='prob'){go('prob');return}  if(m=='ajustes'){go('ajustes');return}  if(typeof m=='string'&&m.indexOf('aj:st:')==0){AJS=m.slice(6);pushSh();return}  if(m=='aj:soc:0'){SOC=false;GX=0;ui();pushSh();go('ajustes');return}  if(typeof m=='string'&&m.indexOf('perfil:f:')==0){PFF=m.slice(9);go('perfil');return}  if(typeof m=='string'&&m.indexOf('pf:vit:')==0){VIT=m.slice(7);return}  if(typeof m=='string'&&m.indexOf('am:st:')==0){AGS=m.slice(6);pushSh();return}
- if(typeof m=='string'&&m.indexOf('amigos:seen:')==0){try{var _g=JSON.parse(AGS);_g.n=(_g.n||[]).filter(function(x){return x!=m.slice(12)});AGS=JSON.stringify(_g)}catch(_){}go('amigos');return}  if(m=='am:gold'){GX++;PENDS=true;ui();go('abrir');return}  if(m=='am:goldl'){GX++;ui();return}
- if(typeof m=='string'&&m.indexOf('cd:gift:')==0){var gq=m.split(':');GIFT={id:gq[2],who:gq.slice(3).join(':'),rep:!!OWN[gq[2]]};BUY=null;UV='';PKC='';S=1;uvUI();go('abrir');return}
- if(typeof m=='string'&&m.indexOf('cd:')==0){var cq=m.split(':');if(cq[1]=='use')CDU.push(cq[2]);else if(cq[1]=='card'){var cid=cq[2];if(OWN[cid])REP[0]+=MV[CRR[cid]];else OWN[cid]=1}else if(cq[1]=='amt')AMT+=+cq[2];else if(cq[1]=='pend')PEND.push(cq[2]);ui();return}
- if(m=='rk:back'){go(PSTEP&&PSTEP!='ranking'&&PSTEP!='abrir'&&PSTEP!='cartas'?PSTEP:'inicio');return}
- if(typeof m=='string'&&m.indexOf('rk:seen:')==0){RKN=+m.slice(8);return}
- if(m=='mk:seen'){MKS=true;return}if(typeof m=='string'&&m.indexOf('mk:own:')==0){OWN[m.slice(7)]=1;MKV=0;ui();return}if(typeof m=='string'&&m.indexOf('mk:tf:')==0){var tq=m.split(':');paySal(+tq[3]);OWN[tq[2]]=1;TFB=true;ui();return}if(typeof m=='string'&&m.indexOf('mk:sel:')==0){MKSEL=m.slice(7)=='1';if(MKV>0&&MKR!='w')MKP=Math.min(100,Math.round(MKV/MKAP[mkCur()]*1000)/10);go('mercado');return}if(m=='tp:flip'){if(PREF&&STEP=='inicio'){if(PREOK)tpSwap();else{var _p=PREF,_w=setInterval(function(){if(PREF!==_p)return clearInterval(_w);if(PREOK){clearInterval(_w);tpSwap()}},30)}return}FLIPX=true;TPF=!TPF;go('inicio');return}if(typeof m=='string'&&m.indexOf('tm:')==0){TMN=m.slice(3);return}
- if(typeof m=='string'&&m.indexOf('mk:buy:')==0){var q2=m.split(':');var mx=(q2[6]||'').split('.').map(Number),nn=0;for(var ri=0;ri<7;ri++){REP[ri]=Math.max(0,REP[ri]-(mx[ri]||0));nn+=mx[ri]||0}MKP=Math.min(100,Math.round((MKP*10+(+q2[3])))/10);MKO+=(MKO?'.':'')+q2[4]+':'+q2[5]+'~'+q2[3]+'~'+q2[2]+'~'+nn;MKV+=+q2[2];MKB=true;ui();return}
- if(typeof m=='string'&&m.indexOf('mk:res:')==0){MKR=m.slice(7);ui();return}
- if(typeof m=='string'&&m.indexOf('mk:album:')==0){if(mkCur()=='e-dm'){go('mercado');return}MKAQ=m.slice(9);FROMC=true;go('album');FROMC=false;MKAQ='';var tg=fr[fi];tg.addEventListener('load',function(){setTimeout(function(){try{tg.contentWindow.postMessage('start','*')}catch(_){}},350)},{once:true});return}
- if(m=='mk:next'){mkDay();ui();go('mercado');return}
- if(m=='sobre:ambar'){AMBP=20;UV='';PKC='';uvUI();go('abrir');return}
- if(typeof m=='string'&&m.indexOf('rn:')==0){RNT=m.slice(3);pushSh();return}
- if(m=='retos:fr'){RFP=false;RFR=true;go('retos');RFR=false;return}
- if(m=='tienda:amatista'){go('tienda');return}
- if(typeof m=='string'&&m.indexOf('rt:')==0){var z=m.slice(3).split('|');RD=z[0];RRU=z[1]=='1';RAG=+z[2]||0;pushSh();return}
- if(m=='tienda:unis'){TGO='unis';go('tienda');TGO='';return}if(m=='tienda'||m=='tienda:ambar'||m=='shop'){TGO='';go('tienda');return}
- if(m=='buy:s1'){JADEO=false;TPO=false;TMN='';if(AMT<1){TGO='';go('tienda');return}AMT--;BUY='u';UV='';PKC='';uvUI();go('abrir');return}if(typeof m=='string'&&m.indexOf('buy:ua')==0){if(AMB<40||UAD){go('tienda');return}AMBP=40;BUY=null;UV=m.slice(6);PKC='';uvUI();go('abrir');return}if(typeof m=='string'&&m.indexOf('buy:')==0){var c=m.slice(4);JADEO=false;TPO=false;if(c[0]!='u')TMN='';BUY=c[0]=='u'?c:'p'+c.slice(2);if(c[0]=='u'){UV=c.slice(1);PKC=''}else{UV='p10';PKC=c.slice(2)}uvUI();go('abrir');return}
- if(m=='open:s'){UV='';uvUI();go('inicio');return}
- if(typeof m=='string'&&m.indexOf('pend:open')==0){var c2=PEND.splice(+(m.split(':')[2]||0),1)[0];if(!c2)return;PMS=false;BUY=c2;if(c2[0]=='u'){UV=c2.slice(1);PKC=''}else{UV='p10';PKC=c2.slice(1)}uvUI();go('abrir');return}
- if(m=='pend:later'){PMS=false;return}
- if(m=='stage:abrir'){if(STEP=='inicio'&&!BUY){JADEO=JADE;TPO=!JADE&&tpOn()&&TPF;PENDS=!JADEO&&!TPO}STEP='abrir';ui();return}
- if(m=='stage:cartas'){var _nn=0,_rn=0,_rv=0;NWL=[];var _pd=!!BUY||!!GIFT;/*REPSKIP*/(GIFT?[GIFT.id]:DRAWC?DRAWC:UV=='p10'?SBP:S==2?SB2:SB1).forEach(function(id){if(OWN[id]){var _v=MV[CRR[id]!=null?CRR[id]:(window.VCRR||{})[id]||0];if(!_pd){_v=Math.max(0,Math.min(_v,30-MDAY));MDAY+=_v}REP[0]+=_v;_rn++;_rv+=_v}else{OWN[id]=1;_nn++;NWL.push(id)}});RQ=_nn+'.'+_rn+'.'+_rv+'.'+REP.reduce(function(a,b){return a+b},0);if(AMBP){if(AMBP==40)UAD=true;AMB=Math.max(0,AMB-AMBP);AMBP=0}if(PENDS){useS();PENDS=false}if(JADEO){JADE=false}if(TPO){TPN++;if(!tpOn())TPF=false}BUY=null;if(OPN.indexOf(S)<0)OPN+=S;STEP='cartas';ui();var n=fr[1-fi];n.onload=null;FROMC=true;n.src=url('album')+'&t='+Date.now();FROMC=false;PRE=n;return}
- if(typeof m=='string'&&m.indexOf('earn:')==0){AMB+=+m.slice(5);ui();return}
- if(m=='pay'){UV='';uvUI();AMBP=20;if(STEP=='album')go('abrir');return}
- if(m=='home'){AMBP=0;PENDS=false;JADEO=false;TPO=false;TMN='';if(BUY&&STEP=='abrir'){if(BUY=='u')AMT++;else{PEND.unshift(BUY);PMS=true}}BUY=null;UV='';PKC='';uvUI();go('inicio');return}
- if(m=='album'){BUY=null;go('mialbum');return}
- if(m=='again'){GIFT=null;UV='';TMN='';JADEO=false;TPO=false;uvUI();if(RES+GX>0){PENDS=true;go('abrir')}else go('inicio');return}
- if(m=='next'){if(STEP=='inicio'){JADEO=JADE;TPO=!JADE&&tpOn()&&TPF;PENDS=!JADEO&&!TPO;go('abrir')}else if(STEP=='abrir')go('cartas');else if(STEP=='cartas'){if(PRE){var n=PRE,o=cur;PRE=null;STEP='album';fi=fr.indexOf(n);n.style.transition='none';n.style.transform='';n.classList.add('on');o.classList.remove('on');cur=n;try{n.contentWindow.postMessage('start','*')}catch(_){}ui();setTimeout(function(){if(!o.classList.contains('on'))o.src='about:blank'},600)}else{FROMC=true;go('album');FROMC=false}}else go('inicio')}});
-document.querySelectorAll('.pks button[data-s]').forEach(function(b){b.onclick=function(){S=+b.dataset.s;history.replaceState(null,'','#s'+S);RES=3;go('inicio')}});
-document.querySelectorAll('#st li').forEach(function(li){li.onclick=function(){var k=li.dataset.k;if(k=='mialbum'||k=='tienda'||k=='retos'||k=='mercado'){go(k);return}if(k!='inicio'&&STEP=='inicio')useS();go(k)}});
-document.querySelectorAll('#uv button').forEach(function(b){b.onclick=function(){UV=b.dataset.u;uvUI();if(UV==='')go('inicio');else go('abrir')}});
-document.getElementById('gpf').onclick=function(){PFF='';go('perfil')};document.getElementById('gam').onclick=function(){go('amigos')};document.getElementById('ams').onclick=function(){var g={i:0,o:[],p:[],f:['Ana','Diego'],r:1,c:[]};try{if(AGS)g=JSON.parse(AGS)}catch(e){}if(!g.p.length){if(window.SHT)SHT('Primero invita a un amigo en Amigos');alert0('Primero invita a un amigo desde la pantalla Amigos');return}var _nm=g.p.shift();g.o.push(_nm);g.n=(g.n||[]).filter(function(x){return x!=_nm});AGS=JSON.stringify(g);pushSh();if(STEP=='amigos'){var f=document.querySelector('iframe.on');try{f.contentWindow.postMessage('am:set:'+AGS,'*')}catch(e){}}};function alert0(t){var d=document.getElementById('ams');var o=d.textContent;d.textContent=t;setTimeout(function(){d.textContent=o},2200)}
-document.getElementById('rs').onclick=function(){RES=3;MDAY=0;UAD=false;RFST=true;GX=0;RFP=false;AMB=0;AMT=0;SOC=false;RD='';RRU=false;RAG=0;RNT='';BV=true;PEND=[];PMS=false;MKP=0;MKO='';MKS=false;MKC=false;MKR='';REP=[0,0,0,0,0,0,0];OWN={};MKV=0;MKD=0;MKAU='';CAMP=false;MKSEL=false;TF='';TFB=false;MKB=false;MK18=false;JADE=false;JADEO=false;TPF=false;TPN=0;TPO=false;TMN='';document.getElementById('gcp').textContent='Campaña Día de Muertos: activar / quitar';RKN=-1;CDU=[];AGS='';VIT='';PFF='';AJS='';BUY=null;UV='';PKC='';uvUI();OPN='';go('inicio')};
-document.getElementById('sim').onclick=function(){PEND.unshift(PEND.length%2?'u11':'pSx6.2x4');PMS=true;go('inicio')};
-document.getElementById('soc').onclick=function(){SOC=!SOC;SNEW=SOC;GX=SOC?2:0;go(STEP=='tienda'?'tienda':'inicio')};
-document.getElementById('gt').onclick=function(){go('tienda')};
-document.getElementById('grt').onclick=function(){go('retos')};
-document.getElementById('gmk').onclick=function(){go('mercado')};
-document.getElementById('dmo').onclick=function(){AMB+=100;AMT+=20;ui();pushSh();if(['inicio','tienda','retos','mercado','ranking','perfil','amigos','codigos','como','ajustes','mialbum'].indexOf(STEP)>=0)go(STEP)};
-document.getElementById('mka').onclick=function(){REP[0]+=90;ui();if(STEP=='mercado')go('mercado')};
-document.getElementById('mkc').onclick=function(){MKC=true;ui();if(STEP=='mercado')go('mercado')};document.getElementById('mk18').onclick=function(){MK18=true;ui();if(STEP=='mercado')go('mercado')};document.getElementById('mktf').onclick=function(){TF=['c3','c2','c7','c4'].filter(function(x){return !OWN[x]&&x!=mkCur()})[0]||'';TFB=false;go('mercado')};document.getElementById('gjd').onclick=function(){JADE=true;UV='';uvUI();go('inicio')};document.getElementById('gcp').onclick=function(){CAMP=!CAMP;TPF=false;MKSEL=false;if(!CAMP&&MKV>0&&MKR!='w')MKP=Math.min(100,Math.round(MKV/MKAP[mkCur()]*1000)/10);this.textContent=CAMP?'Campaña Día de Muertos: activa (quitar)':'Campaña Día de Muertos: activar / quitar';go(STEP=='mercado'?'mercado':'inicio')};
-document.getElementById('mkd').onclick=function(){MKS=false;go('mercado')};
-document.getElementById('rfr').onclick=function(){RFP=true;pushSh()};
-document.getElementById('rrd').onclick=function(){RD='';RRU=false;RFST=false;go('retos')};
-document.getElementById('nd').onclick=function(){RES=Math.min(SOC?8:6,RES+(SOC?4:3));GX=SOC?2:0;MDAY=0;UAD=false;RD='';RRU=true;RFST=false;TPN=0;mkDay();go(STEP=='retos'||STEP=='mercado'?STEP:'inicio')};
-function fit(){var ph=document.getElementById('ph');/*FITMOB*/if(window.innerWidth<=760){ph.style.transform='';ph.parentNode.style.height='';ph.parentNode.style.width='';return}var h=window.innerHeight-52,w=window.innerWidth-40,s=Math.min(1,h/830,w/393);ph.style.transform='scale('+s+')';ph.parentNode.style.height=(830*s)+'px';ph.parentNode.style.width=(393*s)+'px'}
-window.addEventListener('resize',fit);fit();go('inicio');
-</script><!--CATALOGO14--></body></html>
+<script>
+/* Demo de primera entrada (solo cuentas nuevas). La guía corre sobre una cuenta simulada (datos-demo.js);
+   el servidor elige el sobre de la demo (demo_sobre) y entrega los premios una sola vez (demo_cerrar). */
+(function () {
+  var C = window.MX_CONFIG || {}, R = window.SBREAL = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey), CIERRE = null;
+  var carga = document.getElementById('carga');
+  function app() { location.replace('app.html'); }
+  window.DEMO_CIERRA = function (demo) { if (!CIERRE) CIERRE = R.rpc('demo_cerrar', { hecha: !!demo }).catch(function () {}); return CIERRE; };
+  window.DEMO_FIN = function () { carga.textContent = 'Preparando tu partida…'; carga.classList.remove('fuera'); carga.style.zIndex = 99;
+    (CIERRE || window.DEMO_CIERRA(true)).then(app, app); };
+  function js(src, mod) { return new Promise(function (ok) { var e = document.createElement('script'); if (mod) e.type = 'module'; e.src = src; e.onload = e.onerror = ok; document.body.appendChild(e); }); }
+  R.auth.getSession().then(function (r) {
+    if (!r.data || !r.data.session) return location.replace('index.html');
+    return R.rpc('demo_sobre').then(function (x) {
+      if (x.error || !x.data || !x.data.cartas) return app();
+      window.DEMO_PAQ = x.data.cartas;
+      // Mercado: la carta y el precio reales del día, salvo si es L o UL (no se revelan en la demo)
+      return R.rpc('mercado_estado').then(function (m) {
+        var d = m && m.data, c = d && d.carta;
+        if (c && ['L', 'UL'].indexOf(c.rareza) < 0 && !d.ya_la_tienes && d.apertura) window.DEMO_MK = { carta: c, apertura: +d.apertura, cot: 5 * Math.max(2, Math.ceil(d.apertura * .2 - 1e-9)) }; // precio de la demo = justo 5 × el regalo, para que el 20 % sea exacto
+      }, function () {}).then(function () {
+        return js('datos-demo.js').then(function () { return js('motor/avatar.js'); }).then(function () { return js('motor/shell.js', true); }).then(function () { return js('g/guia.js'); });
+      });
+    });
+  }).catch(app);
+})();
+</script>
+</body>
+</html>

@@ -872,7 +872,7 @@ window.MSG='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="
  S.style.opacity=1;S.style.pointerEvents='auto';R.querySelector('.top2').style.opacity=0;
  S.querySelectorAll('.g5 .w').forEach(function(w,k){w.animate([{opacity:0,transform:'translateY(14px) scale(.9)'},{opacity:1,transform:'none'}],{duration:340,delay:60+k*70,fill:'backwards',easing:'cubic-bezier(.2,.8,.3,1.2)'})});
  setTimeout(function(){S.querySelectorAll('.nb').forEach(function(b){b.style.width=b.dataset.w+'%'})},550);
- var tk=setTimeout(toAlbum,window.P10?2600:1700);S.onclick=function(){clearTimeout(tk);toAlbum()}}
+ var tk=parent.GUIA&&!parent.GUIA.fin?0:setTimeout(toAlbum,window.P10?2600:1700);S.onclick=function(){clearTimeout(tk);toAlbum()}}
 /* transición al álbum: las cartas nuevas suben y se van, como guardándose en el álbum */
 var gone=false;function toAlbum(){if(gone)return;gone=true;var W=R.clientWidth,ico=document.createElement('div');
  ico.innerHTML='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#F2EEE7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 3.5v17M11 8h6M11 11.5h6"/></svg><b>+'+deck.filter(function(c){return c.n}).length+'</b>';
