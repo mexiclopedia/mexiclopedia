@@ -10,6 +10,11 @@ SIN_CARTAS = {'retos-app.html', 'mercado-app.html', 'como-app.html', 'prob-app.h
 UN = "((location.hash.match(/-un[A-Za-z0-9_.%]*/)||[''])[0])+((location.hash.match(/-rk\\d+-pop\\d+(-dt[^-&/]*)?/)||[''])[0])"
 PATCH = {
   'escena.html': [
+    # Vibración (Luis 23/12): al reventar el sobre y al revelar Mística (L=3), Legendaria (4) y UL (5)
+    ('<script src="lib.js"></script>', '<script src="motor/haptic.js"></script><script src="lib.js"></script>'),
+    ("function doBurst(){", "function doBurst(){if(window.MXHAP)MXHAP('open');"),
+    ("function reveal(){var c=deck[pos];if(!c)return;var L=c.r;", "function reveal(){var c=deck[pos];if(!c)return;var L=c.r;if(window.MXHAP&&L>=3)MXHAP(L>=5?'ul':L==4?'l':'m');"),
+    ("cfg.col,cfg.n,L);if(navigator.vibrate)navigator.vibrate(L*12)}", "cfg.col,cfg.n,L)}"),
     # demo de primera entrada: el resumen del sobre no avanza solo mientras la guía está activa
     ("var tk=setTimeout(toAlbum,window.P10?2600:1700)", "var tk=parent.GUIA&&!parent.GUIA.fin?0:setTimeout(toAlbum,window.P10?2600:1700)"),
     # UL: el dedo que se levanta tras mantener no debe caer en «Descúbrelo», que aparece debajo (prueba del 22/12)
