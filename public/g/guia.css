@@ -32,10 +32,13 @@ body #tel{height:calc(100svh - var(--barra) - env(safe-area-inset-bottom))}
 .aba img{position:absolute;left:50%;top:14px;width:98px;margin-left:-49px;border-radius:9px;box-shadow:0 12px 26px rgba(0,0,0,.5);animation:ab .7s var(--ease) both}
 .aba img:nth-child(1){--g:-7deg;--x:-97px;--y:12px}.aba img:nth-child(3){--g:7deg;--x:97px;--y:12px}.aba img:nth-child(2){--g:0deg;--x:0px;--y:-8px;z-index:1}
 @keyframes ab{from{opacity:0;transform:translateY(40px)}to{transform:translate(var(--x),var(--y)) rotate(var(--g))}}
-.rar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:20px 20px 0}
-.rar figure{margin:0;animation:en .4s var(--ease) both}
-.rar img{display:block;width:100%;border-radius:7px}
-.rar figcaption{font-size:11.5px;font-weight:600;text-align:center;margin:6px -8px 0;line-height:1.2}
+.pop.p-rar{width:min(352px,calc(100% - 24px))}
+.rar{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 9px;padding:22px 14px 0}
+.rar hr{width:100%;height:0;margin:-12px 0 0;border:0}
+.rar figure{margin:0;width:calc((100% - 27px)/4);animation:en .4s var(--ease) both}
+.rar span{display:block;overflow:hidden;border-radius:5px;aspect-ratio:300/419;box-shadow:0 5px 12px rgba(0,0,0,.4)}
+.rar img{display:block;width:100%}.rar .ma img{width:106.7%;margin:-2% 0 0 -3.33%}
+.rar figcaption{font-size:11.5px;font-weight:600;text-align:center;margin-top:6px;line-height:1.2}
 .reg{display:flex;align-items:center;justify-content:center;gap:14px;padding:30px 0 4px}
 .reg svg{width:70px;filter:drop-shadow(0 0 22px rgba(245,160,50,.6))}.reg b{font-size:60px;font-weight:800;min-width:130px}
 .rg{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:11px;text-align:left}
@@ -56,3 +59,4 @@ body #tel{height:calc(100svh - var(--barra) - env(safe-area-inset-bottom))}
 #ba.nada>*{visibility:hidden}#ba.fin>*{display:none}#ba.fin #si{display:block;margin:auto}
 @media(prefers-reduced-motion:reduce){#g *{animation-duration:.01s!important;animation-delay:0s!important}.onda{display:none}}
 .eme svg{width:76px;filter:drop-shadow(0 0 22px rgba(47,229,143,.45))}
+.rar .q{filter:blur(3.6px)}
