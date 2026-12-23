@@ -14,6 +14,7 @@ let PACK = null;        // sobre preparado {cartas, nf, mc, fuente}
 let RES = null;         // resultado de confirmar_sobre
 let skew = 0;           // reloj servidor - reloj local (ms)
 let busy = false;
+let VISTOS = [];      // tutoriales ya vistos, guardados en la cuenta (profiles.vistos)
 let GIFT = null;        // carta de un código que se abre con la animación de los sobres {id, nueva, m, who}
 const hex = t => Array.from(new TextEncoder().encode(t || '')).map(b => ('0' + b.toString(16)).slice(-2)).join('');
 const giftH = () => GIFT ? '-gf' + GIFT.id + '-gt' + hex(GIFT.who) + (GIFT.nueva ? '' : '-gr') : '';
@@ -71,7 +72,7 @@ function url(k) {
   if (k === 'mercado' && MKD) { // datos reales en parent.MKD; el hash usa el formato de la pantalla de la demo
     const o = (MKD.ordenes || []).map(x => x.h + '~' + Math.round(x.pct * 10) + '~' + x.m + '~0').join('.');
     const c = MKD.cierre, f = MKD.falta;
-    let seen = false; try { seen = localStorage.getItem('mxmks') === '1'; } catch (e) {}
+    let seen = VISTOS.indexOf('mercado') >= 0; try { seen = seen || localStorage.getItem('mxmks') === '1'; } catch (e) {}
     return 'r-mercado.html#a' + ST.ambar + '-m' + ST.amatista + '-p' + (+MKD.avance_pct || 0) + (o ? '-o' + enc(o) : '') + (seen ? '-sn' : '') +
       (MKD.abierto ? '' : '-c') + '-rp' + (MKD.saldo_m || 0) + (MKD.ya_la_tienes && !c ? '-yt' : '') + '-d0-v' + (MKD.avance_m || 0) +
       (f ? '-tf' + f.carta.id + (f.comprada ? '-tb' : '') : '') + (c ? '-au' + c.card + '_' + c.pct + '_' + c.v + '_' + c.sobrante : '') +
@@ -319,7 +320,7 @@ window.addEventListener('message', async e => {
     await refresh().catch(() => {}); RKL = window.RKL = await rpc('ranking_lista').catch(() => RKL); go('perfil'); return;
   }
   if (m.indexOf('pf:vit:') === 0) { rpc('guardar_vitrina', { ids: m.slice(7).split('~') }).then(loadState).catch(() => toast('No se pudo guardar la vitrina')); return; }
-  if (m === 'mk:seen') { try { localStorage.setItem('mxmks', '1'); } catch (_) {} return; }
+  if (m === 'mk:seen') { try { localStorage.setItem('mxmks', '1'); } catch (_) {} if (VISTOS.indexOf('mercado') < 0) { VISTOS.push('mercado'); rpc('marcar_visto', { k: 'mercado' }).catch(() => {}); } return; } // «Cómo funciona» del Mercado: una sola vez por cuenta (Luis 23/12)
   if (m.indexOf('mk:buy:') === 0 || m.indexOf('mk:tf:') === 0 || m.indexOf('mk:own:') === 0) { refresh().catch(() => {}); return; }
   if (m.indexOf('mk:album:') === 0) { await refresh().catch(() => {}); go('mialbum'); return; }
   if (m.indexOf('mk:err:') === 0) { toast(MKERR[m.slice(7)] || 'No se pudo completar la orden'); if (/precio_vencido|mercado_cerrado/.test(m)) toMercado(); return; }
@@ -349,7 +350,8 @@ function next() {
   if (!data || !data.session) { location.replace('index.html'); return; }
   EMAIL = (data.session.user && data.session.user.email) || '';
   // Registro 22/12: sin @ y fecha de nacimiento no se entra al juego (index.html pide «Un paso más»)
-  try { const ce = await rpc('cuenta_estado'); if (ce && ce.falta) { location.replace('index.html'); return; } } catch (_) {}
+  try { const ce = await rpc('cuenta_estado'); if (ce && ce.falta) { location.replace('index.html'); return; } VISTOS = (ce && ce.vistos) || []; } catch (_) {}
+  try { if (localStorage.getItem('mxmks') === '1' && VISTOS.indexOf('mercado') < 0) { VISTOS.push('mercado'); rpc('marcar_visto', { k: 'mercado' }).catch(() => {}); } } catch (_) {}
   rpc('mi_avatar').then(a => { window.MXAV = a || ''; }).catch(() => {});
   let cf = 0;
   try { cf = await enlaces(); await refresh(); await prepare(); }
