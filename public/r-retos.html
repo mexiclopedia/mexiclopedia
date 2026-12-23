@@ -913,7 +913,7 @@ document.addEventListener('click',function(e){var t=e.target;if(!t.closest)retur
   if(/Cuenta|Mi perfil/.test(tx)){stop();if(PFP){closeDrw();return}send('perfil');return}
   if(/Cómo se juega/.test(tx)){stop();if(CJP){closeDrw();return}send('como');return}
   if(/Ajustes/.test(tx)){stop();if(AJP){closeDrw();return}send('ajustes');return}
-  if(/Cerrar sesión/.test(tx)){stop();toast('Próximamente en la demo');return}
+  if(/Cerrar sesión/.test(tx)){stop();closeDrw();send('aj:out');return}
   var g=/Sobres/.test(tx)?'home':/Álbum/.test(tx)?'album':/Tienda/.test(tx)?'tienda':'';if(g){stop();if(da.classList.contains('on')){closeDrw();return}send(g);return}return}
  if(t.closest('img.hav,img.av2,.sring,.hav')){stop();if(!PFP)send('perfil');return}
  var cap=t.closest('.grp,.caps');if(cap){var bs=[].slice.call(cap.querySelectorAll('b')),x=e.clientX,best=0,bd=1e9;bs.slice(0,4).forEach(function(b,k){var r=b.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-x);if(d<bd){bd=d;best=k}});

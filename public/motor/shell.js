@@ -22,6 +22,13 @@ let RK = null;          // mi_ranking
 let RT = null;          // reto_estado
 const enc = x => encodeURIComponent(String(x)).replace(/-/g, '%2D').replace(/!/g, '%21');
 
+// si el servidor no responde, signOut devuelve error y deja la sesión guardada: se borra al menos en este dispositivo
+async function cerrarSesion() {
+  const au = (window.SBREAL || sb).auth; // en la demo, sb es la cuenta simulada
+  try { const r = await au.signOut({ scope: 'local' }); if (r && r.error) throw r.error; }
+  catch (_) { try { Object.keys(localStorage).forEach(k => { if (/^sb-.*-auth-token/.test(k)) localStorage.removeItem(k); }); } catch (e) {} }
+  location.replace('index.html');
+}
 function toast(t) { aviso.textContent = t; aviso.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => aviso.classList.remove('on'), 2200); }
 async function rpc(n, a) { const { data, error } = await sb.rpc(n, a || {}); if (error) throw new Error(error.message); return data; }
 
@@ -311,8 +318,8 @@ window.addEventListener('message', async e => {
   if (m.indexOf('cd:card:') === 0) { refresh().catch(() => {}); return; } // el servidor ya entregó la carta o el sobre
   if (m === 'ajustes') { await refresh().catch(() => {}); go('ajustes'); return; }
   if (m.indexOf('aj:st:') === 0) { try { await rpc('guardar_ajustes', { a: JSON.parse(m.slice(6)) }); await loadState(); } catch (_) { toast('No se pudo guardar'); } return; }
-  if (m === 'aj:out') { await sb.auth.signOut().catch(() => {}); location.replace('index.html'); return; }
-  if (m === 'aj:del') { try { await rpc('borrar_cuenta'); } catch (_) { toast('No se pudo borrar la cuenta'); return; } await sb.auth.signOut().catch(() => {}); location.replace('index.html'); return; }
+  if (m === 'aj:out') { await cerrarSesion(); return; }
+  if (m === 'aj:del') { try { await rpc('borrar_cuenta'); } catch (_) { toast('No se pudo borrar la cuenta'); return; } await cerrarSesion(); return; }
   if (m === 'perfil' || m === 'ranking') { PFA = null; try { await refresh(); RKL = window.RKL = await rpc('ranking_lista'); } catch (_) { toast('Sin conexión'); return; } go(m); return; }
   if (m.indexOf('rk:seen:') === 0) { try { localStorage.setItem('mxrk', JSON.stringify({ n: RKL ? RKL.cartas : +m.slice(8), pos: RKL ? RKL.pos : 1 })); } catch (_) {} return; }
   if (m.indexOf('pf:un:') === 0) {
