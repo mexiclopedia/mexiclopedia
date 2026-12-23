@@ -353,7 +353,7 @@ function next() {
   // Registro 22/12: sin @ y fecha de nacimiento no se entra al juego (index.html pide «Un paso más»)
   try { const ce = await rpc('cuenta_estado'); if (ce && ce.falta) { location.replace('index.html'); return; } if (ce && ce.demo === null) { location.replace('demo.html'); return; } VISTOS = (ce && ce.vistos) || []; } catch (_) {}
   try { if (localStorage.getItem('mxmks') === '1' && VISTOS.indexOf('mercado') < 0) { VISTOS.push('mercado'); rpc('marcar_visto', { k: 'mercado' }).catch(() => {}); } } catch (_) {}
-  rpc('mi_avatar').then(a => { window.MXAV = a || ''; }).catch(() => {});
+  (function foto(k) { rpc('mi_avatar').then(a => { if (!window.MXAV) window.MXAV = a || ''; }).catch(() => { if (k < 5) setTimeout(() => foto(k + 1), 1500 * k); }); })(1); // con mala señal se vuelve a pedir
   let cf = 0;
   try { cf = await enlaces(); await refresh(); await prepare(); }
   catch (e) { carga.textContent = /cuenta_borrada/.test(e.message) ? 'Esta cuenta está en proceso de borrarse.' : 'No se pudo cargar tu partida. Recarga la página.'; return; }
