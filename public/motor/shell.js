@@ -51,12 +51,12 @@ function clk() { if (!ST || !ST.next_at) return -1; return Math.max(0, Math.roun
 window.MXCLK = () => ST ? clk() : null; // las pantallas arrancan su reloj con el dato real
 const MISIONES_ON = false;
 function shState() {
-  const mi = MISIONES_ON && ST && ST.mision; // Luis 23/12: misiones apagadas hasta tener la lista nueva (datos guardados)
+  const mi = MISIONES_ON && ST && ST.mision; // Luis 23/12: misiones y calendario de 7 días apagados hasta tener la lista nueva (datos guardados)
   window.MXUN = ST ? ST.username || '' : '';
   return JSON.stringify({ clk: clk(), own: ownIds().length, un: ST ? ST.username || '' : '', tot: CAT.tot, nu: CAT.nu, sal: ST ? ST.saldo_m : 0, amb: ST ? ST.ambar : 0, amt: ST ? ST.amatista : 0,
     soc: false, res: res(), gx: 0, rnt: rntStr(), pend: 0, rfp: rfpObj(), step: STEP, nof: (ST && ST.ajustes && ST.ajustes.off) || [], ud: !!(ST && ST.uni_hoy), // ud: ya usó hoy su sobre de universo con ámbar
     rd: rdStr(), mk: mkSt(), ag: JSON.stringify(agObj()),
-    ms: { i: mi || 0, ok: !!(mi && ST.mision_ok), k: ST ? ST.cal_k || 0 : 0, kok: !!(ST && !ST.mision && ST.cal_ok), am: !!(AGD && AGD.ms_amigos) } });
+    ms: { i: mi || 0, ok: !!(mi && ST.mision_ok), k: ST ? ST.cal_k || 0 : 0, kok: !!(MISIONES_ON && ST && !ST.mision && ST.cal_ok), am: !!(AGD && AGD.ms_amigos) } });
 }
 function base() { return '-a' + ST.ambar + '-m' + ST.amatista + '-pva-ow' + ownIds().join('~'); }
 function packH() { return PACK ? '-c6-dw' + PACK.cartas.join('~') + '-nf' + PACK.nf + '-mc' + PACK.mc : ''; }
