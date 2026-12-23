@@ -28,13 +28,25 @@
     }
     return null;
   }
+  // Imágenes que SIEMPRE son tuyas (encabezado, menú, Mi perfil, Ajustes, tarjeta de compartir, tu fila del Ranking).
+  // No se les busca un @ alrededor: un aviso como «@luis confía en ti» en la misma pantalla hacía que el encabezado
+  // se tomara por la foto de esa persona y se quedara con el ajolote (Luis 23/12, Álbum).
+  var MIAS = 'img.hav,img.av2,img.xav,img.pf-av,.prf img,.aj-me img';
+  function mias() {
+    var my = url(mine()); if (!my) return;
+    document.querySelectorAll(MIAS).forEach(function (i) {
+      if (i.getAttribute('src') !== my) i.setAttribute('src', my);
+      i.dataset.mxav = '1';
+    });
+  }
   function pintar() {
     var a = mine(), my = url(a);
+    mias();
     var C = cache(), yo = ''; try { yo = TOP.MXUN || ''; } catch (e) {}
     document.querySelectorAll('img').forEach(function (i) {
       var s = i.getAttribute('src') || '';
       if (!(/(^|\/)cartas\/avatar\.webp$|rt\/avatar\.png$/.test(s) || i.dataset.mxav)) return;
-      if (!yo) return;
+      if (!yo || i.matches(MIAS)) return;
       // la demo usa la misma imagen para otros jugadores (solicitudes, «Te falta… para pasar a @x»): ahí va la foto de esa persona
       var u = i.dataset.mxav && i.dataset.mxav !== '1' ? i.dataset.mxav : (i.dataset.mxav === '1' ? null : handle(i));
       if (u && yo && u !== yo) { i.dataset.mxav = u; if (!(u in C)) return pedir(u); if (C[u] && s !== url(C[u])) i.setAttribute('src', url(C[u])); return; }
@@ -102,4 +114,6 @@
   window.MXAVOPEN = hoja;
   function tick() { try { pintar(); perfil(); } catch (e) {} }
   setInterval(tick, 400); setTimeout(tick, 30);
+  // al redibujarse una pantalla, tu foto entra antes de que se vea el ajolote
+  try { new MutationObserver(mias).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
 })();
