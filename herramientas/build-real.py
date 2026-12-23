@@ -88,6 +88,13 @@ PATCH = {
     ("scale('+(fa?3.2:4.2)+')',opacity:0}],{duration:1100,", "scale(4.2)',opacity:0}],{duration:1100,"),
     ("if(fa){flowers(70);burst(['#ffd56b','#fff1c1','#ffffff'],110,5)}", "if(fa){flowers(130);burst(['#ffd56b','#fff1c1','#ffffff'],170,5);setTimeout(function(){flowers(50);if(window.MXHAP)MXHAP('ul')},950)}"),
     ('#R .blk{', '#R .mats canvas.fasoft{filter:blur(8px) brightness(.5) saturate(1.05)}#R .blk{'),
+  # Primer sobre sin cuenta (23/12): sobre centrado al tocar, reversos casi del tamaño de la carta y que nacen del ancho del sobre
+  ('dx=tcx-(rc.left+rc.width/2)+5*W/375,dy=tcy-(rc.top+rc.height/2)',
+   'q0=pk.offsetParent.getBoundingClientRect(),dx=tcx-(q0.left+pk.offsetLeft+pk.offsetWidth/2),dy=tcy-(q0.top+pk.offsetTop+pk.offsetHeight/2)'),
+  ('s0=(262*.74*1.12*Math.min(kx,ky))/SW.offsetWidth*1.015,',
+   's0=.94,'),
+  ("SW.animate([{transform:T0+' translateY(34px) scale(.42)',opacity:0},{transform:T0+' translateY(-8px) scale(1.08)',opacity:1,offset:.5},{transform:T0+' scale(.97)',offset:.78},{transform:T0}]",
+   "var a0=Math.min(.86,240*Math.min(INTRO.kx,INTRO.ky)/(SW.offsetWidth*INTRO.s0));SW.animate([{transform:T0+' translateY(10px) scale('+a0+')',opacity:0},{transform:T0+' scale('+(a0+.06)+')',opacity:1,offset:.16},{transform:T0+' translateY(-6px) scale(1.05)',offset:.56},{transform:T0+' scale(.985)',offset:.8},{transform:T0}]"),
   ],
   'album.html': [("var CD=GFM?[", "var CD=GFM&&window.VP&&VP[GFM[1]]?[{img:GFM[1],u:0,s:0,n:+VP[GFM[1]].n,pos:5,rz:VP[GFM[1]].rz}]:GFM?["),
                  ("src=\"wrapped.html#inapp'", "src=\"r-wrapped.html#inapp'"),
