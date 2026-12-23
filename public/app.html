@@ -6,6 +6,10 @@
 <meta name="theme-color" content="#1B1817">
 <title>Mexiclopedia</title>
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@600&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script>
+/* Entrada rápida (Luis 24/12): lo pesado de la pantalla de sobres se descarga mientras el servidor contesta */
+['r-escena.html','vpool-real.js','bo-real.js','lib.js','cifras-real.js'].forEach(function(u){fetch(u).catch(function(){})});
+</script>
 <style>
 html,body{margin:0;height:100%;background:#1B1817;overflow:hidden;font-family:Rubik,system-ui,sans-serif}
 #tel{position:relative;width:100%;max-width:480px;height:100svh;margin:0 auto;background:#1B1817;overflow:hidden}
@@ -14,11 +18,10 @@ html,body{margin:0;height:100%;background:#1B1817;overflow:hidden;font-family:Ru
 #tel iframe.on{opacity:1;z-index:2}
 #carga{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;color:#9a918a;font-size:13px;background:#1B1817;transition:opacity .3s}
 #carga.fuera{opacity:0;pointer-events:none}
+#carga img{position:fixed;pointer-events:none}
 #aviso{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);z-index:9;background:#F2EEE7;color:#1B1817;font:600 12.5px Rubik;padding:9px 16px;border-radius:99px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
 #aviso.on{opacity:1}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script>
 </head>
 <body>
 <div id="tel">
@@ -27,6 +30,15 @@ html,body{margin:0;height:100%;background:#1B1817;overflow:hidden;font-family:Ru
   <div id="carga">Cargando tu partida…</div>
   <div id="aviso"></div>
 </div>
+<script>
+/* El sobre se ve desde el principio, en el lugar exacto donde quedó la última vez en esta ventana (shell.js lo guarda) */
+(function(){try{var p=JSON.parse(localStorage.getItem('mxsob')||'null'),c=document.getElementById('carga');
+ if(!p||p[4]!=innerWidth||p[5]!=innerHeight||localStorage.getItem('mxok')!=='1')return;
+ var h=p[3]*1.17456,i=new Image();i.className='fijo';i.alt='Cargando tu partida…';i.style.cssText='height:'+h+'px;left:'+(p[0]+p[2]/2-h*593/902/2)+'px;top:'+(p[1]-p[3]*.03741)+'px';i.src='bv/sobre.webp';
+ i.onload=function(){if(c.textContent=='Cargando tu partida…'){c.textContent='';c.appendChild(i)}}}catch(e){}})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 <script src="motor/pc-real.js"></script>
 <script src="motor/avatar.js"></script>
 <script type="module" src="motor/shell.js"></script>

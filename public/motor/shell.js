@@ -19,11 +19,14 @@ let GIFT = null;        // carta de un código que se abre con la animación de 
 const hex = t => Array.from(new TextEncoder().encode(t || '')).map(b => ('0' + b.toString(16)).slice(-2)).join('');
 const giftH = () => GIFT ? '-gf' + GIFT.id + '-gt' + hex(GIFT.who) + (GIFT.nueva ? '' : '-gr') : '';
 let RK = null;          // mi_ranking
+const SIM = !!(window.SBREAL || window.GUIA); // demo con cuenta simulada: no toca las marcas de este dispositivo
+function marca(k, v) { if (SIM) return; try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) {} }
 let RT = null;          // reto_estado
 const enc = x => encodeURIComponent(String(x)).replace(/-/g, '%2D').replace(/!/g, '%21');
 
 // si el servidor no responde, signOut devuelve error y deja la sesión guardada: se borra al menos en este dispositivo
 async function cerrarSesion() {
+  marca('mxok', null); marca('mxsob', null);
   const au = (window.SBREAL || sb).auth; // en la demo, sb es la cuenta simulada
   try { const r = await au.signOut({ scope: 'local' }); if (r && r.error) throw r.error; }
   catch (_) { try { Object.keys(localStorage).forEach(k => { if (/^sb-.*-auth-token/.test(k)) localStorage.removeItem(k); }); } catch (e) {} }
@@ -120,9 +123,19 @@ function rkH() {
 function swapTo(n, start) {
   const o = cur; n.classList.add('on'); if (o && o !== n) o.classList.remove('on'); cur = n; fi = fr.indexOf(n);
   if (start) { try { n.contentWindow.postMessage('start', '*'); } catch (e) {} }
-  carga.classList.add('fuera');
+  sobreFijo(n); carga.classList.add('fuera');
   const vieja = o && o.src; // si en estos 600 ms ya se pidió otra pantalla en este iframe, no se borra
   setTimeout(() => { if (o && o !== n && !o.classList.contains('on') && o !== PRE && o.src === vieja) o.src = 'about:blank'; }, 600);
+}
+// Guarda dónde queda el sobre de Inicio para enseñarlo desde el primer momento en la próxima visita (app.html)
+function sobreFijo(n) {
+  if (SIM || STEP !== 'inicio') return;
+  try {
+    const pk = PACK && n.contentDocument.querySelector('#DM .stage .pk'); if (!pk) { marca('mxsob', null); return; }
+    const an = pk.getAnimations(), f = n.getBoundingClientRect(); an.forEach(a => { a.currentTime = 0; });
+    const b = pk.getBoundingClientRect();
+    marca('mxsob', JSON.stringify([f.left + b.left, f.top + b.top, b.width, b.height, innerWidth, innerHeight].map(x => +x.toFixed(1))));
+  } catch (_) {}
 }
 function go(k) {
   if (NUEVA && k === 'inicio' && !GIFT) { location.reload(); return; }
@@ -355,14 +368,23 @@ function next() {
 
 (async () => {
   const { data } = await sb.auth.getSession();
-  if (!data || !data.session) { location.replace('index.html'); return; }
+  if (!data || !data.session) { marca('mxok', null); try { sessionStorage.setItem('mxns', '1'); } catch (_) {} location.replace('index.html'); return; }
+  try { sessionStorage.removeItem('mxns'); } catch (_) {}
   EMAIL = (data.session.user && data.session.user.email) || '';
   // Registro 22/12: sin @ y fecha de nacimiento no se entra al juego (index.html pide «Un paso más»)
-  try { const ce = await rpc('cuenta_estado'); if (ce && ce.falta) { location.replace('index.html'); return; } if (ce && ce.demo === null) { location.replace('demo.html'); return; } VISTOS = (ce && ce.vistos) || []; } catch (_) {}
+  // Entrada rápida: si la cuenta ya jugó aquí (mxok) y no trae enlaces pendientes, todo se pide a la vez
+  const datos = () => Promise.all(SIM ? [refresh().then(prepare)] : [loadState(), loadOwn(), prepare()]);
+  let adel = null;
+  try { if (!SIM && localStorage.getItem('mxok') === '1' && !localStorage.getItem('mxinv') && !localStorage.getItem('mxconf')) { adel = datos(); adel.catch(() => {}); } } catch (_) {}
+  try { const ce = await rpc('cuenta_estado'); if (ce && ce.falta) { marca('mxok', null); location.replace('index.html'); return; } if (ce && ce.demo === null) { marca('mxok', null); location.replace('demo.html'); return; } VISTOS = (ce && ce.vistos) || []; if (ce) marca('mxok', '1'); } catch (_) {}
   try { if (localStorage.getItem('mxmks') === '1' && VISTOS.indexOf('mercado') < 0) { VISTOS.push('mercado'); rpc('marcar_visto', { k: 'mercado' }).catch(() => {}); } } catch (_) {}
   (function foto(k) { rpc('mi_avatar').then(a => { if (!window.MXAV) window.MXAV = a || ''; }).catch(() => { if (k < 5) setTimeout(() => foto(k + 1), 1500 * k); }); })(1); // con mala señal se vuelve a pedir
   let cf = 0;
-  try { cf = await enlaces(); await refresh(); await prepare(); }
+  try {
+    cf = await enlaces(); await (adel || datos());
+    // la campana, el Reto, el Mercado y los amigos llegan después: no retrasan el sobre
+    if (!SIM) { const resto = Promise.all([loadReto(), loadMk(), loadAg(), loadCat().catch(() => {})]).then(pushSh); if (cf) await resto; else resto.catch(() => {}); }
+  }
   catch (e) { carga.textContent = /cuenta_borrada/.test(e.message) ? 'Esta cuenta está en proceso de borrarse.' : 'No se pudo cargar tu partida. Recarga la página.'; return; }
   if (cf) openConf(cf); else go('inicio');
   setInterval(() => { if (STEP === 'inicio' && ST && ST.next_at && clk() === 0) toInicio(); }, 15000);
