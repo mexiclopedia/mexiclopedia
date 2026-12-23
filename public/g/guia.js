@@ -26,11 +26,11 @@
     var c = {}, V = window.VPD || {}; mias().forEach(function (k) { var x = V[k]; if (x) { c[x.t] = c[x.t] || { n: 0, tema: x.t, uni: x.u, tot: x.tot }; c[x.t].n++; } });
     return Object.keys(c).map(function (k) { return c[k]; }).sort(function (a, b) { return b.n - a.n; })[0] || { n: 0, tema: '', uni: '', tot: 0 };
   }
+  function cuantas(u) { var V = window.VPD, m = mias(), c = m.filter(function (k) { return V[k].u == u; }).length; return c == m.length ? 'Tus ' + c + ' cartas son de ' : c * 2 > m.length ? 'La mayoría de tus cartas son de ' : c > 1 ? 'Tienes ' + c + ' cartas de ' : 'Tienes una carta de '; }
   var MT = D.mkT, MG = MT - 1; // 20 % de la carta del Mercado (precio real del día) y el regalo (ya tenía 1 M de la repetida)
   function saldo7() { return D.st.saldo_m == MT && new RegExp('-rp' + MT + '(-|$)').test(win().location.hash); }
   function vence() { var o = q('.mk-sh #ok'); if (o && o.dataset.exp && !o._v) { o._v = 1; var id = turno; o.click(); setTimeout(function () { if (id == turno) ir(P.findIndex(function (p) { return p.x == 'todo'; })); }, 900); } } // pasó el minuto: vuelve a pedir el precio
   function guarda(k) { return function () { return q('.cnum', new RegExp('^Carta ' + k + ' de')) && q('.nx .bt'); }; }
-  var esp = function () { return D.especial; }, aciertos = 0;
   function igual(t) { return function (e) { return e.textContent.trim() == t; }; }
 
   /* c capítulo · va mensaje al juego al entrar · si cuándo está lista la pantalla · en elementos que se rodean (el primero es el que se toca)
@@ -42,11 +42,6 @@
     { c: 0, modo: 'toca', ya: 1300, si: carta(0), en: function () { return [q('.dbtn')]; }, y: 't', claro: .5, t: 'Tu primera carta', d: 'Toca «Descúbrelo» para leer su historia.', listo: ficha, pc: { d: 'Haz clic en «Descúbrelo» para leer su historia.' } },
     { c: 0, modo: 'hoja', ya: 500, si: ficha, en: function () { return [q('.fiche .x')]; }, listo: function () { return !ficha(); } },
     { c: 0, modo: 'toca', pasa: 1, ya: 350, si: carta(0), en: mazo(), y: 't', t: 'Todas traen una historia', d: 'Ahora toca la carta para ver la que sigue.', listo: function () { return esc().pos > 0; }, pc: { d: 'Ahora haz clic en la carta para ver la que sigue.' } },
-    { c: 0, modo: 'libre', pasa: 1, si: carta(1), en: mazo(), listo: function () { return esc().pos > 1; } },
-    { c: 0, modo: 'toca', pasa: 1, ya: 900, si: carta(2), en: function () { return [q('.rc.top')]; }, y: 't', t: 'Esta es una carta Rara', d: 'Sale menos que una Común. Tócala para seguir.', listo: function () { return esc().pos > 2; }, pc: { d: 'Sale menos que una Común. Haz clic en ella para seguir.' } },
-    { c: 0, modo: 'libre', pasa: 1, si: carta(3), en: mazo(), listo: function () { return esc().pos > 3; } },
-    { c: 0, modo: 'toca', mantener: 1, ya: 700, salta: function () { return esp() != 'UL'; }, si: function () { return q('.hold'); }, en: function () { return [circ(q('.hold'), 60)]; }, t: '¡Ojo! Aquí viene algo especial', d: 'Deja el dedo en el círculo para descubrir qué carta es.', listo: function () { return !q('.hold') && !qq('.rc.veiled').length; }, pc: { d: 'Mantén presionado el círculo para descubrir qué carta es.' } },
-    { c: 0, modo: 'toca', pasa: 1, ya: 3200, si: carta(4), en: mazo(), y: 't', claro: .5, t: function () { return '¡Te salió una ' + RZ[esp()] + '!'; }, d: function () { return esp() == 'UL' ? 'No hay carta más difícil de encontrar.' : 'De estas salen muy pocas.'; }, listo: function () { return esc().pos > 4; } },
     { c: 0, modo: 'toca', pasa: 1, ya: 900, si: carta(5), en: function () { return [q('.rc.top'), q('.rc.top .new')]; }, y: 't', t: 'Esta ya te había salido', d: 'Te da M, tus puntos para el Mercado. Toca la carta para seguir.', listo: function () { return esc().phase == 'sum'; }, pc: { d: 'Te da M, tus puntos para el Mercado. Haz clic en la carta para seguir.' } },
     { c: 0, modo: 'info', ya: 1300, si: function () { return q('.g5n'); }, en: function () { return [q('.g5n')]; }, t: 'Te llevas 5 cartas nuevas', d: 'Todas van a tu álbum.' },
     { c: 0, modo: 'pop', x: 'rar', t: 'Hay 7 tipos de cartas', d: 'De la más fácil a la más difícil de encontrar. Algunas todavía no se dejan ver…', sale: function () { var s = q('.sum'); s && s.click(); } },
@@ -67,7 +62,7 @@
     { c: 2, modo: 'info', si: inicio, en: function () { return [qq('.grp .cv')[2]]; }, t: 'Tus M', d: 'Son los puntos que te dan las cartas repetidas. Ya tienes 1 y al rato la vas a usar.', pc: { en: function () { return [sup('#pch [data-m]')]; } } },
 
     { c: 3, modo: 'toca', si: inicio, en: function () { return [tab(/Álbum/)]; }, t: 'Vamos a ver tu álbum', d: 'Toca «Álbum» aquí abajo.', listo: function () { return en('r-mialbum'); }, pc: { en: function () { return [men('mialbum')]; }, d: 'Haz clic en «Álbum», en el menú de la izquierda.' } },
-    { c: 3, modo: 'toca', ya: 500, si: function () { return en('r-mialbum') && q('.bn'); }, en: function () { return [q('.bn', new RegExp('^' + lleno().uni))]; }, t: 'El álbum tiene 6 universos', d: function () { var V = window.VPD, u = lleno().uni, t = mias().every(function (k) { return V[k].u == u; }); return (t ? 'Tus 5 cartas son de ' : 'Casi todas tus cartas son de ') + u + '. Tócalo para entrar.'; }, listo: function () { return q('.tmx'); }, pc: { si: function () { return en('r-mialbum') && q('.ups span'); }, en: function () { return [q('.ups span', new RegExp('^' + lleno().uni))]; }, d: function () { var V = window.VPD, u = lleno().uni, t = mias().every(function (k) { return V[k].u == u; }); return (t ? 'Tus 5 cartas son de ' : 'Casi todas tus cartas son de ') + u + '. Haz clic ahí.'; }, listo: function () { return tocado && q('.ups span.on', new RegExp('^' + lleno().uni)); } } },
+    { c: 3, modo: 'toca', ya: 500, si: function () { return en('r-mialbum') && q('.bn'); }, en: function () { return [q('.bn', new RegExp('^' + lleno().uni))]; }, t: 'El álbum tiene 6 universos', d: function () { var u = lleno().uni; return cuantas(u) + u + '. Tócalo para entrar.'; }, listo: function () { return q('.tmx'); }, pc: { si: function () { return en('r-mialbum') && q('.ups span'); }, en: function () { return [q('.ups span', new RegExp('^' + lleno().uni))]; }, d: function () { var u = lleno().uni; return cuantas(u) + u + '. Haz clic ahí.'; }, listo: function () { return tocado && q('.ups span.on', new RegExp('^' + lleno().uni)); } } },
     { c: 3, modo: 'toca', ya: 400, si: function () { return q('.tmx'); }, en: function () { return [q('.tmx', new RegExp('^' + lleno().tema))]; }, t: 'Este es tu tema más lleno', d: function () { var l = lleno(); return 'Ya juntaste ' + l.n + (l.n > 1 ? ' cartas' : ' carta') + ' de ' + l.tema + '. Tócalo para ver las que tienes y las que te faltan.'; }, listo: function () { return q('.grd'); }, pc: { si: function () { return q('.pcab .tc'); }, en: function () { return [tema()]; }, d: function () { var l = lleno(); return 'Ya juntaste ' + l.n + (l.n > 1 ? ' cartas' : ' carta') + ' de ' + l.tema + '. Haz clic para ver las que tienes y las que te faltan.'; }, listo: function () { return tocado && tema().classList.contains('on'); } } },
     { c: 3, modo: 'info', ya: 500, si: function () { return q('.grd'); }, en: function () { var a = qq('.grd>.s'), t = a.filter(function (e) { return !e.classList.contains('e'); })[0], f = a[a.indexOf(t) + 1]; if (t && f && !f.classList.contains('e')) f = a[a.indexOf(t) - 1]; return [t, f]; }, t: 'Una que tienes y una que te falta', d: 'Las que te faltan solo muestran su número. Para saber cuál es, te tiene que salir.' },
     { c: 3, modo: 'info', si: function () { return q('.pgl'); }, en: function () { return [junta(qq('.pgl,.pnh'))]; }, t: 'Si llenas un tema, te damos un sobre', d: 'Si llenas un universo completo, te damos 10. Y si terminas el álbum, te ganas una carta secreta.' },
@@ -105,6 +100,26 @@
     { c: 7, modo: 'final', ya: 300, si: inicio, en: function () { return [q('.grp .pp'), qq('.grp .cv')[0]]; }, y: 'b', t: 'Tienes 5 sobres por abrir', d: 'Te regalamos 3 y con tus 40 de ámbar abres otros 2. ¡Que te salgan buenas cartas!', b: 'Empezar a jugar', pc: { en: function () { return [sup('#pcres'), sup('#pch [data-t]')]; } } },
     { c: 7, modo: 'final', entra: function () { D.termina(false); va('home'); }, ya: 700, si: function () { return inicio() && D.st.reserve == 3; }, en: function () { return [q('.grp .pp'), tab(/Retos/)]; }, t: 'Tienes 3 sobres por abrir', d: 'Son un regalo de bienvenida. Y si juegas el Reto del día, puedes ganar ámbar para abrir otros 2.', b: 'Empezar a jugar', pc: { en: function () { return [sup('#pcres'), men('retos')]; } } }
   ];
+  // cartas 2 a 6: el sobre sale con la probabilidad normal, así que cada paso mira la rareza de la carta que toca (r: 0 Común … 4 Legendaria, 5 Ultra Legendaria, 6 Full art)
+  function rar(k) { var c = (esc().deck || [])[k]; return c ? c.r : 0; }
+  function otra(k) { for (var i = 1; i < k; i++) if (rar(i) == rar(k)) return true; return false; } // esa rareza ya se explicó
+  function linea() { return q('.lgcv'); } // la línea que se desliza para abrir una Legendaria
+  var DIF = { 1: ['Esta es una carta Rara', 'Sale menos que una Común.'], 2: ['Esta es una Ultra Rara', 'Es más difícil de encontrar que una Rara.'], 3: ['¡Te salió una Mística!', 'De estas salen pocas.'], 4: ['¡Te salió una Legendaria!', 'De estas salen muy pocas.'], 5: ['¡Te salió una Ultra Legendaria!', 'No hay carta más difícil de encontrar.'], 6: ['¡Te salió una Full art!', 'Es una obra única de un artista.'] };
+  function especial(k) { // antes de verla: la UL se abre dejando el dedo; la Legendaria, deslizando
+    return [
+      { c: 0, modo: 'toca', mantener: 1, ya: 700, salta: function () { return rar(k) < 5; }, si: function () { return esc().pos == k && q('.hold'); }, en: function () { return [circ(q('.hold'), 60)]; }, t: '¡Ojo! Aquí viene algo especial', d: 'Deja el dedo en el círculo para descubrir qué carta es.', listo: function () { return !q('.hold') && !qq('.rc.veiled').length; }, pc: { d: 'Mantén presionado el círculo para descubrir qué carta es.' } },
+      { c: 0, modo: 'toca', pantalla: 1, y: 't', salta: function () { return rar(k) != 4; }, si: function () { return esc().pos == k && (linea() || !esc().busy); }, en: function () { var o = juego(); return [{ x: 0, y: 0, w: o.w, h: o.h }]; }, t: '¡Ojo! Aquí viene algo especial', d: 'Desliza el dedo de lado a lado, sobre la línea.', listo: function () { return !linea(); }, pc: { d: 'Haz clic en la línea y arrastra de lado a lado.' } }
+    ];
+  }
+  function sigue1(k) {
+    var toca = function () { return PC ? ' Haz clic en ella para seguir.' : ' Tócala para seguir.'; }, comun = function () { return !rar(k) || rar(k) < 3 && otra(k); };
+    return especial(k).concat([
+      { c: 0, modo: 'libre', pasa: 1, salta: function () { return !comun(); }, si: carta(k), en: mazo(), listo: function () { return esc().pos > k; } },
+      { c: 0, modo: 'toca', pasa: 1, salta: comun, ya: function () { return rar(k) > 4 ? 3200 : 900; }, si: carta(k), en: mazo(), y: 't', claro: function () { return rar(k) > 2 ? .5 : 0; }, t: function () { return DIF[rar(k)][0]; }, d: function () { return DIF[rar(k)][1] + toca(); }, listo: function () { return esc().pos > k; } }
+    ]);
+  }
+  var C2 = P.findIndex(function (p) { return p.modo == 'toca' && p.t == 'Esta ya te había salido'; });
+  P.splice.apply(P, [C2, 0].concat(sigue1(1), sigue1(2), sigue1(3), sigue1(4), especial(5)));
   if (PC) P.forEach(function (p) { for (var k in p.pc) p[k] = p.pc[k]; });
   function tema() { var t = lleno().tema; return qq('.pcab .tc').filter(function (e) { return e.querySelector('b').textContent.trim() == t; })[0]; }
   var FIN = P.length - 2, SIN = P.length - 1, REG = P.findIndex(function (p) { return p.x == 'regalo'; });
@@ -120,6 +135,7 @@
   // medidas: en teléfono la capa vive dentro del juego; en computadora ocupa la ventana, así que lo de adentro del juego se recorre a su lugar
   function ancho() { return PC ? g.clientWidth : tel.clientWidth; }
   function alto() { return PC ? g.clientHeight : tel.clientHeight; }
+  function pant() { var o = juego(); return { x: o.x, y: o.y + 64, w: o.w, h: o.h - 64, cx: o.x + o.w / 2, r: 0 }; } // toda la pantalla del juego, menos la franja de arriba (cerrar, saldos)
   function juego() { var r = tel.getBoundingClientRect(); return PC ? { x: r.left, y: r.top, w: r.width, h: r.height } : { x: 0, y: 0, w: tel.clientWidth, h: tel.clientHeight }; }
   function rect(e) { if (!e) return null; var r = e, o = juego(); if (e.getBoundingClientRect) { r = e.getBoundingClientRect(); r = { x: r.left, y: r.top, w: r.width, h: r.height, top: e.ownerDocument == document }; } if (r.top) return r; if (PC) { var x = Math.max(0, r.x), y = Math.max(0, r.y); r = { x: x, y: y, w: Math.min(o.w, r.x + r.w) - x, h: Math.min(o.h, r.y + r.h) - y, red: r.red }; } return { x: r.x + o.x, y: r.y + o.y, w: r.w, h: r.h, red: r.red }; }
   function marca(e, i, m) { var r = rect(e); if (!r) return null; var W = ancho(), p = r.w > W * .8 || r.h > 90 ? 5 : 7, x = Math.max(4, r.x - p), y = Math.max(4, r.y - p), X = Math.min(W - 4, r.x + r.w + p), Y = Math.min(alto() - 4, r.y + r.h + p), h = Y - y; return { x: x, y: y, w: X - x, h: h, cx: (x + X) / 2, r: r.red ? h / 2 : h < 66 ? h / 2 : 18 }; }
@@ -160,10 +176,10 @@
       if (p.x == 'regalo' || p.x == 'regaloM') { var m = p.x == 'regalo', v = 0, T = setInterval(function () { var e = $('cu'); if (!e) return clearInterval(T); e.textContent = v += m ? 2 : 1; if (v >= (m ? 40 : MG)) clearInterval(T); }, m ? 38 : Math.max(40, Math.round(780 / MG))); }
       return;
     }
-    var ms = visto.map(marca).filter(Boolean), a = ms[0], rc = function (b, k) { return '<rect ' + k + ' x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" rx="' + b.r + '"/>'; };
-    cierra(p.desliza ? { x: juego().x, y: a.y, w: juego().w, h: a.h } : p.modo == 'toca' || p.modo == 'libre' ? a : null, p.mantener ? [] : desc());
+    var ms = p.pantalla ? [pant()] : visto.map(marca).filter(Boolean), a = ms[0], rc = function (b, k) { return '<rect ' + k + ' x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" rx="' + b.r + '"/>'; };
+    cierra(p.pantalla ? a : p.desliza ? { x: juego().x, y: a.y, w: juego().w, h: a.h } : p.modo == 'toca' || p.modo == 'libre' ? a : null, p.mantener ? [] : desc());
     if (p.modo == 'libre') { c.innerHTML = '<svg class="m">' + rc(a, 'class="onda"') + rc(a, 'class="aro"') + '</svg>'; return; }
-    var x = '<div class="tx' + (p.y == 't' ? ' alto' : p.claro ? ' caja' : '') + '"><h1>' + dice(p.t) + '</h1>' + (p.d ? '<p>' + dice(p.d) + '</p>' : '') + '</div>';
+    var x = '<div class="tx' + (p.y == 't' ? ' alto' : dice(p.claro) ? ' caja' : '') + '"><h1>' + dice(p.t) + '</h1>' + (p.d ? '<p>' + dice(p.d) + '</p>' : '') + '</div>';
     c.innerHTML = '<svg class="m"></svg>' + x; var tx = c.querySelector('.tx'), h = tx.offsetHeight;
     if (PC) { s = lado(p, ms, tx, W, H); pinta(); return; }
     // el texto va en el espacio libre más grande entre lo rodeado y los bordes
@@ -177,7 +193,7 @@
     if (!p.desliza && p.y != 't') ms.forEach(function (b, i) { var sube = b.y < y, dis = sube ? y - b.y - b.h : b.y - y - h; if (dis < 40 || b.h > 330 || cerca[sube ? 1 : 0] !== b) return; if (i && L.length > 1 && Math.abs(b.y - a.y) < 30) return; s += flecha(W / 2 + (ms.length > 1 ? (b.cx < W / 2 ? -46 : 46) : 0), sube ? y - 7 : y + h + 9, b, sube); });
     if (p.desliza) { var yy = a.y + a.h / 2; s += '<path class="fl" pathLength="1" d="M' + (W * .72) + ' ' + yy + 'H' + (W * .3) + '"/><path class="fl pt" pathLength="1" d="M' + (W * .3 + 13) + ' ' + (yy - 12) + 'L' + (W * .3) + ' ' + yy + 'l13 12"/>'; }
     pinta();
-    function pinta() { c.querySelector('svg').innerHTML = '<defs><mask id="gk"><rect width="100%" height="100%" fill="#fff"/>' + ms.concat(p.mantener ? [] : desc()).map(function (b) { return rc(b, 'fill="#000"'); }).join('') + '</mask></defs><rect width="100%" height="100%" fill="#120F0E" fill-opacity="' + (p.claro || (PC ? .7 : .76)) + '" mask="url(#gk)"/>' + ms.map(function (b) { return rc(b, 'class="onda"') + rc(b, 'class="aro"'); }).join('') + s; }
+    function pinta() { c.querySelector('svg').innerHTML = '<defs><mask id="gk"><rect width="100%" height="100%" fill="#fff"/>' + ms.concat(p.mantener ? [] : desc()).map(function (b) { return rc(b, 'fill="#000"'); }).join('') + '</mask></defs><rect width="100%" height="100%" fill="#120F0E" fill-opacity="' + (dice(p.claro) || (PC ? .7 : .76)) + '" mask="url(#gk)"/>' + (p.pantalla ? '' : ms.map(function (b) { return rc(b, 'class="onda"') + rc(b, 'class="aro"'); }).join('') + s); }
   }
   // computadora: el texto va junto a lo rodeado (derecha, izquierda, abajo o arriba), en el primer lado donde quepa sin tapar nada
   function lado(p, ms, tx, W, H) {
@@ -215,9 +231,9 @@
     if (!w || w._guia || !w.document.body || w.location.href == 'about:blank') return; w._guia = 1;
     [200, 900, 2500].forEach(function (t) { setTimeout(function () { window.MXPUSH && MXPUSH(); }, t); });
     var d = w.document; if (PC) w.addEventListener('keydown', tecla, true);
-    d.addEventListener('pointerdown', function (e) { if (!e.isTrusted || fin) return; if (!abierto) { e.stopImmediatePropagation(); return; } dedo = 1; if (P[n].mantener) try { d.documentElement.setPointerCapture(e.pointerId); } catch (x) {} if (P[n].modo == 'toca' && !P[n].desliza) limpia(); }, true);
+    d.addEventListener('pointerdown', function (e) { if (!e.isTrusted || fin) return; if (!abierto) { e.stopImmediatePropagation(); return; } dedo = 1; if (P[n].mantener) try { d.documentElement.setPointerCapture(e.pointerId); } catch (x) {} if (P[n].modo == 'toca' && !P[n].desliza && !P[n].pantalla) limpia(); }, true);
     ['pointerup', 'pointercancel'].forEach(function (t) { d.addEventListener(t, function (e) { if (!e.isTrusted) return; var id = turno; setTimeout(function () { dedo = 0; if (id == turno && abierto && P[n].modo != 'pop') setTimeout(function () { if (id == turno && !dedo && abierto) dibuja(P[n]); }, P[n].varios && huec ? 500 : P[n].mantener ? 900 : 1500); }, 60); }, true); });
-    d.addEventListener('click', function (e) { if (!e.isTrusted || fin) return; if (soltar || !abierto) { e.stopImmediatePropagation(); e.preventDefault(); return; } /* con ratón, el carrusel captura el puntero y el clic no llega a la tarjeta de al lado */ if (P[n].pasa1 && !e.target.closest('.side')) d.querySelector('.side').dispatchEvent(new MouseEvent('click', { bubbles: true })); if (e.target.closest('.out')) { e.stopImmediatePropagation(); return; } if (P[n].roba) { e.stopImmediatePropagation(); e.preventDefault(); } tocado = 1; if (P[n].pasa && !e.target.closest('.dbtn,.fiche,.x')) { var id = turno, u = esc().pos; setTimeout(function () { if (id == turno && esc().pos == u) pasa(); }, 60); } if (P[n].modo == 'toca' && !P[n].mantener && (!P[n].varios || e.target.closest('.cbt'))) cierra(null); }, true);
+    d.addEventListener('click', function (e) { if (!e.isTrusted || fin) return; if (soltar || !abierto) { e.stopImmediatePropagation(); e.preventDefault(); return; } /* con ratón, el carrusel captura el puntero y el clic no llega a la tarjeta de al lado */ if (P[n].pasa1 && !e.target.closest('.side')) d.querySelector('.side').dispatchEvent(new MouseEvent('click', { bubbles: true })); if (e.target.closest('.out')) { e.stopImmediatePropagation(); return; } if (P[n].roba) { e.stopImmediatePropagation(); e.preventDefault(); } tocado = 1; if (P[n].pasa && !e.target.closest('.dbtn,.fiche,.x')) { var id = turno, u = esc().pos; setTimeout(function () { if (id == turno && esc().pos == u) pasa(); }, 60); } if (P[n].modo == 'toca' && !P[n].mantener && !P[n].pantalla && (!P[n].varios || e.target.closest('.cbt'))) cierra(null); }, true);
   }
   function tecla(e) { // computadora: el teclado del juego no se adelanta a la guía; Enter y → avanzan, y en el Reto valen F y V
     if (!e.isTrusted || fin || e.key == 'Tab' || e.metaKey || e.ctrlKey) return;
@@ -248,7 +264,7 @@
       try { oye(win());
         if (!abierto) {
           var L = null;
-          if (Date.now() - t0 >= (p.ya || 0) && (!(soltar && dedo) || Date.now() - t0 > 6000) && (!p.si || p.si())) { L = p.modo == 'pop' ? [] : [].concat(p.en()).filter(Boolean); if (p.modo != 'pop' && !L.length) L = null; }
+          if (Date.now() - t0 >= (dice(p.ya) || 0) && (!(soltar && dedo) || Date.now() - t0 > 6000) && (!p.si || p.si())) { L = p.modo == 'pop' ? [] : [].concat(p.en()).filter(Boolean); if (p.modo != 'pop' && !L.length) L = null; }
           if (L) { var k = L.map(function (e) { var r = rect(e); return [r.x, r.y, r.w, r.h].map(function (v) { return Math.round(v / 2); }).join(); }).join('|'); est = k == ant ? est + 1 : 0; ant = k; if (est > 1 || p.modo == 'pop') { visto = L; donde = L.map(function (e) { var r = rect(e); return r.x + r.y + r.w + r.h; }); abierto = true; soltar = 0; dibuja(p); barra(); } }
         } else {
           if (PC && p.modo != 'pop' && !dedo && !ficha() && !g.classList.contains('sin')) { var N = [].concat(p.en()).filter(Boolean), sit = function (L) { return L.map(function (e) { var r = rect(e); return r.x + r.y + r.w + r.h; }); }, S = sit(N); if (N.length && N.every(function (e) { return rect(e).w > 2; }) && (S.length != donde.length || S.some(function (v, i) { return Math.abs(v - donde[i]) > 5; }))) { visto = N; donde = S; dibuja(p); } }

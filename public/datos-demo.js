@@ -1,7 +1,7 @@
 /* Datos de la demo: una cuenta nueva simulada en memoria. Responde lo mismo que el servidor del juego
    (mismas funciones y formatos), sin guardar nada. window.DEMO deja que la guía cambie la cuenta. */
 (function () {
-  var PAQ = window.DEMO_PAQ ? [window.DEMO_PAQ.map(function (id, i) { return i == 4 ? null : id; })] : [ // la quinta carta (null) se sortea entre todas las Ultra Legendarias del juego
+  var PAQ = window.DEMO_PAQ ? [window.DEMO_PAQ.map(function (id, i) { return i == 4 ? null : id; })] : [ // la quinta carta (null) se sortea con la probabilidad normal de un sobre
     ['v1857', 'v1888', 'v1817', 'v1842', null, 'v1857'],
     ['v5020', 'v1859', 'v1811', 'v1842', null, 'v5020'],
     ['v5570', 'v1860', 'v1970', 'v1845', null, 'v5570']
@@ -10,7 +10,7 @@
   var st = { ambar: 0, amatista: 0, saldo_m: 0, reserve: 1, extra: 0, next_at: new Date(Date.now() + 2 * 3600e3 - 1000).toISOString(), server_now: '', username: 'tu.nombre', segura: null, mision: 0, cal_ok: false, cal_k: 0, mision_ok: false, carga_hoy: 0 };
   var hoy = new Date().toISOString().slice(0, 10), dosH = 2 * 3600e3;
   var esp = null, forz = (/[?&]e=(v\d+)/.exec(location.search) || [])[1];
-  function sortea() { if (window.DEMO_PAQ) { esp = window.DEMO_PAQ[4]; return; } var L = cards.filter(function (x) { return x.rarity == 'UL' && x.id != esp; }); esp = forz || L[Math.floor(Math.random() * L.length)].id; }
+  function sortea() { if (window.DEMO_PAQ) { esp = window.DEMO_PAQ[4]; return; } var z = Math.random() * 100, R = z < 4.5 ? 'UL' : z < 42 ? 'UR' : z < 78.8 ? 'M' : 'L', L = cards.filter(function (x) { return x.rarity == R && x.id != esp; }); /* como cualquier sobre */ esp = forz || L[Math.floor(Math.random() * L.length)].id; }
   function cargar() { return cards ? Promise.resolve(cards) : fetch('datos/cartas.json').then(function (r) { return r.json(); }).then(function (c) {
     var tot = {}, V = window.VPD = {}; cards = c.filter(function (x) { return x.active; });
     cards.forEach(function (x) { tot[x.theme] = (tot[x.theme] || 0) + 1; });

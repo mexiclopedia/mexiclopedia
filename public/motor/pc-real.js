@@ -62,7 +62,7 @@ var oph='',yh='';
 function opn(){var E=window.STEP=='cartas'?esc():null;document.body.classList.toggle('opn',!!E);if(!E)return;var D=E.deck,P=E.pos,N=D.length,q=N-P-1;
  var h=q>0?'<div class="mz">'+[0,1,2].slice(0,Math.min(3,q)).map(function(k){return '<img src="'+cbk(D[N-1])+'" style="transform:translate('+(k*4)+'px,'+(-k*4)+'px)">'}).join('')+'</div><p>Quedan '+q+' · clic en el mazo o <kbd>→</kbd></p>':'<p style="margin-top:120px">Es la última carta<br>clic en ella o <kbd>→</kbd> para ver tu resumen</p>';
  if(h!=oph){OP.innerHTML=h;oph=h}
- var y='<div class="cap">YA SALIERON</div><div class="gr">';for(var i=0;i<N;i++){var c=D[i];if(i<P||(i==P&&!c.el.classList.contains('veiled')))y+='<img data-i="'+i+'" src="'+cimg(c)+'"'+(i==P?' class="on"':'')+'>';else y+='<i>'+(i+1)+'</i>'}
+ var y='<div class="cap">YA SALIERON</div><div class="gr">';for(var i=0;i<N;i++){var c=D[i];if(i<P||(i==P&&!c.el.classList.contains('veiled')&&!(c.r>=3&&E.busy)))y+='<img data-i="'+i+'" src="'+cimg(c)+'"'+(i==P?' class="on"':'')+'>';else y+='<i>'+(i+1)+'</i>'}
  y+='</div><small>Haz clic en una carta para verla otra vez · <kbd>←</kbd></small>';if(y!=yh){YS.innerHTML=y;yh=y}}
 setInterval(opn,250);
 /* «Mi sobre de hoy» en computadora = diseño C (la más rara en grande a la izquierda, columna a la derecha) */
