@@ -99,6 +99,8 @@ PATCH = {
    'q0=pk.offsetParent.getBoundingClientRect(),dx=tcx-(q0.left+pk.offsetLeft+pk.offsetWidth/2),dy=tcy-(q0.top+pk.offsetTop+pk.offsetHeight/2)'),
   ('s0=(262*.74*1.12*Math.min(kx,ky))/SW.offsetWidth*1.015,',
    's0=.94,'),
+  # Entrada rápida (Luis 24/12): bienvenida.html carga la escena mientras el servidor sortea y le entrega aquí las cartas, antes de abrir
+  ('Object.assign(F,window.VF||{});var CARDS=', 'Object.assign(F,window.VF||{});window.MXCARTAS=function(v){CARDS=v;if(phase=="intro")intro()};var CARDS='),
   ("SW.animate([{transform:T0+' translateY(34px) scale(.42)',opacity:0},{transform:T0+' translateY(-8px) scale(1.08)',opacity:1,offset:.5},{transform:T0+' scale(.97)',offset:.78},{transform:T0}]",
    "var a0=Math.min(.86,240*Math.min(INTRO.kx,INTRO.ky)/(SW.offsetWidth*INTRO.s0));SW.animate([{transform:T0+' translateY(10px) scale('+a0+')',opacity:0},{transform:T0+' scale('+(a0+.06)+')',opacity:1,offset:.16},{transform:T0+' translateY(-6px) scale(1.05)',offset:.56},{transform:T0+' scale(.985)',offset:.8},{transform:T0}]"),
   ],

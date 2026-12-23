@@ -2,6 +2,18 @@
 <html lang="es-MX">
 <head>
 <meta charset="utf-8">
+<script>
+/* Entrada rápida (Luis 24/12): sin sesión se pasa a la bienvenida antes de cargar nada más; con una cuenta que ya
+   juega en este dispositivo (mxok, lo pone shell.js), directo al juego. Lo demás sigue el camino completo de abajo. */
+(function(){try{
+ var q=new URLSearchParams(location.search),k=[];q.forEach(function(v,n){k.push(n)});
+ if(location.hash||k.some(function(n){return n!='i'&&n!='c'}))return;
+ var ses=Object.keys(localStorage).some(function(n){return /^sb-.*-auth-token$/.test(n)}),x=location.hostname=='localhost'?'.html':'';
+ if(ses&&localStorage.getItem('mxok')!=='1')return;
+ if(q.get('i'))localStorage.setItem('mxinv',q.get('i'));if(q.get('c'))localStorage.setItem('mxconf',q.get('c'));
+ window.MXVA=1;location.replace((ses?'app':'bienvenida')+x);
+}catch(e){}})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mexiclopedia</title>
 <meta name="robots" content="noindex">
@@ -148,6 +160,7 @@ async function despues(){if(REC)return nueva();var s=(await sb.auth.getSession()
 
 sb.auth.onAuthStateChange(function(ev,s){if(ev=='PASSWORD_RECOVERY'){REC=true;setTimeout(nueva,0)}});
 (async function(){
+ if(window.MXVA)return; /* ya va a otra página */
  EXTP=fetch(MX_CONFIG.supabaseUrl+'/auth/v1/settings',{headers:{apikey:MX_CONFIG.supabaseAnonKey}}).then(function(r){return r.json()}).then(function(j){EXT=j.external||EXT}).catch(function(){});
  if(/type=recovery/.test(location.hash))REC=true;
  var s=(await sb.auth.getSession()).data.session;

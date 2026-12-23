@@ -5,7 +5,10 @@
 <title>Mexiclopedia</title>
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="bv/sobre.webp" type="image/webp" fetchpriority="high">
+<link rel="preconnect" href="https://jwmgsygrnjnoagiqbzdq.supabase.co" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:dark;--n:#1B1817;--cal:#F2EEE7;--rosa:#E4007C}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -54,6 +57,9 @@ button:focus-visible{outline:2px solid var(--cal);outline-offset:4px;border-radi
 .fin .lg{flex:none;width:min(120px,17cqh)}
 .ab5{position:relative;flex:none;width:100%;height:min(31cqh,290px)}
 .ab5 .c,.ab5 .pk{position:absolute;left:50%;top:0;height:88%;transform:translateX(-50%)}
+/* Sobre fijo: la misma imagen del sobre del juego, en su mismo lugar, mientras carga la escena */
+.ab5 .fijo{position:absolute;left:50%;top:-3.741%;height:117.456%;transform:translateX(-50%);pointer-events:none;transition:opacity .25s}.ab5 .fijo.fuera{opacity:0}
+.ini.esp .pr{opacity:.65}
 .ab5 .c{aspect-ratio:598/836;border-radius:4.6%/3.3%;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.45)}
 .ab5 .c img{position:absolute;width:107.02%;left:-3.51%;top:-1.55%}
 .ab5 .pk{aspect-ratio:636/1056;height:100%}
@@ -101,7 +107,6 @@ button:focus-visible{outline:2px solid var(--cal);outline-offset:4px;border-radi
 <div id="inv" class="no"></div>
 <button id="sal" hidden>Crear cuenta</button>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="bv/muro.js"></script>
 <script>
@@ -125,8 +130,7 @@ const pc=()=>document.body.classList.toggle('pc',innerWidth>=600);
 pc();addEventListener('resize',pc);
 
 /* El sobre lo sortea el servidor (pre_sobre_abrir): 3 Comunes, 4.ª Rara 80 % / Ultra Rara 20 %, 5.ª Mística, Legendaria o Ultra Legendaria (Luis, 23/12). Aquí solo se guarda el token. */
-const sb=supabase.createClient(MX_CONFIG.supabaseUrl,MX_CONFIG.supabaseAnonKey);
-const arma=async()=>{try{const r=await sb.rpc('pre_sobre_abrir');if(r.error||!r.data||!r.data.cartas)return null;alta=r.data.alta||'UL';try{localStorage.setItem('mxpre',r.data.t);localStorage.setItem('mxpre_c',r.data.cartas.join('~'))}catch(e){}return r.data.cartas}catch(e){return null}};
+const arma=async()=>{try{const k=MX_CONFIG.supabaseAnonKey,r=await fetch(MX_CONFIG.supabaseUrl+'/rest/v1/rpc/pre_sobre_abrir',{method:'POST',headers:{apikey:k,'content-type':'application/json'},body:'{}'}),j=r.ok&&await r.json();if(!j||!j.cartas)return null;alta=j.alta||'UL';try{localStorage.setItem('mxpre',j.t);localStorage.setItem('mxpre_c',j.cartas.join('~'))}catch(e){}return j.cartas}catch(e){return null}};
 /* La luz y el color de lo que sigue son los de la rareza de la última carta (M, L o UL) */
 const LUZ={oro:'rgba(226,184,96,.32)',M:'rgba(228,40,132,.34)',L:'rgba(176,184,198,.3)',UL:'rgba(64,190,172,.36)'};
 const TONO={M:[255,111,181],L:[214,219,226],UL:[95,224,214]};
@@ -147,20 +151,27 @@ const ir=(...p)=>{limpia();corre(vuelta,...p)};
 async function corre(v,...p){try{for(const f of p){sigue(v);await f(v)}}catch(e){if(e!==PARA)throw e}}
 function limpia(){vuelta++;app.querySelectorAll('.sc,#cta,#dem').forEach(e=>e.remove());juego.classList.remove('on');[brillo,rayos,polvo].forEach(e=>e.classList.remove('on','medio'));cen.hidden=true;velo.getAnimations().forEach(a=>a.cancel());inv.classList.add('no');sal.hidden=true}
 
-/* Deja lista la escena mientras se ve la página de inicio, para que el paso sea inmediato */
-async function prepara(){
-  sobre=await arma();abierto=visto=false;if(!sobre)return false;
+/* Deja lista la escena mientras se ve la página de inicio, para que el paso sea inmediato.
+   La escena y el sorteo del servidor se piden a la vez; devuelve la promesa de las cartas (false si no hubo sorteo). */
+const X=/\.html$/.test(location.pathname)?'.html':'';
+async function prepara(v){
+  sobre=null;abierto=visto=false;const pide=arma();
   /* Recarga completa: un cambio de hash solo no reinicia la escena */
-  juego.src='about:blank';await new Promise(r=>setTimeout(r,60));
+  if(juego.getAttribute('src')){juego.src='about:blank';await new Promise(r=>setTimeout(r,60))}
   const W=()=>juego.contentWindow;
   const carga=new Promise(r=>juego.addEventListener('load',function f(){if(W().location.href==='about:blank')return;juego.removeEventListener('load',f);r()}));
-  juego.src=`r-escena.html#demo-r1-a0-m0-pva-ow-sm0-dw${sobre.join('~')}-nf11111-mc999`;
+  juego.src=`r-escena${X}#demo-r1-a0-m0-pva-ow-sm0-dwv1833-nf11111-mc999`; /* v1833: carta provisional; las del sorteo entran abajo, antes de abrir */
   await carga;
   const d=W().document,st=d.createElement('style');
   /* Sin cuenta no hay reserva, monedas, menú ni tienda; el resumen del sobre lo sustituye «Valida tu sobre» */
   /* Lectura: rótulos más grandes y claros, con una sombra suave detrás para que el mosaico no se los coma; la manita baja para no tapar el texto de la carta */
   st.textContent='#R .meta::before{content:"";position:absolute;z-index:-1;left:50%;top:-34px;bottom:-46px;width:min(560px,150%);transform:translateX(-50%);background:radial-gradient(closest-side,rgba(20,17,16,.94) 45%,rgba(20,17,16,.8) 65%,transparent);pointer-events:none}#R .meta.vl::before{display:none}#R .meta .rr{font-size:15px!important}#R .meta .ln{font-size:14px!important;color:#EDE6DD!important}#R .meta .hint{font-size:14px!important;color:#DDD4CB!important}#R .meta .dbtn{font-size:13px!important;background:rgba(20,17,16,.6)!important}#R .top2 .cnt{font-size:15px!important;color:#F2EEE7!important;background:rgba(14,12,11,.62);padding:5px 13px;border-radius:15px}@media(max-width:400px){#R .top2 .cnt{font-size:13px!important;padding:5px 9px}}#R .swh{margin-top:54px}#R .rays{width:max(260%,170vh)}#DM .hb,#DM .tab2,#DM .lnk,#DM .pinf,#DM .na,#R .top2 .x,#R .sum{display:none!important}#R .top2{justify-content:center!important}#R .top2>span:not(.cnt){display:none!important}#DM .bt{margin-bottom:22px!important;transition:opacity .5s!important}html,body,#DM .ph{background:none!important}body.espera #DM .bt{opacity:0;pointer-events:none}body.espera #DM .flr{visibility:hidden}body:not(.cuenta) #R .top2 .cnt{visibility:hidden}#DM .stage,#DM .bt{width:min(100%,448px,62vh)!important;margin-left:auto!important;margin-right:auto!important;align-self:center!important}#DM .stage .pk{width:58%!important;left:-1.2%}body.lista #DM .bt{animation:late 1.8s ease-out infinite}@keyframes late{0%{box-shadow:0 0 0 0 rgba(228,0,124,.55)}70%,100%{box-shadow:0 0 0 18px rgba(228,0,124,0)}}';
-  d.head.append(st);d.body.classList.add('espera');ajusta();return true;
+  d.head.append(st);d.body.classList.add('espera');ajusta();
+  return{cartas:pide.then(c=>{
+    if(v!==vuelta||!c)return false;
+    const w=W();sobre=c;w.MXCARTAS(c.filter(id=>w.VP[id]).map(id=>[id,w.VP[id].r,w.VP[id].l,1,id]));
+    w.MXIM=c.map(id=>{const i=new w.Image();i.src=`cartas/${id}.webp`;if(i.decode)i.decode().catch(()=>{});return i});
+    return true})};
 }
 /* El lienzo de la explosión se mide una sola vez al cargar: si cambia la ventana hay que volver a medirlo o las partículas se estiran */
 function ajusta(){
@@ -227,21 +238,25 @@ function aviso(foco){return new Promise(res=>{
 /* Página de inicio del sitio. «Crear mi cuenta» empieza por el sobre; el registro llega al final.
    El sobre que se ve aquí ya es el del juego: la escena está detrás, reducida a su hueco, y al tocar solo crece. */
 async function portada(v){
-  const s=nuevo('fin ini',`${LOGO()}<div class="ab5"></div><div class="tx1"><h1 class="t">México entero en un juego de cartas</h1><p class="una">Más de mil cartas. ¿Cuál te va a tocar?</p></div><div class="ops"><button class="bt pr">Crear mi cuenta gratis</button><button class="bo ya">Iniciar sesión</button></div>`);
-  brillo.classList.add('on');an(s,[{opacity:0},{opacity:1}],600);
+  const s=nuevo('fin ini',`${LOGO()}<div class="ab5"><img class="fijo" src="bv/sobre.webp" alt=""></div><div class="tx1"><h1 class="t">México entero en un juego de cartas</h1><p class="una">Más de mil cartas. ¿Cuál te va a tocar?</p></div><div class="ops"><button class="bt pr">Crear mi cuenta gratis</button><button class="bo ya">Iniciar sesión</button></div>`);
+  brillo.classList.add('on');an(s,[{opacity:0},{opacity:1}],200);
   $('.ya',s).onclick=()=>cuenta('entrar');
   palabras($('.t',s),'México entero en un juego de cartas',150);
-  const toque=clic($('.pr',s));
+  const toque=clic($('.pr',s));toque.then(()=>s.classList.add('esp'));
   juego.inert=true;juego.style.transform='none';
-  const okp=await prepara();sigue(v);
-  if(!okp){await toque;location.href='index.html#registro';return new Promise(()=>{})}
+  const{cartas}=await prepara(v);sigue(v);
   const d=juego.contentDocument,pk=$('#DM .pk',d);
   const hueco=()=>{const a=app.getBoundingClientRect(),h=$('.ab5',s).getBoundingClientRect(),b=pk.getBoundingClientRect(),k=h.height/b.height;
     return`translate(${h.left+h.width/2-a.left-(b.left+b.width/2)*k}px,${h.top+h.height/2-a.top-(b.top+b.height/2)*k}px) scale(${k})`};
   const pon=()=>{if(s.isConnected&&!s.inert)juego.style.transform=hueco()};
+  /* El sobre del juego arranca en la misma postura que el fijo, lo cubre y sigue flotando */
+  const fl=pk.getAnimations();fl.forEach(a=>{a.pause();a.currentTime=0});
+  const fijo=$('.fijo',s);setTimeout(()=>{fijo.classList.add('fuera');fl.forEach(a=>a.play())},480);
   pon();const ro=new ResizeObserver(()=>requestAnimationFrame(pon));ro.observe(app);
   juego.classList.add('on');
-  await toque;ro.disconnect();sigue(v);
+  await toque;const okp=await cartas;sigue(v);
+  if(!okp){location.href='index.html#registro';return new Promise(()=>{})}
+  ro.disconnect();
   s.inert=true;brillo.classList.remove('on');
   /* Un toque en cualquier momento adelanta la entrada */
   let prisa=quieto,ya=()=>{};const salta=()=>{prisa=true;ya()};
@@ -375,7 +390,8 @@ const TODO=[portada,apertura,cierre];
 sal.onclick=()=>ir(cierre);
 /* bienvenida.html#llegan: la cuenta ya se creó y el servidor entregó el sobre (index.html → pre_sobre_reclamar) */
 (async()=>{
-if(!/^#(llegan|lista)/.test(location.hash)){try{const se=(await sb.auth.getSession()).data.session;if(se){location.replace('app.html');return}}catch(e){}}
+/* con sesión guardada, al juego; mxns = shell.js acaba de ver que esa sesión ya no sirve */
+if(!/^#(llegan|lista)/.test(location.hash)){try{if(!sessionStorage.getItem('mxns')&&Object.keys(localStorage).some(n=>/^sb-.*-auth-token$/.test(n))){location.replace('index.html');return}}catch(e){}}
 if(/^#llegan/.test(location.hash)){let c=[];try{c=(sessionStorage.getItem('mxpre_r')||'').split('~').filter(Boolean);alta=sessionStorage.getItem('mxpre_ra')||'UL'}catch(e){}
   history.replaceState(null,'',location.pathname);
   if(c.length===5){sobre=c;abierto=visto=true;ir(creada)}else location.replace('app.html')}
