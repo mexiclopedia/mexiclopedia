@@ -71,6 +71,9 @@ PATCH = {
     ("{transform:'translate(-50%,-50%) scale(3.2)',opacity:0}],{duration:1100,", "{transform:'translate(-50%,-50%) scale('+(fa?3.2:4.2)+')',opacity:0}],{duration:1100,"),
     ("else{tesserae(90);burst(['#40e0d0','#7ff5e6','#ffd56b','#ffffff'],120,5)}", "else{tesserae(170);burst(['#40e0d0','#7ff5e6','#ffd56b','#ffffff'],170,5);setTimeout(function(){tesserae(60);if(window.MXHAP)MXHAP('ul')},950)}"),
     ("var gone=c.el;setTimeout(function(){gone.style.visibility='hidden'},430);pos++;", "var gone=c.el;setTimeout(function(){gone.style.visibility='hidden'},430);pos++;if(deck[pos]&&deck[pos].r==4)for(var q=pos;q<deck.length;q++)deck[q].el.style.opacity='0';"),
+    ('function reveal(){var c=deck[pos];if(!c)return;var L=c.r;', "function reveal(){var c=deck[pos];if(!c)return;var L=c.r;R.classList.toggle('fxsolo',L>=3);"),
+    ("function next(dir){if(busy||phase!='cards')return;var c=deck[pos];if(!c)return;busy=true;", "function next(dir){if(busy||phase!='cards')return;var c=deck[pos];if(!c)return;busy=true;R.classList.remove('fxsolo');"),
+    ('#R .blk{', '#R.fxsolo .rc:not(.top){visibility:hidden}#R .blk{'),
     ('#R .blk{', '#R .ulz{position:absolute;inset:-15%;width:130%;height:130%;filter:blur(30px) saturate(1.25);opacity:0;pointer-events:none;mix-blend-mode:screen;transition:opacity .4s}#R .mats canvas.ulsoft{filter:blur(9px) brightness(.42) saturate(.95)}@keyframes ulspin2{0%{transform:translateZ(0) scale(.55) rotateY(0)}55%{transform:translateZ(90px) scale(1.22) rotateY(540deg)}100%{transform:translateZ(0) scale(1) rotateY(720deg)}}.ulspin2 .cd{animation:ulspin2 1.7s cubic-bezier(.2,.9,.25,1)}#R .blk{'),
     # FA con el estilo de la UL (Luis 23/12 «Ok»): mismos efectos en oro, flores xóchitl atraídas al mantener, fondo dorado fuera de foco
     ('function ulzGo(){', 'function ulzGo(pal){'),
