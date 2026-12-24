@@ -229,7 +229,7 @@ PATCH = {
     ("Al 100 % es tuya; si no, tu parte es tu probabilidad en el sorteo de las 19:00.", "Al llegar al 100 % es tuya. Si no llegas, a las 19:00 tu avance se guarda y pasa a mañana."),
     (" Los sobres gratis suman hasta 30 M al día.", ""),
     # catálogo real (lo escribe el shell en localStorage mxst: tot cartas activas, nu universos con cartas)
-    ("México en <b>2,552 cartas</b> y <b>7 universos</b>,", "México en <b>'+MXN('tot')+' cartas</b> y <b>'+MXN('nu')+(MXN('nu')=='1'?' universo':' universos')+'</b>,"),
+    ("México en <b>2,552 cartas</b> y <b>7 universos</b>,", "México en <b>más de mil cartas</b> y <b>'+MXN('nu')+(MXN('nu')=='1'?' universo':' universos')+'</b>,"),
     ('<head>', '<head><script>function MXN(k){try{return String(JSON.parse(localStorage.getItem("mxst"))[k]||0).replace(/\\B(?=(\\d{3})+(?!\\d))/g,",")}catch(e){return "0"}}</script>'),
   ],
   'perfil-app.html': [
@@ -246,7 +246,7 @@ PATCH = {
     ('</head>', '<style>.pf-un{display:flex;align-items:center;gap:6px;margin-top:12px;padding:0 14px;border-radius:14px;background:rgba(0,0,0,.06);border:1.5px solid rgba(0,0,0,.12)}.pf-un b{font:800 18px Rubik;opacity:.6}.pf-un input{flex:1;border:0;background:none;font:700 17px Rubik;padding:13px 0;outline:none;color:inherit;min-width:0}.pf-btn.pf-sec{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.2);margin-top:10px}</style></head>'),
     ("<small>Coleccionista desde '+(me?'diciembre':f[4])+' 2026</small>", "<small>Coleccionista desde '+(me?PDS():f[4]+(PJ?'':' 2026'))+'</small>"),
     ("pct=(n/2552*100)", "pct=(n/CIF.TOT*100)"),
-    ("stat(nf(n),'de '+nf(2552)+' cartas'", "stat(nf(n),'de '+nf(CIF.TOT)+' cartas'"),
+    ("stat(nf(n),'de '+nf(2552)+' cartas'", "stat(nf(n),'cartas'"),
     ("'Ver los 7 ›'", "'Ver todos ›'"),
     # perfil de un amigo con datos reales (perfil_amigo, migr. 23; el shell manda -f<usuario>-pj<json>)
     ("function hs(t){", "var PJ=(function(){try{return JSON.parse(decodeURIComponent((location.hash.match(/-pj([^-&]*)/)||[0,''])[1]))}catch(e){return null}})();if(PJ&&PJ.conf)RT=true;"
@@ -260,6 +260,8 @@ PATCH = {
     ("vit.map(card).join('')", "(vit.length?vit.map(card).join(''):'<small style=\"opacity:.6\">Aún no elige su vitrina</small>')"),
   ],
   'ranking-app.html': [
+    # Luis 24/12: fuera del álbum, nunca el número exacto de cartas del juego
+    ("</b> de '+nf(TOT)+' cartas</span>", "</b> cartas</span>"),
     ('<head>', '<head><script>function RKD(){try{return parent.RKL||null}catch(e){return null}}</script>'),
     # lugar, vecinos y los 3 primeros reales (ranking_lista en el servidor)
     ("var TOT=2552,POP=38600;", "var RK=RKD()||{pos:1,pop:1,cartas:N,vecinos:[],top:[],siguiente:null},TOT=CIF.TOT,POP=RK.pop;"),

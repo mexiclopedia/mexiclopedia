@@ -214,7 +214,7 @@ var html=header()+'<div class="rsc" id="rsc"><div class="in">'
  +'<div class="bk"><span id="rkBack">‹</span><b>Ranking mundial</b></div><div class="sub">Por cartas en tu álbum · de '+nf(TOT)+'</div>'
  +'<div class="you"><span class="eyb">Tu lugar en el mundo</span><div class="big">#<span id="bigN">'+nf(up>0?PR:R)+'</span></div>'
  +'<span class="tp">Top '+TP+' %</span>'+(up>0?'<span class="upp" id="upp">▲ Subiste '+nf(up)+' lugares</span>':'')
- +'<div class="of">de '+nf(POP)+' coleccionistas</div><div class="bar"><i id="barI" style="width:'+(up>0?PN:N)/TOT*100+'%"></i></div><div class="bt"><span><b id="ownN">'+nf(up>0?PN:N)+'</b> de '+nf(TOT)+' cartas</span><b id="ownP"></b></div></div>'
+ +'<div class="of">de '+nf(POP)+' coleccionistas</div><div class="bar"><i id="barI" style="width:'+(up>0?PN:N)/TOT*100+'%"></i></div><div class="bt"><span><b id="ownN">'+nf(up>0?PN:N)+'</b> cartas</span><b id="ownP"></b></div></div>'
  +(RK.siguiente?'<div class="next">'+av('@'+RK.siguiente.u,1)+'<span>Te falta <b>'+RK.siguiente.falta+(RK.siguiente.falta==1?' carta':' cartas')+'</b> para pasar a @'+RK.siguiente.u+'</span><span class="go" id="goSob">Abrir sobre</span></div>':'')
  +'<div class="lst">'+NB.map(function(x,i){return row(x[0],x[1],x[2],i+4,x[3])}).join('')+'</div>'
  +'<div class="eyb" style="padding:16px 18px 8px">'+(TOP.length<3?'Los primeros':'Los 3 primeros')+'</div><div class="t3">'+TOP.map(function(t,i){return '<div>'+av(t[0],i)+'<em>#'+(i+1)+'</em><b>'+t[0]+'</b><small>'+nf(t[1])+' cartas</small></div>'}).join('')+'</div>'

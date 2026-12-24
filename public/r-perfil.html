@@ -208,7 +208,7 @@ function render(){var me=!FN,f=me?null:PFR(FN),n=me?N:f[3],pct=(n/CIF.TOT*100).t
  '<div class="pf-hd">'+(me?'<img class="pf-av'+(SOC?' soc':'')+'" src="cartas/avatar.webp">':'<div class="pf-av pf-l" style="background:'+f[1]+'">'+FN[0]+'</div>')+
   '<div class="pf-nm"><b>'+(me?'@'+PUN():f[0])+'</b><small>Coleccionista desde '+(me?PDS():f[4]+(PJ?'':' 2026'))+'</small>'+(me&&SOC?'<span class="pf-soc">SOCIO</span>':'')+'</div>'+(me?'<span class="pf-ed" id="ed">Editar</span>':'')+'</div>'+
  (me?'':'<div class="pf-sw">'+(RT?'<span class="pf-dn">Confiado</span>':'<span class="pf-p" id="rt">Confiar</span>')+'<span id="am">Amigos</span></div>')+
- '<div class="pf-st">'+stat(nf(n),'de '+nf(CIF.TOT)+' cartas',me?'album':'')+stat('#'+nf(me||!PJ?CIF.rank(n):PJ.pos),'ranking','ranking')+stat(me?G:(PJ?PJ.amigos:0),'amigos',me?'amigos':'')+'</div>'+
+ '<div class="pf-st">'+stat(nf(n),'cartas',me?'album':'')+stat('#'+nf(me||!PJ?CIF.rank(n):PJ.pos),'ranking','ranking')+stat(me?G:(PJ?PJ.amigos:0),'amigos',me?'amigos':'')+'</div>'+
  '<div class="pf-sbh"><span class="pf-lbl">'+(me?'Mi vitrina':'Su vitrina')+'</span>'+(me?'<span id="cv">Cambiar ›</span>':'')+'</div><div class="pf-lin">'+(vit.length?vit.map(card).join(''):'<small style="opacity:.6">Aún no elige su vitrina</small>')+'</div>'+
  '<div class="pf-sbh"><span class="pf-lbl">'+(me?'Mi colección':'Su colección')+' por universo</span><span id="vu">'+(ALL?'Ver menos':'Ver todos ›')+'</span></div><div class="pf-uni">'+uu.slice(0,ALL?13:6).map(function(u){return '<div>'+u[0]+' · '+u[2]+' %<i><em style="width:'+u[2]+'%;background:'+u[1]+'"></em></i></div>'}).join('')+'</div>'+
  '</div></div>'+tabbar();wire()}
