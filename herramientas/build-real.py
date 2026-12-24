@@ -211,6 +211,10 @@ PATCH = {
     ("send('cd:pend:pSx10');toast('Pack de 10 guardado en «Por abrir»')", "toast('Tus 10 sobres ya están en tu reserva')"),
   ],
   'retos-app.html': [
+    # Computadora (Luis 24/12): Retos ocupa toda la ventana; el contenido va al centro y se escala por el alto, no por el ancho
+    ("function fit(){var s=innerWidth/390;", "function S390(){try{if(parent!==window&&parent.document.body.classList.contains('pc'))return Math.max(.8,Math.min(1.23,innerHeight/745))}catch(e){}return innerWidth/390}function fit(){var s=S390();document.documentElement.style.setProperty('--sc',s);"),
+    ("function sc(){return innerWidth/390}", "function sc(){return S390()}"),
+    ("function fly(from,to,done){if(!from||!to){done&&done();return}var s=innerWidth/390,", "function fly(from,to,done){if(!from||!to){done&&done();return}var s=S390(),"),
     # Computadora (Luis 24/12): la foto ocupa todo el alto de su columna; si la pregunta es larga se achica la letra, no la foto
     ('if(!pb||!ti||!qb.getBoundingClientRect().height)return;', 'if(!pb||!ti||!qb.getBoundingClientRect().height)return;if(document.documentElement.classList.contains("pc")){pb.style.removeProperty("height");qb.style.removeProperty("top");var tq=qb.querySelector(".q"),fs=46;if(tq&&document.documentElement.classList.contains("rplay")&&tq._w!=innerWidth+"x"+innerHeight){tq._w=innerWidth+"x"+innerHeight;tq.style.removeProperty("font-size");while(fs>20&&qb.offsetTop+qb.offsetHeight+18>ti.offsetTop){fs-=2;tq.style.setProperty("font-size",fs+"px","important")}}return}'),
     # Fotos de Wikimedia Commons para preguntas sin carta (Luis 23/12): crédito del autor y licencia sobre la foto
@@ -219,6 +223,11 @@ PATCH = {
     ('var ug=ph.querySelector(".ug");', 'var rc=ph.querySelector(".rcE"),ta=ph.querySelector(".tmA");if(rc&&cb){var cv=ph.querySelector(".cv");[rc,cv].forEach(function(e){if(e){e.style.translate="";e.style.scale=""}});var lim=Math.min(cb.getBoundingClientRect().top,ta?ta.getBoundingClientRect().top:1e4),rr=rc.getBoundingClientRect(),d3=rr.bottom+10-lim;if(d3>0){var u3=Math.min(d3,Math.max(0,rr.top-(cv?cv.getBoundingClientRect().top+40:130))),q3=d3-u3,s3=Math.max(.72,(rr.height-q3)/rr.height);rc.style.transformOrigin="50% 0";rc.style.translate="0 "+(-u3)+"px";rc.style.scale=String(s3);if(cv){cv.style.transformOrigin="50% 0";cv.style.translate="0 "+(-u3*.5)+"px";cv.style.scale=String(Math.max(.6,1-u3/300))}}}var ug=ph.querySelector(".ug");'),
     ('<script src="bo-real.js"></script>', '<script src="bo-real.js"></script><script src="fotos-pos.js"></script>'),
     ('<script src="bo-real.js"></script>', '<script src="bo-real.js"></script><script src="retos-real.js"></script>'),
+    # Tocar la carta de al lado: el puntero solo se captura al arrastrar (si se captura al pulsar, el clic se pierde)
+    ("dx=0;DRAG=false;try{c.setPointerCapture(e.pointerId)}catch(_){}});", "dx=0;DRAG=false});"),
+    ("if(Math.abs(dx)>8)DRAG=true;if(DRAG)set(dx)", "if(!DRAG&&Math.abs(dx)>8){DRAG=true;try{c.setPointerCapture(e.pointerId)}catch(_){}}if(DRAG)set(dx)"),
+    # Computadora: los textos se cruzan con fundido (no salen de la pantalla como en el teléfono)
+    ("var tx=xx*PW/D;txt.forEach(function(t){t.style.translate=tx+'px 0'});", "var pc=document.documentElement.classList.contains('pc');if(pc)PW=130;var tx=xx*PW/D;txt.forEach(function(t){t.style.translate=tx+'px 0';if(pc)t.style.opacity=Math.max(0,1-1.7*p)});if(pc&&ok){mk();nx.forEach(function(t){t.style.opacity=Math.max(0,1.7*p-.7)})}"),
     # Confiar (Amigos, hoja): amigos reales, confianza en el servidor, enlace real, confianza recibida y su ámbar
     ("function sent(){", "function sent(){if(FN!='tu amigo')send('am:conf:'+FN+':'+UA);else send('am:link');"),
     ("/*RETADO*/var f=FN,u=UA;setTimeout(function(){notify(f,u)},3500)}", "}"),
@@ -389,6 +398,8 @@ PATCH = {
      "r([['Legendaria',66.7],['Ultra Legendaria',33.3]])+'<p class=\"pb-n\">Las Full art llegan más adelante. Mientras no haya, su parte se reparte entre las demás rarezas.</p>'"),
   ],
   'mercado-app.html': [
+    # Computadora (Luis 24/12): la gráfica usa todo el ancho de su columna (antes la curva se quedaba en el ancho del teléfono y no coincidía con las horas)
+    ("function chart(){var d='',m='';", "addEventListener('resize',function(){var c=document.getElementById('ch');if(c)c.innerHTML=chart()});function chart(){var d='',m='';if(document.documentElement.classList.contains('pc')){CW=Math.max(260,Math.min(innerWidth,1400)-560);CH=innerHeight>800?220:140}"),
     # Luis 24/12: «Cómo funciona» abre la guía interactiva (mercado-guia.html) y ya no se abre sola la primera vez
     ("if(h)h.onclick=function(){demo(0)};", "if(h)h.onclick=function(){send('mk:guia')};"),
     ("\nif(!SEEN&&!CLO)setTimeout(function(){demo(0)},700);", "\n"),
