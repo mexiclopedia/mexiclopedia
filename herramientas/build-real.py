@@ -146,6 +146,9 @@ PATCH = {
    "var a0=Math.min(.86,240*Math.min(INTRO.kx,INTRO.ky)/(SW.offsetWidth*INTRO.s0));SW.animate([{transform:T0+' translateY(10px) scale('+a0+')',opacity:0},{transform:T0+' scale('+(a0+.06)+')',opacity:1,offset:.16},{transform:T0+' translateY(-6px) scale(1.05)',offset:.56},{transform:T0+' scale(.985)',offset:.8},{transform:T0}]"),
   ],
   'album.html': [
+    # Mercado (Luis 24/12): la carta ganada se coloca en el álbum con la animación normal y luego sale «Mi mercado de hoy»
+    ("MKA?[({c7:", "MKA&&window.VP&&VP[(location.hash.match(/-mkc([a-z0-9]+)/)||[])[1]]?(function(i){return [{img:i,u:0,s:0,n:+VP[i].n,pos:5,rz:VP[i].rz}]})((location.hash.match(/-mkc([a-z0-9]+)/)||[])[1]):MKA?[({c7:"),
+    ("var UO=GFM?[CD[0].u]:MKA?[2]", "var UO=GFM?[CD[0].u]:MKA?[CD[0].u]"),
                  # computadora (Luis 24/12): colocar las cartas usa el ancho de la pantalla (10 casillas por fila en pc-css.js); la carta en grande no pasa de media altura y las medidas se rehacen al cambiar el ancho
                  ("NS=28;", "PCA=(function(){try{return parent!==window&&parent.document.body.classList.contains('pc')}catch(e){return false}})(),NS=PCA?30:28;"),
                  ("var bw=W*.66,", "var bw=PCA?Math.min(W*.66,H*.46):W*.66,"),
@@ -174,6 +177,8 @@ PATCH = {
                  ("var U=D.U[c.u],r=rnd(31+i*7),o='';for(var k=0;k<NS;k++){", "var U=D.U[c.u],r=rnd(31+i*7),o='';if(window.VP&&VP[c.img]&&c.u!=TPA)o=RSLOTS(c,i);else for(var k=0;k<NS;k++){"),
                  ("((location.hash.match(/-dw[v0-9~]+/)||[''])[0])+'/*RSALDO*/", "((location.hash.match(/-dw[v0-9~]+/)||[''])[0])+" + UN + "+'/*RSALDO*/")],
   'wrapped.html': [
+    # «Mi mercado de hoy» con la carta real ganada (nombre, rareza, universo y probabilidad del día)
+    ("})[MKW0]||['c4','Jaguar','Legendaria','Naturaleza','0.03 %','el jaguar'];", "})[MKW0]||['c4','Jaguar','Legendaria','Naturaleza','0.03 %','el jaguar'];if(MKW0&&window.VP&&VP[MKW0]){var _v=VP[MKW0],_pr='';try{_pr=top.MKD&&top.MKD.prob||''}catch(e){}MKC0=[MKW0,_v.t,{C:'Común',R:'Rara',UR:'Ultra Rara',M:'Mística',L:'Legendaria',UL:'Ultra Legendaria',FA:'Full art'}[_v.rz]||'',_v.u,_pr,_v.t]}"),
     # computadora: la caja de «Donde más destaco» entraba vacía antes que su texto (Luis 24/12)
     ("E(q('.xsub .xl'),3500);", "if(q('.xsub'))E(q('.xsub'),3400);E(q('.xsub .xl'),3500);"),
     ('<head>', '<head><script>function WUN(){return decodeURIComponent((location.hash.match(/-un([A-Za-z0-9_.%]*)/)||[0,"jugador"])[1])}'

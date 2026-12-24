@@ -15,6 +15,7 @@ let RES = null;         // resultado de confirmar_sobre
 let skew = 0;           // reloj servidor - reloj local (ms)
 let busy = false;
 let VISTOS = [];      // tutoriales ya vistos, guardados en la cuenta (profiles.vistos)
+let MKW = null;         // carta del día ganada en el Mercado {q: resumen del día, id} → colocación en el álbum + «Mi mercado de hoy»
 let GIFT = null;        // carta de un código que se abre con la animación de los sobres {id, nueva, m, who}
 const hex = t => Array.from(new TextEncoder().encode(t || '')).map(b => ('0' + b.toString(16)).slice(-2)).join('');
 const giftH = () => GIFT ? '-gf' + GIFT.id + '-gt' + hex(GIFT.who) + (GIFT.nueva ? '' : '-gr') : '';
@@ -67,7 +68,7 @@ function shState() {
   const mi = MISIONES_ON && ST && ST.mision; // Luis 23/12: misiones y calendario de 7 días apagados hasta tener la lista nueva (datos guardados)
   window.MXUN = ST ? ST.username || '' : '';
   return JSON.stringify({ clk: clk(), own: ownIds().length, un: ST ? ST.username || '' : '', tot: CAT.tot, nu: CAT.nu, sal: ST ? ST.saldo_m : 0, amb: ST ? ST.ambar : 0, amt: ST ? ST.amatista : 0,
-    soc: false, res: res(), gx: 0, rnt: rntStr(), pend: 0, rfp: rfpObj(), step: STEP, nof: (ST && ST.ajustes && ST.ajustes.off) || [], ud: !!(ST && ST.uni_hoy), // ud: ya usó hoy su sobre de universo con ámbar
+    soc: false, res: ST ? ST.reserve : 0, rx: ST ? ST.extra || 0 : 0, gx: 0, // res = solo la reserva (rayitas del encabezado); los sobres regalados sin abrir van aparte (rx) rnt: rntStr(), pend: 0, rfp: rfpObj(), step: STEP, nof: (ST && ST.ajustes && ST.ajustes.off) || [], ud: !!(ST && ST.uni_hoy), // ud: ya usó hoy su sobre de universo con ámbar
     rd: rdStr(), mk: mkSt(), ag: JSON.stringify(agObj()), ins: insSt(),
     ms: { i: mi || 0, ok: !!(mi && ST.mision_ok), k: ST ? ST.cal_k || 0 : 0, kok: !!(MISIONES_ON && ST && !ST.mision && ST.cal_ok), am: !!(AGD && AGD.ms_amigos) } });
 }
@@ -115,7 +116,7 @@ function url(k) {
     const c = RES ? RES.cartas : [];
     const nn = c.filter(x => x.nueva).length, rn = c.length - nn, rv = c.reduce((a, x) => a + (x.m || 0), 0);
     return 'r-album.html#demo' + base() + '-r' + res() + '-aw-rq' + nn + '.' + rn + '.' + rv + '.' + (ST.saldo_m || 0) +
-      '-nw' + c.filter(x => x.nueva).map(x => x.id).join('~') + '-dw' + c.map(x => x.id).join('~') + '-ow' + ownIds().join('~') + (RT && (RT.estado === 'terminado' || RT.estado === 'salio') ? '-rh' : '') + giftH() + '-un' + enc(ST.username || 'jugador') + rkH();
+      '-nw' + c.filter(x => x.nueva).map(x => x.id).join('~') + '-dw' + c.map(x => x.id).join('~') + '-ow' + ownIds().join('~') + (RT && (RT.estado === 'terminado' || RT.estado === 'salio') ? '-rh' : '') + giftH() + (MKW ? '-mk' + MKW.q + '-mkc' + MKW.id : '') + '-un' + enc(ST.username || 'jugador') + rkH();
   }
   return null;
 }
@@ -278,7 +279,7 @@ function pushSh() { // avisa a las pantallas abiertas (campana, banner de misió
   try { localStorage.setItem('mxst', shState()); } catch (e) {}
   fr.forEach(f => { try { f.contentWindow && f.contentWindow.postMessage(t, '*'); } catch (e) {} });
 }
-async function toInicio() {
+async function toInicio() { MKW = null;
   // premio de insignia que se abre al momento: al terminar vuelve a Insignias (Luis 24/12)
   if (INSQ) { const b = INSQ.back || 'insignias'; INSQ = null; PACK = null; try { await refresh(); if (b === 'codigos') window.CDH = await rpc('mis_codigos'); } catch (_) {} go(b); return; }
   GIFT = null; try { await refresh(); await prepare(); } catch (e) { toast('Sin conexión, intenta de nuevo'); } go('inicio'); }
@@ -339,7 +340,7 @@ window.addEventListener('message', async e => {
   }
   if (await agMsg(m)) return;
   if (m === 'home') { toInicio(); return; }
-  if (m === 'album') { GIFT = null; await refresh().catch(() => {}); go('mialbum'); return; }
+  if (m === 'album') { GIFT = null; MKW = null; await refresh().catch(() => {}); go('mialbum'); return; }
   if (m === 'again' || m === 'pay' || m === 'sobre:ambar') { if (STEP === 'album' || STEP === 'retos') toAbrir(); return; }
   if (m === 'mercado') { toMercado(); return; }
   if (m === 'como' || m === 'prob' || m === 'legal') { go(m); return; }
@@ -378,7 +379,12 @@ window.addEventListener('message', async e => {
   if (m === 'mk:guia') { location.href = 'mercado-guia.html'; return; } // «Cómo funciona» del Mercado = guía interactiva (Luis 24/12)
   if (m === 'mk:seen') { try { localStorage.setItem('mxmks', '1'); } catch (_) {} if (VISTOS.indexOf('mercado') < 0) { VISTOS.push('mercado'); rpc('marcar_visto', { k: 'mercado' }).catch(() => {}); } return; } // «Cómo funciona» del Mercado: una sola vez por cuenta (Luis 23/12)
   if (m.indexOf('mk:buy:') === 0 || m.indexOf('mk:tf:') === 0 || m.indexOf('mk:own:') === 0) { refresh().catch(() => {}); return; }
-  if (m.indexOf('mk:album:') === 0) { await refresh().catch(() => {}); go('mialbum'); return; }
+  if (m.indexOf('mk:album:') === 0) { // carta del día ganada: se coloca en el álbum y sale «Mi mercado de hoy» (Luis 24/12)
+    const cid = MKD && MKD.carta && MKD.carta.id;
+    try { await refresh(); } catch (_) {}
+    if (!cid) { go('mialbum'); return; }
+    MKW = { q: m.slice(9).replace(/[^0-9_]/g, ''), id: cid }; RES = { cartas: [{ id: cid, nueva: true, m: 0 }], m: 0 }; go('album'); return;
+  }
   if (m.indexOf('mk:err:') === 0) { toast(MKERR[m.slice(7)] || 'No se pudo completar la orden'); if (/precio_vencido|mercado_cerrado/.test(m)) toMercado(); return; }
   if (m.indexOf('mk:') === 0) return;
   if (m === 'retos') { await refresh().catch(() => {}); go('retos'); return; }
