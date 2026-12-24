@@ -60,7 +60,7 @@ async function prepare() { PACK = await rpc('preparar_sobre'); if (!PACK || !PAC
 
 const ownIds = () => Object.keys(OWN).filter(k => window.VP ? VP[k] : true);
 window.MXOWN = () => ownIds();
-const res = () => (ST ? ST.reserve + (ST.extra || 0) : 0);
+const res = () => (ST ? ST.reserve : 0); // solo la reserva (Luis 24/12: «la reserva es la reserva»)
 function clk() { if (!ST || !ST.next_at) return -1; return Math.max(0, Math.round((new Date(ST.next_at).getTime() - (Date.now() + skew)) / 1000)); }
 window.MXCLK = () => ST ? clk() : null; // las pantallas arrancan su reloj con el dato real
 const MISIONES_ON = false;
@@ -287,8 +287,29 @@ async function toInicio() { MKW = null;
 // Sobres regalados (Luis 24/12): código de sobres o insignia con premio de sobres. Se abren en ese momento y el regalo se cobra
 // al abrir (regalo_confirmar); si sale antes, el regalo sigue esperando. Varios sobres = el pack de 10 adaptado a N.
 async function toRegalo(reg, back, src) {
+  // Luis 24/12 18:21: si los sobres de la insignia o del código caben en la reserva, entran ahí; si no, se abren ahora
+  if (reg.origen !== 'extra') {
+    let z = null; try { z = await rpc('regalo_reserva', reg); } catch (x) { toast(/codigo_usado|no_disponible/.test(x.message) ? 'Este regalo ya se abrió' : 'No se pudo abrir el regalo'); try { src && src.postMessage(back === 'codigos' ? 'cd:err' : 'ins:err', '*'); } catch (_) {} return; }
+    if (z && z.ok) { try { await refresh(); if (back === 'codigos') window.CDH = await rpc('mis_codigos'); else await loadIns(); } catch (_) {} toast(z.n == 1 ? 'Tu sobre ya está en tu reserva' : 'Tus ' + z.n + ' sobres ya están en tu reserva'); go(back); return; }
+  }
   let q; try { await refresh(); q = await rpc('regalo_preparar', reg); } catch (x) { toast(/codigo_usado|no_disponible/.test(x.message) ? 'Este regalo ya se abrió' : 'No se pudo abrir el regalo'); try { src && src.postMessage(back === 'codigos' ? 'cd:err' : 'ins:err', '*'); } catch (_) {} return; }
   PACK = q; PACK.reg = reg; PACK.np = q.n > 1 ? q.n : 0; INSQ = { back }; RES = null; go('abrir');
+}
+// Sobres de regalo que no cupieron en la reserva (Luis 24/12): ventana del mismo estilo que los premios de insignia
+function popRegalo(n) {
+  const d = document.createElement('div');
+  d.style.cssText = 'position:fixed;inset:0;z-index:9500;background:radial-gradient(circle at 50% 38%,rgba(228,0,124,.32),transparent 55%),#1B1817;display:flex;align-items:center;justify-content:center;font-family:Rubik,sans-serif;opacity:0;transition:opacity .3s';
+  const img = window.rwImg2 ? rwImg2('s', n, 170) : '';
+  d.innerHTML = '<div style="width:100%;max-width:400px;padding:0 24px 30px;display:flex;flex-direction:column;align-items:center;text-align:center">' + img +
+    '<div style="font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#e8b8cf;margin-top:8px">Sobre' + (n > 1 ? 's' : '') + ' de regalo</div>' +
+    '<div style="font-size:44px;font-weight:800;line-height:1;margin-top:6px;color:#F2EEE7">+' + n + '</div><div style="font-size:14px;margin-top:2px;color:#e8b8cf">' + (n > 1 ? 'sobres' : 'sobre') + '</div>' +
+    '<div style="margin-top:14px;font-size:13.5px;line-height:1.45;color:#c9c0b8">Tu reserva está llena, así que ' + (n > 1 ? 'se abren' : 'se abre') + ' ahora.</div>' +
+    '<button type="button" data-k="ab" style="align-self:stretch;margin-top:26px;border:0;border-radius:999px;min-height:48px;padding:15px;background:#E4007C;color:#fff;font:800 14px Rubik,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">' + (n > 1 ? 'Abrir mis ' + n + ' sobres' : 'Abrir mi sobre') + '</button>' +
+    '<button type="button" data-k="mt" style="margin-top:14px;border:0;background:none;color:#8a817a;font:600 13px Rubik,sans-serif;cursor:pointer">Más tarde</button></div>';
+  document.body.appendChild(d); requestAnimationFrame(() => { d.style.opacity = '1'; });
+  const fin = () => { d.style.opacity = '0'; setTimeout(() => d.remove(), 300); };
+  d.querySelector('[data-k=ab]').onclick = () => { fin(); toRegalo({ origen: 'extra', ref: '', niv: 0 }, 'inicio'); };
+  d.querySelector('[data-k=mt]').onclick = () => { fin(); toast('Tu regalo te espera la próxima vez que entres'); };
 }
 async function toAbrir() {
   try { await refresh(); await prepare(); } catch (e) { toast('Sin conexión'); return; }
@@ -428,7 +449,7 @@ function next() {
     if (!SIM) { const resto = Promise.all([loadReto(), loadMk(), loadAg(), loadIns(), loadCat().catch(() => {})]).then(pushSh); if (cf) await resto; else resto.catch(() => {}); }
   }
   catch (e) { carga.textContent = /cuenta_borrada/.test(e.message) ? 'Esta cuenta está en proceso de borrarse.' : 'No se pudo cargar tu partida. Recarga la página.'; return; }
-  if (cf) openConf(cf); else if (!SIM && /[?&]ir=mercado/.test(location.search)) { history.replaceState(null, '', location.pathname); toMercado(); } else if (ST && ST.extra > 0) { toast(ST.extra == 1 ? 'Tienes un sobre de regalo: ábrelo ahora' : 'Tienes ' + Math.min(ST.extra, 10) + ' sobres de regalo: ábrelos ahora'); toRegalo({ origen: 'extra', ref: '', niv: 0 }, 'inicio'); } else { go('inicio'); posDemo(); }
+  if (cf) openConf(cf); else if (!SIM && /[?&]ir=mercado/.test(location.search)) { history.replaceState(null, '', location.pathname); toMercado(); } else if (ST && ST.extra > 0) { go('inicio'); popRegalo(Math.min(ST.extra, 10)); } else { go('inicio'); posDemo(); }
   setInterval(() => { if (STEP === 'inicio' && ST && ST.next_at && clk() === 0) toInicio(); }, 15000);
   nueva(); setInterval(() => nueva(true), 5 * 60000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') nueva(true); });

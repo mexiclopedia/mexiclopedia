@@ -293,7 +293,7 @@ function recoger(kn){if(BUSY)return;var p=kn.lastIndexOf('_'),k=kn.slice(0,p),n=
  setTimeout(function(){if(BUSY===1){BUSY=0}},8000)}
 /* Luis 24/12 (12:05): premio de sobres = pop-up del sobre y se abren en ese momento; la insignia se cobra al abrir (si sale antes, sigue esperando) */
 function popSobre(k,n,q){var el=tgt('s'),l=D.look(k,n),go=function(){BUSY=1;send('ins:abrir:'+k+':'+n);setTimeout(function(){if(BUSY===1)BUSY=0},8000)};if(!window.rwShow2||!el){go();return}
- rwShow2({k:'s',n:q,a:0,sub:'Premio sorpresa',top:'<div class="rwtop">'+md(l[0],l[1],l[2],20)+'<div><small>Insignia ganada</small><b>'+D.nombre(k,n)+'</b></div></div>',tgt:el,alt:'<button type="button" class="rwR" data-b="ab">'+(q==1?'Abrir mi sobre':'Abrir mis '+q+' sobres')+'</button>',on:{ab:go}})}
+ rwShow2({k:'s',n:q,a:0,sub:'Premio sorpresa',top:'<div class="rwtop">'+md(l[0],l[1],l[2],20)+'<div><small>Insignia ganada</small><b>'+D.nombre(k,n)+'</b></div></div>',tgt:el,done:RS+q<=6?go:null,alt:RS+q<=6?null:'<button type="button" class="rwR" data-b="ab">'+(q==1?'Abrir mi sobre':'Abrir mis '+q+' sobres')+'</button>',on:{ab:go}})}
 /* Luis 24/12: los sobres que no caben en tu espacio de 6, y el pack de 10, se abren al momento; con «Más tarde» la insignia sigue esperando */
 function abrirYa(k,n,q){var sh=document.getElementById('sh'),dim=document.getElementById('dim'),l=D.look(k,n);
  var why=q==10?'Un pack de 10 sobres no cabe en tu espacio de sobres, así que se abre ahora mismo.':'Tu espacio de sobres está lleno ('+Math.min(RS,6)+' de 6), así que '+(q==1?'este sobre se abre':'estos sobres se abren')+' ahora mismo.';

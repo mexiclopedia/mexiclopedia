@@ -34,8 +34,10 @@
     var go = function () { try { parent.postMessage('cd:sobre:' + code, '*'); } catch (e) {} };
     var cp = document.querySelector('.caps'), el = cp && cp.querySelector('.res');
     if (!window.rwShow2 || !el) { go(); return; }
+    var cabe = (+((location.hash.match(/-r(\d+)/) || [0, 6])[1])) + c.n <= 6; // cabe en la reserva → «Recoger» y vuela a las rayitas (Luis 24/12)
     rwShow2({ k: 's', n: c.n, a: 0, sub: 'Código de ' + c.who, tgt: el,
-      alt: '<button type="button" class="rwR" data-b="ab">' + (c.n == 1 ? 'Abrir mi sobre' : 'Abrir mis ' + c.n + ' sobres') + '</button>', on: { ab: go } });
+      done: cabe ? go : null,
+      alt: cabe ? null : '<button type="button" class="rwR" data-b="ab">' + (c.n == 1 ? 'Abrir mi sobre' : 'Abrir mis ' + c.n + ' sobres') + '</button>', on: { ab: go } });
   };
   // Usa el código: el servidor da el premio y regresa la carta (si es de carta).
   window.CDUSE = function (code, ok, ko) { rpc('canjear_codigo', { c: code }).then(ok).catch(ko); };
