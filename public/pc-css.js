@@ -70,16 +70,17 @@ var L='calc(46% + 28px)',css='html.pc.rplay #app{transform:none!important;width:
 'html.pc.rplay .ph>.phb{left:32px!important;top:32px!important;bottom:32px!important;right:auto!important;width:calc(46% - 32px)!important;height:auto!important;border-radius:26px!important;transform:none!important}'+
 'html.pc.rplay .ph>.top{left:'+L+'!important;right:40px!important;top:86px!important;width:auto!important;height:64px!important}'+
 'html.pc.rplay .ph>.ring{left:calc(46% - 96px)!important;top:56px!important;right:auto!important}'+
-'html.pc.rplay .ph>.qb{left:'+L+'!important;right:40px!important;top:22%!important;bottom:auto!important;width:auto!important;height:auto!important}html.pc.rplay .ph>.qb .q{font-size:46px!important;line-height:1.12!important;margin-top:14px}html.pc.rplay .ph>.qb .topic{font-size:15px!important}'+
+'html.pc.rplay .ph>.qb{left:'+L+'!important;right:40px!important;top:max(22%,160px)!important;bottom:auto!important;width:auto!important;height:auto!important}html.pc.rplay .ph>.qb .q{font-size:46px!important;line-height:1.12!important;margin-top:14px}html.pc.rplay .ph>.qb .topic{font-size:15px!important}'+
 'html.pc.rplay .ph>.tiles{left:'+L+'!important;right:40px!important;bottom:72px!important;top:auto!important;height:150px!important;width:auto!important;gap:22px!important}html.pc.rplay .ph>.tiles .t{flex:1!important;height:150px!important;font-size:20px!important}'+
 'html.pc.rplay .ph>.tiles.sm{bottom:150px!important;height:96px!important}html.pc.rplay .ph>.tiles.sm .t{height:96px!important;font-size:15px!important}'+
-'html.pc.rplay .ph.an>div:has(>.qs){position:absolute!important;left:'+L+'!important;right:40px!important;top:20%!important;width:auto!important;font-size:19px}html.pc.rplay .ph.an .qs{font-size:22px!important}html.pc.rplay .ph.an .ex{font-size:21px!important;line-height:1.5!important}html.pc.rplay .ph.an .dato{font-size:19px!important}'+
+'html.pc.rplay .ph.an>div:has(>.qs){position:absolute!important;left:'+L+'!important;right:40px!important;top:max(20%,172px)!important;width:auto!important;font-size:19px}html.pc.rplay .ph.an .qs{font-size:22px!important}html.pc.rplay .ph.an .ex{font-size:21px!important;line-height:1.5!important}html.pc.rplay .ph.an .dato{font-size:19px!important}'+
 'html.pc.rplay .ph>.nx{left:'+L+'!important;right:40px!important;bottom:40px!important;top:auto!important;width:auto!important}'+
 'html.pc.rplay .ph>.kb{position:absolute;left:'+L+';right:40px;bottom:30px;text-align:center;font:400 14px Rubik,sans-serif;color:#7a716b}html.pc.rplay .ph>.kb kbd{display:inline-block;border:1px solid #c9c0b6;border-radius:5px;padding:0 7px;margin:0 2px;font:700 12px Rubik;color:#4a4442;background:#fff}';
 var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
-setInterval(function(){var ph=document.querySelector('#app .ph'),on=!!(ph&&ph.querySelector(':scope>.phb')&&document.documentElement.classList.contains('pc'));document.documentElement.classList.toggle('rplay',on);
+function RP(){var ph=document.querySelector('#app .ph'),on=!!(ph&&ph.querySelector(':scope>.phb')&&document.documentElement.classList.contains('pc'));document.documentElement.classList.toggle('rplay',on);
  if(on&&!ph.classList.contains('an')&&!ph.querySelector(':scope>.kb')){var k=document.createElement('div');k.className='kb';k.innerHTML='Responde con el ratón o con el teclado <kbd>F</kbd><kbd>V</kbd> · <kbd>←</kbd><kbd>→</kbd>';ph.appendChild(k)}
- if(on&&ph.classList.contains('an')){var kk=ph.querySelector(':scope>.kb');if(kk)kk.remove()}},200);
+ if(on&&ph.classList.contains('an')){var kk=ph.querySelector(':scope>.kb');if(kk)kk.remove()}}
+setInterval(RP,200);/* antes de pintar: sin esto la pregunta se veía un instante en tamaño de teléfono */if(document.querySelector('#app'))new MutationObserver(RP).observe(document.querySelector('#app'),{childList:true,subtree:true});
 document.addEventListener('keydown',function(e){if(!document.documentElement.classList.contains('rplay'))return;var ph=document.querySelector('#app .ph');if(!ph)return;
  if(ph.classList.contains('an')){if(e.key=='Enter'||e.key==' '||e.key=='ArrowRight'){var n=ph.querySelector(':scope>.nx');if(n){e.preventDefault();n.click()}}return}
  var ts=ph.querySelectorAll(':scope>.tiles .t');if(ts.length<2)return;var k=e.key.toLowerCase();
