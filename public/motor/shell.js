@@ -341,6 +341,7 @@ window.addEventListener('message', async e => {
     await refresh().catch(() => {}); RKL = window.RKL = await rpc('ranking_lista').catch(() => RKL); go('perfil'); return;
   }
   if (m.indexOf('pf:vit:') === 0) { rpc('guardar_vitrina', { ids: m.slice(7).split('~') }).then(loadState).catch(() => toast('No se pudo guardar la vitrina')); return; }
+  if (m === 'mk:guia') { location.href = 'mercado-guia.html'; return; } // «Cómo funciona» del Mercado = guía interactiva (Luis 24/12)
   if (m === 'mk:seen') { try { localStorage.setItem('mxmks', '1'); } catch (_) {} if (VISTOS.indexOf('mercado') < 0) { VISTOS.push('mercado'); rpc('marcar_visto', { k: 'mercado' }).catch(() => {}); } return; } // «Cómo funciona» del Mercado: una sola vez por cuenta (Luis 23/12)
   if (m.indexOf('mk:buy:') === 0 || m.indexOf('mk:tf:') === 0 || m.indexOf('mk:own:') === 0) { refresh().catch(() => {}); return; }
   if (m.indexOf('mk:album:') === 0) { await refresh().catch(() => {}); go('mialbum'); return; }
@@ -386,7 +387,7 @@ function next() {
     if (!SIM) { const resto = Promise.all([loadReto(), loadMk(), loadAg(), loadCat().catch(() => {})]).then(pushSh); if (cf) await resto; else resto.catch(() => {}); }
   }
   catch (e) { carga.textContent = /cuenta_borrada/.test(e.message) ? 'Esta cuenta está en proceso de borrarse.' : 'No se pudo cargar tu partida. Recarga la página.'; return; }
-  if (cf) openConf(cf); else go('inicio');
+  if (cf) openConf(cf); else if (!SIM && /[?&]ir=mercado/.test(location.search)) { history.replaceState(null, '', location.pathname); toMercado(); } else go('inicio');
   setInterval(() => { if (STEP === 'inicio' && ST && ST.next_at && clk() === 0) toInicio(); }, 15000);
   nueva(); setInterval(() => nueva(true), 5 * 60000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') nueva(true); });

@@ -353,6 +353,9 @@ PATCH = {
      "r([['Legendaria',66.7],['Ultra Legendaria',33.3]])+'<p class=\"pb-n\">Las Full art llegan más adelante. Mientras no haya, su parte se reparte entre las demás rarezas.</p>'"),
   ],
   'mercado-app.html': [
+    # Luis 24/12: «Cómo funciona» abre la guía interactiva (mercado-guia.html) y ya no se abre sola la primera vez
+    ("if(h)h.onclick=function(){demo(0)};", "if(h)h.onclick=function(){send('mk:guia')};"),
+    ("\nif(!SEEN&&!CLO)setTimeout(function(){demo(0)},700);", "\n"),
     # campañas/temporadas ocultas en «Cómo funciona» hasta lanzar la primera (22/12)
     ("'+'<div><i style=\"background:#F28C28\"></i><b>Temporadas</b><span>Durante una campaña hay 2 cartas al día: la del día y una de la temporada. Las dos comparten un mismo avance.</span></div>", ""),
     ("'Lo que cambia según tu cuenta y la época del año.'", "'Lo que cambia según tu cuenta.'"),
