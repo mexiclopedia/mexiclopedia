@@ -67,3 +67,5 @@ end $$;
 
 revoke execute on function public.preparar_n(int) from anon;
 revoke execute on function public.confirmar_n(text[]) from anon;
+
+-- m38 (24/12): códigos de M (tipo 'm' en codigos_tipo_check, codigo_info y canjear_codigo) + códigos de prueba PRUEBAM1/M2/S1/S3/10

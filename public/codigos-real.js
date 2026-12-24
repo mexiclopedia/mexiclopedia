@@ -6,7 +6,7 @@
     if (!SB) return Promise.reject(new Error('sin_sesion'));
     return SB.rpc(n, a || {}).then(function (r) { if (r.error) throw new Error(r.error.message); return r.data; });
   }
-  var COL = { carta: '#2E6F73', sobre: '#E4007C', ambar: '#B07A1E' };
+  var COL = { carta: '#2E6F73', sobre: '#E4007C', ambar: '#B07A1E', m: '#1E9E68' };
   window.CDRN = { C: 'Común', R: 'Rara', UR: 'Ultra Rara', M: 'Mística', L: 'Legendaria', UL: 'Ultra Legendaria', FA: 'Full art' };
   window.CDRC = { C: '#5E7D4C', R: '#8C959C', UR: '#C9A24A', M: '#E4007C', L: '#B9B2A8', UL: '#2FB5A9', FA: '#C9A24A' };
   function entry(info, unico) {
