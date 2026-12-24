@@ -739,7 +739,7 @@ function fin(){var _cr=CRED;render(SCR.finE2,'fin');var cd=app.querySelector('.c
 /* ---------- Amigos ---------- */
 function chip(){app.querySelectorAll('.chipU').forEach(function(c){var u=U(UA);c.style.background=u[1];var s=c.querySelector('svg');if(s){s.setAttribute('data-pc',u[2]);s.innerHTML=pic(u[2],0,0,13,'#fff',0)}
  for(var n=c.lastChild;n;n=n.previousSibling)if(n.nodeType==3){n.textContent=' '+UA;break}})}
-function amU(){render(SCR.amU,'amU');app.querySelectorAll('.ut').forEach(function(t){t.classList.toggle('on',t.textContent.trim()==UA)})}
+function amU(){render(SCR.amU,'amU');app.querySelectorAll('.ut').forEach(function(t){if(/^Mitos/.test(t.textContent.trim())){t.remove();return}t.classList.toggle('on',t.textContent.trim()==UA)})}
 function _yc(n){try{var a=JSON.parse(window.__AGS||'null');return !!(a&&a.c&&a.c.indexOf(n)>=0)}catch(e){return false}}function amF(){render(SCR.amF,'amF');chip();app.querySelectorAll('.fr').forEach(function(f){f.classList.toggle('on',f.querySelector('b').textContent==FN)})}
 function sent(){if(FN!='tu amigo')send('am:conf:'+FN+':'+UA);else send('am:link');AG++;sync();send('am:ret:'+FN);}
 function amS(name,link){render(link?SCR.amL:SCR.amS,link?'amL':'amS');chip();var nm=name=='tu amigo'?'Tu amigo':'@'+name;
