@@ -431,6 +431,8 @@ PATCH = {
      "r([['Legendaria',66.7],['Ultra Legendaria',33.3]])+'<p class=\"pb-n\">Las Full art llegan más adelante. Mientras no haya, su parte se reparte entre las demás rarezas.</p>'"),
   ],
   'mercado-app.html': [
+    # Luis 24/12: el avance guardado nunca gana la carta solo; llega como máximo al 99 % y el jugador decide el último %
+    ("Si vale <b>100 % o más</b>, ganas la carta y el sobrante vuelve a tu saldo. Nunca se cierra sobre una carta que ya tienes.", "Nunca pasa del <b>99 %</b>: el último % siempre lo compras tú, si quieres. Si tu avance valía más, lo que sobra se guarda y vuelve a tu saldo cuando ganas la carta."),
     # Computadora (Luis 24/12): la gráfica usa todo el ancho de su columna (antes la curva se quedaba en el ancho del teléfono y no coincidía con las horas)
     ("function chart(){var d='',m='';", "addEventListener('resize',function(){var c=document.getElementById('ch');if(c)c.innerHTML=chart()});function chart(){var d='',m='';if(document.documentElement.classList.contains('pc')){CW=Math.max(260,Math.min(innerWidth,1400)-560);CH=innerHeight>800?220:140}"),
     # Luis 24/12: «Cómo funciona» abre la guía interactiva (mercado-guia.html) y ya no se abre sola la primera vez
