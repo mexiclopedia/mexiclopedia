@@ -300,8 +300,8 @@ async function toAbrirUni(ix) { // sobre de universo (40 ámbar 1 al día, o el 
   if (!PACK || !PACK.fuente) { PACK = null; toast(ST.uni_hoy ? 'Mañana puedes abrir otro con ámbar' : 'Te falta ámbar · gánalo en Retos'); return; }
   PACK.uix = ix; go('abrir');
 }
-const PAGO = { 'buy:u': 1, 'buy:s1': 1, 'tienda:amatista': 1 }; // se pagan con amatista: pagos aún no conectados
-const PRONTO = { 'tienda:amatista': 1, 'buy:s1': 1 };
+const PAGO = { 'buy:u': 1, 'buy:s1': 1 }; // se pagan con amatista: pagos aún no conectados
+const PRONTO = { 'buy:s1': 1 }; // la amatista del encabezado lleva a la Tienda (hoja de reglas: cada moneda lleva a donde se usa)
 
 // Varias pestañas: lo que se anima tiene que ser el sobre que el servidor va a guardar (Luis 22/12)
 async function vigente() {
