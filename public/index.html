@@ -34,6 +34,7 @@ html,body{margin:0;background:#1B1817;color:#F2EEE7;font-family:Rubik,sans-serif
 </head>
 <body>
 <div id="app"></div>
+<script type="module" async src="motor/carga.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script>
@@ -141,7 +142,7 @@ function legal(pv){var o=document.createElement('div');o.className='cu-lg';o.inn
  function cl(e){if(!o.firstChild||e.source!==o.firstChild.contentWindow)return;window.removeEventListener('message',cl);o.remove()}window.addEventListener('message',cl)}
 async function reclama(){var r=await sb.rpc('pre_sobre_reclamar',{tok:PRE()||null});try{localStorage.removeItem('mxpre');localStorage.removeItem('mxpre_c')}catch(e){}
  if(r.data&&r.data.ok&&r.data.cartas){try{sessionStorage.setItem('mxpre_r',r.data.cartas.join('~'));sessionStorage.setItem('mxpre_ra',r.data.alta||'UL')}catch(e){}location.replace('bienvenida.html#llegan');return true}return false}
-function juego(){app.innerHTML='<div class="cu cu-m"><p>Cargando tu partida…</p></div>';location.replace('app.html')}
+function juego(){app.innerHTML='<div id="carga" style="position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:#1B1817;color:#9a918a;font:13px Rubik,system-ui,sans-serif">Cargando tu partida…</div>';if(window.MXCARGA)MXCARGA($('carga'));location.replace('app.html')}
 
 /* ---------- después de entrar ---------- */
 async function completar(u,nac,auto){BUSY=true;var g=$('go');if(g){g.disabled=true;g.textContent='Creando…'}

@@ -41,8 +41,10 @@ html.pc0 #tel::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2
 (function(){try{var p=JSON.parse(localStorage.getItem('mxsob')||'null'),c=document.getElementById('carga');
  if(!p||p[4]!=innerWidth||p[5]!=innerHeight||localStorage.getItem('mxok')!=='1')return;
  var h=p[3]*1.17456,i=new Image();i.className='fijo';i.alt='Cargando tu partida…';i.style.cssText='height:'+h+'px;left:'+(p[0]+p[2]/2-h*593/902/2)+'px;top:'+(p[1]-p[3]*.03741)+'px';i.src='bv/sobre.webp';
+ c.dataset.sobre='1';i.onerror=function(){delete c.dataset.sobre;if(window.MXCARGA)MXCARGA(c)}; // con el sobre ya en su lugar no sale el símbolo de carga
  i.onload=function(){if(c.textContent=='Cargando tu partida…'){c.textContent='';c.appendChild(i)}}}catch(e){}})();
 </script>
+<script type="module" async src="motor/carga.js"></script>
 <script src="motor/pc-real.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
