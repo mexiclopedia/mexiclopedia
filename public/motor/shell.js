@@ -353,10 +353,11 @@ window.addEventListener('message', async e => {
     if (m === 'ins:ver') { const p = insPend()[0]; INSRC = p ? p.k + '_' + p.nivel : ''; }
     go('insignias'); return;
   }
-  if (m.indexOf('ins:rec:') === 0) { // Recoger: el servidor da el premio una sola vez; la página anima desde el saldo de antes
+  if (m.indexOf('ins:rec:') === 0) { // ins:rec:<clave>:<nivel>[:abrir] // Recoger: el servidor da el premio una sola vez; la página anima desde el saldo de antes
     const q = m.split(':'), src = e.source, antes = { ambar: ST.ambar, m: ST.saldo_m || 0, sobres: res() };
     let r; try { r = await rpc('insignias_recoger', { clave: q[2], niv: +q[3] }); } catch (_) { try { src.postMessage('ins:err', '*'); } catch (x) {} return; }
     await loadIns();
+    if (q[4] === 'abrir') { await toAbrir(); return; } // sobres que no caben o pack de 10: se abren al momento (Luis 24/12)
     try { src.postMessage('ins:ok:' + JSON.stringify({ k: q[2], nivel: +q[3], premio: r.premio, n: r.n, antes: antes[r.premio] }), '*'); } catch (_) {}
     setTimeout(async () => { await loadState().catch(() => {}); pushSh(); }, 2600); return;
   }

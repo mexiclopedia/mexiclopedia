@@ -235,7 +235,7 @@ button{font-family:inherit;cursor:pointer}
 .cl{margin-top:16px;width:100%;padding:13px 0;border-radius:12px;border:1.5px solid #d9d2c9;background:none;font:800 11.5px Rubik;letter-spacing:.5px;text-transform:uppercase;color:var(--ob);cursor:pointer}
 
 .note{font:500 11px Rubik;color:#6a615b;text-align:center;margin-top:22px}
-.pf-sbh .r{font:600 11.5px Rubik;color:var(--rm)}.va{margin-left:12px}.pf-sh .md{width:78px;height:78px;padding:4px;margin:4px auto 0}.pf-sh .st{font:700 11px Rubik;letter-spacing:1.2px;text-transform:uppercase;color:#8a817a}.pf-sh h4{margin:10px 0 2px}.ib.pn .md{box-shadow:0 0 0 2px #E8C272,0 0 16px rgba(232,194,114,.55);animation:inspn 1.8s ease-in-out infinite}@keyframes inspn{50%{box-shadow:0 0 0 2px #E8C272,0 0 26px rgba(232,194,114,.85)}}.rgo{display:block;margin:7px auto 0;border:0;border-radius:999px;background:#E4007C;color:#fff;font:800 9.5px Rubik;letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;cursor:pointer}.row .rgo{margin:0;flex:none;font-size:10.5px;padding:8px 12px}.row.pn .md{animation:none}.pf-sh .pf-btn{margin-top:16px}</style></head><script src="motor/insignias.js"></script></head><body><div id="app" class="app ph"></div><script>/* insignias.js · página Insignias (temporada 1; Luis 24/12, maqueta insignias-maqueta/sitio.html validada).
+.pf-sbh .r{font:600 11.5px Rubik;color:var(--rm)}.va{margin-left:12px}.pf-sh .md{width:78px;height:78px;padding:4px;margin:4px auto 0}.pf-sh .st{font:700 11px Rubik;letter-spacing:1.2px;text-transform:uppercase;color:#8a817a}.pf-sh h4{margin:10px 0 2px}.ib.pn .md{animation:inspn 1.8s ease-in-out infinite}.ib.pn .md:after{content:'';position:absolute;inset:-2px;border-radius:50%;background:conic-gradient(from var(--a,0deg),transparent 0 70%,rgba(255,240,200,.9) 80%,transparent 90%);-webkit-mask:radial-gradient(circle,transparent 60%,#000 62%);mask:radial-gradient(circle,transparent 60%,#000 62%);animation:insspn 2.4s linear infinite}@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}@keyframes insspn{to{--a:360deg}}@keyframes inspn{0%,100%{box-shadow:0 0 10px 2px rgba(232,194,114,.35)}50%{box-shadow:0 0 22px 6px rgba(232,194,114,.7)}}.rgo{display:block;margin-top:4px;font:700 9.5px Rubik;color:#E8C272;letter-spacing:.02em}.rgo2t{display:block;font:700 11px Rubik;font-style:normal;color:#E8C272;margin-top:2px}.ib.pn{cursor:pointer}.ib.fl .md{animation:inspn .6s ease-in-out 4}.pf-sh .pf-btn{margin-top:16px}</style></head><script src="motor/insignias.js"></script></head><body><div id="app" class="app ph"></div><script>/* insignias.js · página Insignias (temporada 1; Luis 24/12, maqueta insignias-maqueta/sitio.html validada).
    Datos reales en parent.INSD = insignias_estado() {avance, ganadas:[{k,nivel,ganada,cobrada}]}; definiciones en motor/insignias.js.
    Hash: -a -m -r -rc<clave>_<nivel> (abre el premio de esa insignia al entrar).
    Mensajes: ins:rec:<clave>:<nivel> (el shell responde ins:ok:<json> o ins:err) · rk:back */
@@ -259,11 +259,11 @@ function gan(k,n){return GA[k+'_'+n]}
 function pend(k,n){var g=gan(k,n);return g&&!g.cobrada}
 var app=document.getElementById('app'),OPEN={},I=[];
 function reg(o){I.push(o);return I.length-1}
-function rec(o){return o.pn?'<button class="rgo" data-r="'+o.key+'_'+o.pn+'">Recoger</button>':''}
-function ib(o){var i=reg(o);return '<div class="ib'+(o.ok?'':' lk')+(o.pn?' pn':'')+'" data-i="'+i+'" role="button" tabindex="0" aria-label="'+o.n+'">'+md(o.r,o.k,o.c)+'<span class="q" aria-hidden="true">?</span><b>'+o.n+'</b>'+rec(o)+'</div>'}
+function rec(o){return o.pn?'<span class="rgo">Toca para recoger</span>':''}
+function ib(o){var i=reg(o);return '<div class="ib'+(o.ok?'':' lk')+(o.pn?' pn':'')+'" data-k="'+o.key+'" data-i="'+i+'" role="button" tabindex="0" aria-label="'+o.n+'">'+md(o.r,o.k,o.c)+'<span class="q" aria-hidden="true">?</span><b>'+o.n+'</b>'+rec(o)+'</div>'}
 function curLv(o){var k=0;while(k<o.lv.length&&gan(o.key,k+1))k++;return k}
 function row(o){var i=reg(o),k=curLv(o),nx=o.lv[Math.min(k,o.lv.length-1)],c=RC[nx[1]],pct=k>=o.lv.length?100:Math.min(100,o.p/nx[0]*100),done=k>=o.lv.length;
- return '<div class="row ib'+(o.pn?' pn':'')+'" data-i="'+i+'" role="button" tabindex="0">'+md(nx[1],o.k,c,20)+'<div class="tx"><b>'+o.n+'</b><small>'+(done?'¡Todos los niveles! · '+nf(o.p)+' '+o.u:nf(o.p)+' de '+nf(nx[0])+' · nivel '+(k+1)+' de '+o.lv.length)+'</small><div class="bar"><em style="width:'+pct+'%;background:'+c+'"></em></div></div>'+(o.pn?rec(o):'<span class="q" aria-hidden="true">?</span>')+'</div>'}
+ return '<div class="row ib'+(o.pn?' pn':'')+'" data-k="'+o.key+'" data-i="'+i+'" role="button" tabindex="0">'+md(nx[1],o.k,c,20)+'<div class="tx"><b>'+o.n+'</b><small>'+(done?'¡Todos los niveles! · '+nf(o.p)+' '+o.u:nf(o.p)+' de '+nf(nx[0])+' · nivel '+(k+1)+' de '+o.lv.length)+'</small>'+(o.pn?'<i class="rgo2t">Toca para recoger tu premio</i>':'')+'<div class="bar"><em style="width:'+pct+'%;background:'+c+'"></em></div></div><span class="q" aria-hidden="true">?</span></div>'}
 function sbh(id,t,r){return '<div class="pf-sbh"><span class="pf-lbl">'+t+'</span><span class="r">'+r+'</span>'+(id?'<button class="va" data-s="'+id+'">'+(OPEN[id]?'Ver menos':'Ver todas ›')+'</button>':'')+'</div>'}
 function cut(id,a,n){return OPEN[id]?a:a.slice(0,n)}
 function srt(a){return a.filter(function(x){return x.pn}).concat(a.filter(function(x){return x.ok&&!x.pn}),a.filter(function(x){return !x.ok}))}
@@ -287,14 +287,21 @@ function open(o){var lv='',sh=document.getElementById('sh'),dim=document.getElem
  sh.classList.add('on');dim.classList.add('on');document.getElementById('cl').onclick=close;var b=sh.querySelector('.rgo2');if(b)b.onclick=function(){close();setTimeout(function(){recoger(b.dataset.r)},300)}}
 function close(){var sh=document.getElementById('sh'),dim=document.getElementById('dim');if(sh)sh.classList.remove('on');if(dim)dim.classList.remove('on')}
 var BUSY=0;
-function recoger(kn){if(BUSY)return;var p=kn.lastIndexOf('_'),k=kn.slice(0,p),n=+kn.slice(p+1);if(!pend(k,n))return;BUSY=1;send('ins:rec:'+k+':'+n);
+function recoger(kn){if(BUSY)return;var p=kn.lastIndexOf('_'),k=kn.slice(0,p),n=+kn.slice(p+1);if(!pend(k,n))return;
+ var z=D.PZ[kn];if(z&&z[0]=='sobres'&&(z[1]==10||RS+z[1]>6)){abrirYa(k,n,z[1]);return}
+ BUSY=1;send('ins:rec:'+k+':'+n);
  setTimeout(function(){if(BUSY===1){BUSY=0}},8000)}
+/* Luis 24/12: los sobres que no caben en tu espacio de 6, y el pack de 10, se abren al momento; con «Más tarde» la insignia sigue esperando */
+function abrirYa(k,n,q){var sh=document.getElementById('sh'),dim=document.getElementById('dim'),l=D.look(k,n);
+ var why=q==10?'Un pack de 10 sobres no cabe en tu espacio de sobres, así que se abre ahora mismo.':'Tu espacio de sobres está lleno ('+Math.min(RS,6)+' de 6), así que '+(q==1?'este sobre se abre':'estos sobres se abren')+' ahora mismo.';
+ sh.innerHTML='<span class="pf-gr"></span>'+md(l[0],l[1],l[2],32)+'<h4>'+D.nombre(k,n)+'</h4><div class="st">Premio sorpresa</div><p><b>'+(q==1?'1 sobre':q==10?'Pack de 10 sobres':q+' sobres')+'</b></p><p>'+why+'</p><div class="pz">Si prefieres esperar, el premio sigue guardado en la insignia.</div><button class="pf-btn" id="aby">Abrir '+(q==1?'mi sobre':'mis '+q+' sobres')+'</button><button class="cl" id="cl">Más tarde</button>';
+ sh.classList.add('on');dim.classList.add('on');document.getElementById('cl').onclick=close;document.getElementById('aby').onclick=function(){this.disabled=true;BUSY=1;send('ins:rec:'+k+':'+n+':abrir')}}
 function caps(){return document.querySelector('.caps')}
 function tgt(t){var c=caps();if(!c)return null;if(t=='x')return c.querySelector('.cvm b')||c.querySelectorAll(':scope>b')[1];if(t=='s')return c.querySelector('.res');var b=c.querySelectorAll(':scope>b');return b[1]||b[0]}
 function num(e){return e?parseInt((e.textContent||'').replace(/\D/g,''))||0:0}
 function premio(r){BUSY=2;var g=gan(r.k,r.nivel);if(g)g.cobrada=true;var t=r.premio=='ambar'?'a':r.premio=='m'?'x':'s',el=tgt(t),sub='Insignia · '+D.nombre(r.k,r.nivel);
  var a=t=='s'?(el?el.querySelectorAll('i[style*="currentColor"]').length:0):num(el);if(t=='s'&&r.antes!=null)a=r.antes;
- var fin=function(){BUSY=0;if(t=='a')AM=a+r.n;var c=document.getElementById('ct');if(c)c.innerHTML=page();else render()};
+ var fin=function(){BUSY=0;if(t=='a')AM=a+r.n;if(t=='s')RS+=r.n;var c=document.getElementById('ct');if(c)c.innerHTML=page();else render()};
  if(el&&t=='a'&&window.rwShow){rwShow({ama:false,n:r.n,a:a,sub:sub,tgt:el,done:fin});return}
  if(!el||!window.rwShow2){if(window.SHT)SHT('¡Recibiste '+(t=='x'?r.n+' M':r.n==1?'1 sobre':r.n+' sobres')+'!');fin();return}
  var ico=t!='s'&&el.previousElementSibling&&el.previousElementSibling.tagName.toLowerCase()=='svg'?el.previousElementSibling.outerHTML:(t=='x'&&el.parentNode.querySelector('svg')?el.parentNode.querySelector('svg').outerHTML:null);
@@ -304,12 +311,12 @@ addEventListener('message',function(e){var m=e.data;if(typeof m!='string')return
  if(m=='ins:err'){BUSY=0;S=dat();idx();render();if(window.SHT)SHT('No se pudo recoger · intenta de nuevo')}});
 function wire(){document.getElementById('bk').onclick=function(){send('rk:back')};
  var ct=document.getElementById('ct');
- ct.addEventListener('click',function(e){var g=e.target.closest('.rgo');if(g){e.stopPropagation();recoger(g.dataset.r);return}var v=e.target.closest('.va');if(v){OPEN[v.dataset.s]=!OPEN[v.dataset.s];render();return}var b=e.target.closest('.ib');if(b&&b.dataset.i!=null)open(I[b.dataset.i])});
+ ct.addEventListener('click',function(e){var b0=e.target.closest('.ib');if(b0&&b0.dataset.i!=null&&!e.target.closest('.q')){var o0=I[b0.dataset.i];if(o0&&o0.pn){recoger(o0.key+'_'+o0.pn);return}}var v=e.target.closest('.va');if(v){OPEN[v.dataset.s]=!OPEN[v.dataset.s];render();return}var b=e.target.closest('.ib');if(b&&b.dataset.i!=null)open(I[b.dataset.i])});
  ct.addEventListener('keydown',function(e){if(e.key=='Enter'||e.key==' '){var b=e.target.closest('.ib');if(b){e.preventDefault();open(I[b.dataset.i])}}});
  document.getElementById('dim').onclick=close}
 document.addEventListener('keydown',function(e){if(e.key=='Escape')close()});
 render();
-if(RC0)setTimeout(function(){recoger(RC0)},700);
+if(RC0)setTimeout(function(){var p=RC0.lastIndexOf('_'),k=RC0.slice(0,p);for(var i=0;i<I.length;i++)if(I[i].key==k){if(D.PV.some(function(x){return x[0]==k})&&!OPEN.pv){OPEN.pv=1;document.getElementById('ct').innerHTML=page()}if(D.MT.some(function(x){return x[0]==k})&&!OPEN.mt){OPEN.mt=1;document.getElementById('ct').innerHTML=page()}var el=document.querySelector('[data-k="'+k+'"]');if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('fl')}break}},500);
 })();
 </script><script>/*HDRSAL*/(function(){var m=location.hash.match(/-sm(\d+)/),N=m?+m[1]:0,SG='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" style="overflow:visible"><path stroke-width="2.7" stroke-linejoin="miter" stroke-linecap="square" d="M6 19V5.6l6 7.6 6-7.6V19"/><path stroke-width="1.5" stroke-linecap="round" d="M3.4 12.2h17.2M3.4 15.4h17.2"/></svg>';
 var st=document.createElement('style');st.textContent='.cvm{display:inline-flex!important;align-items:center;gap:4px;color:#3DF5A0!important}.cvm svg{filter:drop-shadow(0 0 3px rgba(61,245,160,.55))}.cvm b{color:#3DF5A0!important}';document.head.appendChild(st);
