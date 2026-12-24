@@ -41,7 +41,7 @@ html.pc0 #tel::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2
 (function () {
   var C = window.MX_CONFIG || {}, R = window.SBREAL = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey), CIERRE = null;
   var carga = document.getElementById('carga');
-  function app() { location.replace('app.html'); }
+  function app() { try { if (localStorage.getItem('mxpre_ok')) localStorage.setItem('mxposd', '1'); } catch (e) {} location.replace('app.html'); } // aviso en Inicio: las cartas del primer sobre sin cuenta ya están en el álbum
   // R.rpc() no es una promesa completa (tiene then, pero no catch): se envuelve en una. Si falla, se intenta una vez más.
   function cierra(demo, otra) { return Promise.resolve(R.rpc('demo_cerrar', { hecha: !!demo })).then(function (r) { if (r && r.error && !otra) return cierra(demo, true); }, function () { if (!otra) return cierra(demo, true); }); }
   window.DEMO_CIERRA = function (demo) { if (!CIERRE) CIERRE = cierra(demo); return CIERRE; };

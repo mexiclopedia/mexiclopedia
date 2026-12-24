@@ -32,6 +32,9 @@ async function cerrarSesion() {
   catch (_) { try { Object.keys(localStorage).forEach(k => { if (/^sb-.*-auth-token/.test(k)) localStorage.removeItem(k); }); } catch (e) {} }
   location.replace('index.html');
 }
+// Después de la demo, si la cuenta abrió su primer sobre sin cuenta: aviso una sola vez en Inicio
+function posDemo() { let v = null; try { v = localStorage.getItem('mxposd'); localStorage.removeItem('mxposd'); localStorage.removeItem('mxpre_ok'); } catch (e) {} if (!v) return;
+  setTimeout(() => { aviso.textContent = 'Las 5 cartas de tu primer sobre ya están en tu álbum'; aviso.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => aviso.classList.remove('on'), 5000); }, 1800); }
 function toast(t) { aviso.textContent = t; aviso.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => aviso.classList.remove('on'), 2200); }
 async function rpc(n, a) { const { data, error } = await sb.rpc(n, a || {}); if (error) throw new Error(error.message); return data; }
 
@@ -418,7 +421,7 @@ function next() {
     if (!SIM) { const resto = Promise.all([loadReto(), loadMk(), loadAg(), loadIns(), loadCat().catch(() => {})]).then(pushSh); if (cf) await resto; else resto.catch(() => {}); }
   }
   catch (e) { carga.textContent = /cuenta_borrada/.test(e.message) ? 'Esta cuenta está en proceso de borrarse.' : 'No se pudo cargar tu partida. Recarga la página.'; return; }
-  if (cf) openConf(cf); else if (!SIM && /[?&]ir=mercado/.test(location.search)) { history.replaceState(null, '', location.pathname); toMercado(); } else go('inicio');
+  if (cf) openConf(cf); else if (!SIM && /[?&]ir=mercado/.test(location.search)) { history.replaceState(null, '', location.pathname); toMercado(); } else { go('inicio'); posDemo(); }
   setInterval(() => { if (STEP === 'inicio' && ST && ST.next_at && clk() === 0) toInicio(); }, 15000);
   nueva(); setInterval(() => nueva(true), 5 * 60000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') nueva(true); });
