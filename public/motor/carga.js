@@ -1,6 +1,6 @@
 /* Pantalla de carga (Luis 24/12, opción C «Los universos»): el símbolo del logo encima de «Cargando tu partida…».
    Sus cartas se voltean una tras otra y enseñan los pictos de los 13 universos; el papel picado se mueve con la brisa.
-   No retrasa nada: se quita con el texto cuando el juego está listo, o cuando el texto cambia por un aviso de error.
+   Solo se ve si la carga tarda más de .3 s (estilos de app.html) y no retrasa nada: se quita con el texto cuando el juego está listo, o cuando el texto cambia por un aviso de error.
    Maqueta: juego-cartas/pantalla-carga/ */
 import { UNIVERSOS } from './universos.js';
 
@@ -9,7 +9,7 @@ const TEXTO = 'Cargando tu partida…';
 const W = 29.33, G = 6, H = 47, M = 20.5, PX = 2 * (W + G);
 // Las seis cartas lisas del símbolo: x, y, alto, color
 const CARTAS = [[0, 0, H, '#E07B22'], [0, H + G, H, '#B07A1E'], [W + G, 0, M, '#3A6EA5'], [W + G, 26.5, H, '#2E6F73'], [W + G, 79.5, M, '#3FA7C9'], [PX, H + G, H, '#7A4FA0']];
-const ORDEN = [3, 0, 5, 2, 1, 4], ESPERA = .25, PASO = .34, GIRO = .36; // segundos
+const ORDEN = [3, 0, 5, 2, 1, 4], ESPERA = .6, PASO = .34, GIRO = .36; // segundos
 
 const mk = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
 

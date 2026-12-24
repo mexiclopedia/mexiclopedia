@@ -24,6 +24,9 @@ html.pc0 #tel::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2
 #tel iframe.on{opacity:1;z-index:2}
 #carga{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;color:#9a918a;font-size:13px;background:#1B1817;transition:opacity .3s}
 #carga.fuera{opacity:0;pointer-events:none}
+/* Solo si de verdad está cargando (Luis 24/12): el símbolo y el texto esperan .3 s; si el juego entra antes, no se ven */
+@keyframes cgt{from{color:transparent}}@keyframes cgs{from{opacity:0}}
+#carga{animation:cgt .25s .3s backwards}#carga svg{animation:cgs .25s .3s backwards}#carga.sigue,#carga.sigue svg{animation:none}
 #carga img{position:fixed;pointer-events:none}
 #aviso{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);z-index:9;background:#F2EEE7;color:#1B1817;font:600 12.5px Rubik;padding:9px 16px;border-radius:99px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
 #aviso.on{opacity:1}
@@ -37,6 +40,8 @@ html.pc0 #tel::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2
   <div id="aviso"></div>
 </div>
 <script>
+/* Si viene del registro, la pantalla de carga ya estaba a la vista: sigue sin esconderse */
+try{if(Date.now()-(+sessionStorage.getItem('mxcarga')||0)<8000)document.getElementById('carga').className='sigue'}catch(e){}
 /* El sobre se ve desde el principio, en el lugar exacto donde quedó la última vez en esta ventana (shell.js lo guarda) */
 (function(){try{var p=JSON.parse(localStorage.getItem('mxsob')||'null'),c=document.getElementById('carga');
  if(!p||p[4]!=innerWidth||p[5]!=innerHeight||localStorage.getItem('mxok')!=='1')return;
