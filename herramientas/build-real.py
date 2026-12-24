@@ -4,8 +4,8 @@
 import re, sys
 ROOT = '/home/user/repo/public/'
 PAGES = sys.argv[1:] or ['escena.html', 'album.html', 'mialbum.html', 'wrapped.html', 'retos-app.html', 'tienda-app.html', 'mercado-app.html',
-                         'como-app.html', 'prob-app.html', 'legal-app.html', 'perfil-app.html', 'ranking-app.html', 'ajustes-app.html', 'codigos-app.html', 'carta.html', 'amigos-app.html']
-SIN_CARTAS = {'retos-app.html', 'mercado-app.html', 'como-app.html', 'prob-app.html', 'legal-app.html', 'ajustes-app.html', 'codigos-app.html', 'carta.html', 'amigos-app.html'}  # páginas sin vpool.js ni bloque CIFRAS
+                         'como-app.html', 'prob-app.html', 'legal-app.html', 'perfil-app.html', 'ranking-app.html', 'ajustes-app.html', 'codigos-app.html', 'carta.html', 'amigos-app.html', 'insignias-app.html']
+SIN_CARTAS = {'retos-app.html', 'mercado-app.html', 'como-app.html', 'prob-app.html', 'legal-app.html', 'ajustes-app.html', 'codigos-app.html', 'carta.html', 'amigos-app.html', 'insignias-app.html'}  # páginas sin vpool.js ni bloque CIFRAS
 # Cambios por página: datos reales en lugar de los de ejemplo
 UN = "((location.hash.match(/-un[A-Za-z0-9_.%]*/)||[''])[0])+((location.hash.match(/-rk\\d+-pop\\d+(-dt[^-&/]*)?/)||[''])[0])"
 PATCH = {
@@ -261,6 +261,14 @@ PATCH = {
     ('<head>', '<head><script>function MXN(k){try{return String(JSON.parse(localStorage.getItem("mxst"))[k]||0).replace(/\\B(?=(\\d{3})+(?!\\d))/g,",")}catch(e){return "0"}}</script>'),
   ],
   'perfil-app.html': [
+    # Insignias (Luis 24/12): en Mi perfil, una fila con las últimas insignias ganadas que abre la página
+    ("'<div class=\"pf-sbh\"><span class=\"pf-lbl\">'+(me?'Mi vitrina':'Su vitrina')", "(me?INSROW():'')+'<div class=\"pf-sbh\"><span class=\"pf-lbl\">'+(me?'Mi vitrina':'Su vitrina')"),
+    ("app.querySelectorAll('.pf-st div').forEach(", "var _ir=document.getElementById('insr');if(_ir)_ir.onclick=function(){send('insignias')};app.querySelectorAll('.pf-st div').forEach("),
+    ('</head>', '<script src="motor/insignias.js"></script><script>function INSROW(){var D=window.INSDEF,S=null;try{S=parent.INSD}catch(e){}if(!D)return "";'
+                'var g=((S&&S.ganadas)||[]).slice(0,5),p=((S&&S.ganadas)||[]).filter(function(x){return !x.cobrada}).length;'
+                'return \'<div class="pf-insw"><div class="pf-sbh"><span class="pf-lbl">Mis insignias</span><span id="insr" style="cursor:pointer">\'+(p?\'<b style="color:#E8C272">\'+p+\' por recoger</b> ›\':\'Ver todas ›\')+\'</span></div>\'+'
+                '(g.length?\'<div class="pf-ins" onclick="parent.postMessage(\\\'insignias\\\',\\\'*\\\')">\'+g.map(function(x){var l=D.look(x.k,x.nivel);return \'<div title="\'+D.nombre(x.k,x.nivel)+\'">\'+D.md(l[0],l[1],l[2],18)+\'</div>\'}).join("")+\'</div>\':\'<div class="pf-ins0">Abre sobres, juega Retos e invita amigos para ganar tus primeras insignias.</div>\')+\'</div>\'}</script>'
+                '<style>.pf-ins{display:flex;gap:10px;margin-top:10px;cursor:pointer}.pf-ins .md{width:46px;height:46px;border-radius:50%;padding:3px;background:var(--t) center/cover;box-sizing:border-box}.pf-ins .md .c{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,var(--k1),var(--k2) 70%),#1d1917}.pf-ins0{font:500 12.5px Rubik;color:#a39a93;margin-top:8px}</style></head>'),
     ('<head>', '<head><script>function PUN(){return decodeURIComponent((location.hash.match(/-un([A-Za-z0-9_.%]*)/)||[0,"jugador"])[1])}'
                'function PDS(){return decodeURIComponent((location.hash.match(/-ds([A-Za-z0-9_.%]*)/)||[0,""])[1])}</script>'),
     # vitrina y selector con TUS cartas reales (de la más rara a la más común); la vitrina se guarda en el servidor
@@ -456,6 +464,18 @@ MENU.append(('if(RET||MER||RKP||CDP||AMP||PFP||CJP||AJP){var tb', 'if(RET||MER||
 # el reloj arranca con el dato real del shell (antes corría el 01:12 de relleno hasta el siguiente aviso del shell)
 MENU.append(('var D=Date.now()+72*60000,full=false;', 'var D=Date.now()+72*60000,full=false;try{var _c=parent.MXCLK&&parent.MXCLK();if(_c!=null){full=_c<0;if(!full)D=Date.now()+_c*1000}}catch(x){}'))
 MENU.append(('if(s>0&&s<60)m=1;return (h<10?"0":"")+h+":"+(m<10?"0":"")+m}', 'var z=s%60;return (h<10?"0":"")+h+":"+(m<10?"0":"")+m+":"+(z<10?"0":"")+z}'))
+# Insignias de la temporada 1 (Luis 24/12; insignias-maqueta/LEEME.md): línea «Insignias» en el menú, aviso en la campana y banner
+INSIC = '<circle cx="12" cy="14.5" r="5.5"/><path d="M8.6 10.2L6 3h4l2 4.2L14 3h4l-2.6 7.2"/><path d="M12 12.2l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z"/>'
+MENU.append(("['Ranking','ranking',RKP],", "['Ranking','ranking',RKP],['Insignias','insignias',INP],"))
+MENU.append(("MIP={'Amigos'", "MIP={'Insignias':'" + INSIC + "','Amigos'"))
+MENU.append(("RKP=/ranking-app/.test(location.pathname),", "RKP=/ranking-app/.test(location.pathname),INP=/insignias-app/.test(location.pathname),"))
+MENU.append(("AJP||/prob-app", "AJP||INP||/prob-app"))
+MENU.append(("if(window.BOROWS)BOROWS(ST).forEach(function(x){r.push(x)});",
+             "if(window.BOROWS)BOROWS(ST).forEach(function(x){r.push(x)});"
+             "if(ST.ins&&ST.ins.n)r.push({i:'<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">" + INSIC + "</svg>',c:'#B8892E',t:'¡Ganaste una insignia!',p:ST.ins.t+(ST.ins.n>1?' y '+(ST.ins.n-1)+(ST.ins.n>2?' más':' más')+'. Recoge tus premios.':'. Recoge tu premio.'),b:'VER',go:'ins:ver',a:1});"))
+MENU.append(("var old=ST;ST=JSON.parse(m.slice(6));paint();",
+             "var old=ST;ST=JSON.parse(m.slice(6));paint();"
+             "if(ST.ins&&ST.ins.k&&!INP&&!/^(abrir|cartas)$/.test(ST.step||'')){var _ik='';try{_ik=localStorage.getItem('mxinsb')||''}catch(x){}if(_ik!=ST.ins.k){try{localStorage.setItem('mxinsb',ST.ins.k)}catch(x){}var _it=ST.ins.t;setTimeout(function(){banner('¡Ganaste una insignia!',_it+' · toca para ver tu premio',IC.gift);var _b=document.querySelector('.shb');if(_b)_b.onclick=function(){_b.remove();send('ins:ver')}},old?300:1200)}}"))
 LIVE = ("function live(){if(CLO)return;MKPOLL(function(d){if(!d.abierto){parent.postMessage('mercado','*');return}NOW=MKNOW();window.__cdx=0;HIST=MKHIST();COT=+d.cot;MX=mxR();"
         "var qv=$('#qv');if(qv){qv.innerHTML=am(th(COT));qv.animate([{color:'#FF5FA8'},{color:'#fff'}],{duration:700})}"
         "var tr=$('#trd');if(tr)tr.outerHTML=trendPill();var sg=$('#sig');if(sg)sg.outerHTML=signal();var ch=$('#ch');if(ch)ch.innerHTML=chart();"

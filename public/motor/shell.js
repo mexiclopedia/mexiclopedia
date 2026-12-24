@@ -65,7 +65,7 @@ function shState() {
   window.MXUN = ST ? ST.username || '' : '';
   return JSON.stringify({ clk: clk(), own: ownIds().length, un: ST ? ST.username || '' : '', tot: CAT.tot, nu: CAT.nu, sal: ST ? ST.saldo_m : 0, amb: ST ? ST.ambar : 0, amt: ST ? ST.amatista : 0,
     soc: false, res: res(), gx: 0, rnt: rntStr(), pend: 0, rfp: rfpObj(), step: STEP, nof: (ST && ST.ajustes && ST.ajustes.off) || [], ud: !!(ST && ST.uni_hoy), // ud: ya usó hoy su sobre de universo con ámbar
-    rd: rdStr(), mk: mkSt(), ag: JSON.stringify(agObj()),
+    rd: rdStr(), mk: mkSt(), ag: JSON.stringify(agObj()), ins: insSt(),
     ms: { i: mi || 0, ok: !!(mi && ST.mision_ok), k: ST ? ST.cal_k || 0 : 0, kok: !!(MISIONES_ON && ST && !ST.mision && ST.cal_ok), am: !!(AGD && AGD.ms_amigos) } });
 }
 function base() { return '-a' + ST.ambar + '-m' + ST.amatista + '-pva-ow' + ownIds().join('~'); }
@@ -89,6 +89,7 @@ function url(k) {
       (f ? '-tf' + f.carta.id + (f.comprada ? '-tb' : '') : '') + (c ? '-au' + c.card + '_' + c.pct + '_' + c.v + '_' + c.sobrante : '') +
       '-sm' + (MKD.saldo_m || 0) + '-r' + res();
   }
+  if (k === 'insignias') { const rc = INSRC; INSRC = ''; return 'r-insignias.html#a' + ST.ambar + '-m' + ST.amatista + '-r' + res() + (rc ? '-rc' + rc : ''); }
   if (k === 'como' || k === 'prob' || k === 'legal') return 'r-' + k + '.html#a' + ST.ambar + '-m' + ST.amatista + '-r' + res();
   if (k === 'perfil') {
     const mes = ST.creado ? new Date(ST.creado).toLocaleDateString('es-MX', { month: 'long', year: 'numeric', timeZone: 'America/Mexico_City' }).replace(' de ', ' ') : '';
@@ -176,7 +177,12 @@ function mkSt() {
     au: c ? MKN[c.card] || 'la carta' : 0, as: c ? +c.sobrante || 0 : 0, v: +MKA.avance_pct || 0 };
 }
 async function loadReto() { try { RT = await rpc('reto_estado'); } catch (e) { RT = null; } }
-async function refresh() { await Promise.all([loadState(), loadOwn(), loadReto(), loadMk(), loadAg(), loadCat().catch(() => {})]); pushSh(); }
+async function refresh() { await Promise.all([loadState(), loadOwn(), loadReto(), loadMk(), loadAg(), loadIns(), loadCat().catch(() => {})]); pushSh(); }
+// ---------- Insignias de la temporada 1 (insignias_estado: guarda las que se acaban de cumplir; Luis 24/12) ----------
+let INS = null, INSRC = '', INSBK = ''; window.INSD = null;
+async function loadIns() { if (SIM) return; try { INS = window.INSD = await rpc('insignias_estado'); } catch (e) {} }
+function insPend() { return ((INS && INS.ganadas) || []).filter(g => !g.cobrada); } // ya vienen de la más nueva a la más vieja
+function insSt() { const p = insPend(); if (!p.length) return { n: 0 }; const D = window.INSDEF; return { n: p.length, k: p[0].k + '_' + p[0].nivel, t: D ? D.nombre(p[0].k, p[0].nivel) : 'Nueva insignia' }; }
 // ---------- Amigos (hoja: Confiar, Invitar) ----------
 let AGD = null, AGI = {}, RNTI = [], RAF = '', CONF = null, PFA = null;
 async function loadAg() { try { AGD = await rpc('amigos_estado'); } catch (e) { AGD = null; } window.AGINV = AGD && AGD.inv || ''; }
@@ -325,6 +331,7 @@ window.addEventListener('message', async e => {
   if (m === 'again' || m === 'pay' || m === 'sobre:ambar') { if (STEP === 'album' || STEP === 'retos') toAbrir(); return; }
   if (m === 'mercado') { toMercado(); return; }
   if (m === 'como' || m === 'prob' || m === 'legal') { go(m); return; }
+  if (m === 'rk:back' && STEP === 'insignias' && INSBK === 'perfil') { INSBK = ''; try { await refresh(); RKL = window.RKL = await rpc('ranking_lista'); } catch (_) {} go('perfil'); return; }
   if (m === 'rk:back') { if (PFA) { PFA = null; go('amigos'); return; } toInicio(); return; }
   if (m === 'codigos') { try { await refresh(); window.CDH = await rpc('mis_codigos'); } catch (_) { toast('Sin conexión'); return; } go('codigos'); return; }
   if (m.indexOf('cd:gift:') === 0) { const q = m.split(':'); GIFT = { id: q[2], nueva: q[3] === '1', m: +q[4] || 0, who: q.slice(5).join(':') || 'Mexiclopedia' }; RES = null; STEP = 'abrir'; go('abrir'); return; }
@@ -341,6 +348,18 @@ window.addEventListener('message', async e => {
     await refresh().catch(() => {}); RKL = window.RKL = await rpc('ranking_lista').catch(() => RKL); go('perfil'); return;
   }
   if (m.indexOf('pf:vit:') === 0) { rpc('guardar_vitrina', { ids: m.slice(7).split('~') }).then(loadState).catch(() => toast('No se pudo guardar la vitrina')); return; }
+  if (m === 'insignias' || m === 'ins:ver') {
+    INSBK = STEP === 'perfil' ? 'perfil' : ''; try { await refresh(); } catch (_) { toast('Sin conexión'); return; }
+    if (m === 'ins:ver') { const p = insPend()[0]; INSRC = p ? p.k + '_' + p.nivel : ''; }
+    go('insignias'); return;
+  }
+  if (m.indexOf('ins:rec:') === 0) { // Recoger: el servidor da el premio una sola vez; la página anima desde el saldo de antes
+    const q = m.split(':'), src = e.source, antes = { ambar: ST.ambar, m: ST.saldo_m || 0, sobres: res() };
+    let r; try { r = await rpc('insignias_recoger', { clave: q[2], niv: +q[3] }); } catch (_) { try { src.postMessage('ins:err', '*'); } catch (x) {} return; }
+    await loadIns();
+    try { src.postMessage('ins:ok:' + JSON.stringify({ k: q[2], nivel: +q[3], premio: r.premio, n: r.n, antes: antes[r.premio] }), '*'); } catch (_) {}
+    setTimeout(async () => { await loadState().catch(() => {}); pushSh(); }, 2600); return;
+  }
   if (m === 'mk:guia') { location.href = 'mercado-guia.html'; return; } // «Cómo funciona» del Mercado = guía interactiva (Luis 24/12)
   if (m === 'mk:seen') { try { localStorage.setItem('mxmks', '1'); } catch (_) {} if (VISTOS.indexOf('mercado') < 0) { VISTOS.push('mercado'); rpc('marcar_visto', { k: 'mercado' }).catch(() => {}); } return; } // «Cómo funciona» del Mercado: una sola vez por cuenta (Luis 23/12)
   if (m.indexOf('mk:buy:') === 0 || m.indexOf('mk:tf:') === 0 || m.indexOf('mk:own:') === 0) { refresh().catch(() => {}); return; }
