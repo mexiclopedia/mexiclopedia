@@ -146,6 +146,11 @@ PATCH = {
    "var a0=Math.min(.86,240*Math.min(INTRO.kx,INTRO.ky)/(SW.offsetWidth*INTRO.s0));SW.animate([{transform:T0+' translateY(10px) scale('+a0+')',opacity:0},{transform:T0+' scale('+(a0+.06)+')',opacity:1,offset:.16},{transform:T0+' translateY(-6px) scale(1.05)',offset:.56},{transform:T0+' scale(.985)',offset:.8},{transform:T0}]"),
   ],
   'album.html': [
+    # sobres que quedan (Luis 24/12): la reserva aparte de los sobres regalados sin abrir (-rx), como el encabezado
+    ("var RS=+((location.hash.match(/r(\\d)/)||[0,3])[1]);", "var RS=+((location.hash.match(/r(\\d)/)||[0,3])[1]),RX=+((location.hash.match(/-rx(\\d+)/)||[0,0])[1]);"),
+    ("RS?(' Te quedan '+RS+(RS==1?' sobre':' sobres')):' Reserva vacía · el próximo en 01:12'", "(RS||RX)?(RS==1?' Te queda 1 sobre':RS?' Te quedan '+RS+' sobres':' Reserva vacía')+(RX?' · '+RX+(RX==1?' regalado':' regalados'):''):' Reserva vacía · el próximo en 01:12'"),
+    ("qb.textContent=RS?'Abrir otro sobre':'Volver al inicio';qb.onclick=function(){send(RS?'again':'home')};", "qb.textContent=(RS||RX)?'Abrir otro sobre':'Volver al inicio';qb.onclick=function(){send((RS||RX)?'again':'home')};"),
+    ("if(!RS){var PR=", "if(!RS&&!RX){var PR="),
     # Mercado (Luis 24/12): la carta ganada se coloca en el álbum con la animación normal y luego sale «Mi mercado de hoy»
     ("MKA?[({c7:", "MKA&&window.VP&&VP[(location.hash.match(/-mkc([a-z0-9]+)/)||[])[1]]?(function(i){return [{img:i,u:0,s:0,n:+VP[i].n,pos:5,rz:VP[i].rz}]})((location.hash.match(/-mkc([a-z0-9]+)/)||[])[1]):MKA?[({c7:"),
     ("var UO=GFM?[CD[0].u]:MKA?[2]", "var UO=GFM?[CD[0].u]:MKA?[CD[0].u]"),
