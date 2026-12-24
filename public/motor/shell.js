@@ -412,7 +412,7 @@ function next() {
   try {
     cf = await enlaces(); await (adel || datos());
     // la campana, el Reto, el Mercado y los amigos llegan después: no retrasan el sobre
-    if (!SIM) { const resto = Promise.all([loadReto(), loadMk(), loadAg(), loadCat().catch(() => {})]).then(pushSh); if (cf) await resto; else resto.catch(() => {}); }
+    if (!SIM) { const resto = Promise.all([loadReto(), loadMk(), loadAg(), loadIns(), loadCat().catch(() => {})]).then(pushSh); if (cf) await resto; else resto.catch(() => {}); }
   }
   catch (e) { carga.textContent = /cuenta_borrada/.test(e.message) ? 'Esta cuenta está en proceso de borrarse.' : 'No se pudo cargar tu partida. Recarga la página.'; return; }
   if (cf) openConf(cf); else if (!SIM && /[?&]ir=mercado/.test(location.search)) { history.replaceState(null, '', location.pathname); toMercado(); } else go('inicio');
