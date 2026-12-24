@@ -497,6 +497,9 @@ MENU.append(("var old=ST;ST=JSON.parse(m.slice(6));paint();",
              "if(ST.ins&&ST.ins.k&&!INP&&!/^(abrir|cartas)$/.test(ST.step||'')){var _ik='';try{_ik=localStorage.getItem('mxinsb')||''}catch(x){}if(_ik!=ST.ins.k){try{localStorage.setItem('mxinsb',ST.ins.k)}catch(x){}var _it=ST.ins.t;setTimeout(function(){banner('¡Ganaste una insignia!',_it+' · recoge tu premio en Insignias',IC.gift);var _b=document.querySelector('.shb');if(_b)_b.onclick=function(){_b.remove();send('ins:ver')}},old?300:1200)}}"))
 # Luis 24/12: en las animaciones de premio los íconos vuelan al PICTO del saldo (gota, cristal), no al número
 MENU.append(("T=tg.getBoundingClientRect()", "T=((tg.previousElementSibling&&tg.previousElementSibling.tagName.toLowerCase()=='svg')?tg.previousElementSibling:tg).getBoundingClientRect()"))
+# Luis 24/12: el menú propio de Sobres y Mi álbum (.drw) tampoco tenía «Insignias»
+MENU.append(("rk.parentNode.insertBefore(nf2,na)}}", "rk.parentNode.insertBefore(nf2,na);var ni=document.createElement('a');ni.className='inx';ni.innerHTML=MI('Insignias').replace('<svg ','<svg width=\"19\" height=\"19\" ')+'<span>Insignias</span>';rk.parentNode.insertBefore(ni,nf2)}}"))
+MENU.append(("if(/Canjear/.test(tx)){stop();if(CDP){closeDrw();return}send('codigos');return}", "if(/Canjear/.test(tx)){stop();if(CDP){closeDrw();return}send('codigos');return}\n  if(/Insignias/.test(tx)){stop();closeDrw();send('insignias');return}"))
 LIVE = ("function live(){if(CLO)return;MKPOLL(function(d){if(!d.abierto){parent.postMessage('mercado','*');return}NOW=MKNOW();window.__cdx=0;HIST=MKHIST();COT=+d.cot;MX=mxR();"
         "var qv=$('#qv');if(qv){qv.innerHTML=am(th(COT));qv.animate([{color:'#FF5FA8'},{color:'#fff'}],{duration:700})}"
         "var tr=$('#trd');if(tr)tr.outerHTML=trendPill();var sg=$('#sig');if(sg)sg.outerHTML=signal();var ch=$('#ch');if(ch)ch.innerHTML=chart();"

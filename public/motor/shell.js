@@ -179,7 +179,7 @@ function mkSt() {
 async function loadReto() { try { RT = await rpc('reto_estado'); } catch (e) { RT = null; } }
 async function refresh() { await Promise.all([loadState(), loadOwn(), loadReto(), loadMk(), loadAg(), loadIns(), loadCat().catch(() => {})]); pushSh(); }
 // ---------- Insignias de la temporada 1 (insignias_estado: guarda las que se acaban de cumplir; Luis 24/12) ----------
-let INS = null, INSRC = '', INSBK = ''; window.INSD = null;
+let INS = null, INSRC = '', INSBK = '', INSQ = null; window.INSD = null;
 async function loadIns() { if (SIM) return; try { INS = window.INSD = await rpc('insignias_estado'); } catch (e) {} }
 function insPend() { return ((INS && INS.ganadas) || []).filter(g => !g.cobrada); } // ya vienen de la más nueva a la más vieja
 function insSt() { const p = insPend(); if (!p.length) return { n: 0 }; const D = window.INSDEF; return { n: p.length, k: p[0].k + '_' + p[0].nivel, t: D ? D.nombre(p[0].k, p[0].nivel) : 'Nueva insignia' }; }
@@ -275,7 +275,10 @@ function pushSh() { // avisa a las pantallas abiertas (campana, banner de misió
   try { localStorage.setItem('mxst', shState()); } catch (e) {}
   fr.forEach(f => { try { f.contentWindow && f.contentWindow.postMessage(t, '*'); } catch (e) {} });
 }
-async function toInicio() { GIFT = null; try { await refresh(); await prepare(); } catch (e) { toast('Sin conexión, intenta de nuevo'); } go('inicio'); }
+async function toInicio() {
+  // premio de insignia con varios sobres: se abren todos, uno tras otro, y al final vuelve a Insignias (Luis 24/12)
+  if (INSQ) { if (INSQ.i < INSQ.n) { INSQ.i++; toast('Sobre ' + INSQ.i + ' de ' + INSQ.n); await toAbrir(); return; } INSQ = null; try { await refresh(); } catch (_) {} go('insignias'); return; }
+  GIFT = null; try { await refresh(); await prepare(); } catch (e) { toast('Sin conexión, intenta de nuevo'); } go('inicio'); }
 async function toAbrir() {
   try { await refresh(); await prepare(); } catch (e) { toast('Sin conexión'); return; }
   if (!PACK) { toast('No tienes sobres por ahora'); go('inicio'); return; }
@@ -357,7 +360,7 @@ window.addEventListener('message', async e => {
     const q = m.split(':'), src = e.source, antes = { ambar: ST.ambar, m: ST.saldo_m || 0, sobres: res() };
     let r; try { r = await rpc('insignias_recoger', { clave: q[2], niv: +q[3] }); } catch (_) { try { src.postMessage('ins:err', '*'); } catch (x) {} return; }
     await loadIns();
-    if (q[4] === 'abrir') { await toAbrir(); return; } // sobres que no caben o pack de 10: se abren al momento (Luis 24/12)
+    if (q[4] === 'abrir') { INSQ = { n: r.n, i: 1 }; toast(r.n > 1 ? 'Sobre 1 de ' + r.n : 'Tu sobre'); await toAbrir(); return; } // sobres que no caben o pack de 10: se abren al momento (Luis 24/12)
     try { src.postMessage('ins:ok:' + JSON.stringify({ k: q[2], nivel: +q[3], premio: r.premio, n: r.n, antes: antes[r.premio] }), '*'); } catch (_) {}
     setTimeout(async () => { await loadState().catch(() => {}); pushSh(); }, 2600); return;
   }
