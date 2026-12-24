@@ -136,6 +136,10 @@ PATCH = {
   ("'Tu pack de 10':'Tu sobre'", "(NP==10?'Tu pack de 10':'Tus '+NP+' sobres'):'Tu sobre'"),
   ("'Mantén para abrir los 10'", "'Mantén para abrir los '+NP"),
   (">Abrir los 10<", ">Abrir los '+NP+'<"),
+  # Sobres regalados (Luis 24/12): el regalo se cobra al abrir; la ✕ antes de abrir pide confirmar y avisa que el regalo no se abre
+  ("send('stage:cartas');", "window.XBURST=1;send('stage:cartas');"),
+  ("var x=e.target.closest&&e.target.closest('#R .top2 .x');if(!x||ok)return;", "var REG=/-rg/.test(location.hash),x=e.target.closest&&e.target.closest(REG?'#R .top2 .x,.p10t .x':'#R .top2 .x');if(!x||ok)return;"),
+  ("<h4>¿Salir ahora?</h4><p>Tus cartas ya están guardadas en tu álbum. Puedes verlas cuando quieras.</p><button class=\"xc1\">Seguir viendo</button>", "'+(/-rg/.test(location.hash)&&!window.XBURST?'<h4>¿Salir sin abrir?</h4><p>Si sales ahora, tu regalo no se abre. Para recibirlo tendrás que volver a canjear el código o tocar la insignia.</p><button class=\"xc1\">Seguir abriendo</button>':'<h4>¿Salir ahora?</h4><p>Tus cartas ya están guardadas en tu álbum. Puedes verlas cuando quieras.</p><button class=\"xc1\">Seguir viendo</button>')+'"),
   # Entrada rápida (Luis 24/12): bienvenida.html carga la escena mientras el servidor sortea y le entrega aquí las cartas, antes de abrir
   ('Object.assign(F,window.VF||{});var CARDS=', 'Object.assign(F,window.VF||{});window.MXCARTAS=function(v){CARDS=v;if(phase=="intro")intro()};var CARDS='),
   ("SW.animate([{transform:T0+' translateY(34px) scale(.42)',opacity:0},{transform:T0+' translateY(-8px) scale(1.08)',opacity:1,offset:.5},{transform:T0+' scale(.97)',offset:.78},{transform:T0}]",
@@ -358,6 +362,8 @@ PATCH = {
     ("<div class=\"aj-f\"><label>Correo de ayuda</label><div>ayuda@mexiclopedia.mx</div></div>", "<div class=\"aj-f\"><label>Correo de ayuda</label><div>Llega con el dominio oficial, muy pronto</div></div>"),
   ],
   'codigos-app.html': [
+    # sobres de código (Luis 24/12): pop-up del sobre y se abren en ese momento; el código se cobra al abrir (regalo_preparar/confirmar)
+    ('<button class="btn gh" id="lt">Guardar para después</button>', ''),
     # códigos de M (Luis 24/12, para probar): el mismo pop-up de M que las insignias (motor/rw.js)
     ("else{send('cd:amt:'+c.n);celebrate(c,'hM',AT,AT+c.n);AT+=c.n}", "else if(c.kind=='m'){send('cd:card:');var cp=document.querySelector('.caps'),el=cp&&(cp.querySelector('.cvm b')||cp.querySelectorAll(':scope>b')[1]),sv=el&&el.parentNode.querySelector('svg');if(window.rwShow2&&el){var a0=parseInt((el.textContent||'').replace(/\\D/g,''))||0;rwShow2({k:'x',n:c.n,a:a0,sub:'Código de '+c.who,tgt:el,fly:sv||el,ico:sv?sv.outerHTML:null,land:function(){el.textContent=String(a0+c.n)}})}else toast('¡Recibiste '+c.n+' M!')}else{send('cd:amt:'+c.n);celebrate(c,'hM',AT,AT+c.n);AT+=c.n}"),
     ('</body>', '<script src="motor/rw.js"></script></body>'),
@@ -390,7 +396,7 @@ PATCH = {
     ("else{send('cd:amt:'+c.n);celebrate(c,'hM',AT,AT+c.n);AT+=c.n}};", "else{send('cd:amt:'+c.n);celebrate(c,'hM',AT,AT+c.n);AT+=c.n}})};"),
     ("if(lt)lt.onclick=function(){use(code);send('cd:pend:u'+c.u);closeSheet();toast('Guardado en «Por abrir»')}}",
      "if(lt)lt.onclick=function(){srv(function(){send('cd:card:');toast('Guardado · lo abres desde el inicio')})}}"),
-    ("<p class=\"sm\">Queda en «Por abrir», en el inicio.</p>", "<p class=\"sm\">Se suma a tus sobres del inicio.</p>"),
+    ("<p class=\"sm\">Queda en «Por abrir», en el inicio.</p>", "<p class=\"sm\">Se abre en este momento.</p>"),
     # el escáner de QR (cámara) llega después
     ("$('#scan').onclick=function(){var v=", "$('#scan').onclick=function(){toast('El escáner de QR llega muy pronto')};$('#scan').onclick0=function(){var v="),
   ],
@@ -526,6 +532,8 @@ LIVE = ("function live(){if(CLO)return;MKPOLL(function(d){if(!d.abierto){parent.
 NDJS = "function IMP(S){var o={};if(!S)return o;var rd=String(S.rd==null?'a':S.rd);o.Retos=!!((rd.length<9&&rd.charAt(0)!='a')||S.rfp);var i=S.ins;if(typeof i=='string')try{i=JSON.parse(i)}catch(e){i=null}o.Insignias=!!(i&&i.n>0);var g=S.ag;if(typeof g=='string')try{g=JSON.parse(g)}catch(e){g=null}o.Amigos=!!(g&&(g.r||(g.o&&g.o.length)));return o}\nfunction dots(){if(!document.getElementById('ndcss')){var c=document.createElement('style');c.id='ndcss';c.textContent='.tab2>*>b:empty,.tbar2>*>b:empty{display:none!important}i.nd2{position:absolute;top:-1px;right:24%;width:8px;height:8px;border-radius:50%;background:#E4007C;pointer-events:none}i.nd{width:7px;height:7px;border-radius:50%;background:#E4007C;margin-left:auto;margin-right:6px;flex:none;align-self:center;display:inline-block}';document.head.appendChild(c)}\n var o=IMP(ST);document.querySelectorAll('.tab2,.tbar2').forEach(function(bar){[].slice.call(bar.children).forEach(function(x){var t=x.textContent,on=/Retos/.test(t)?o.Retos:/Menú/.test(t)?(o.Insignias||o.Amigos):false,d=x.querySelector('i.nd2');if(on&&!d){d=document.createElement('i');d.className='nd2';if(getComputedStyle(x).position=='static')x.style.position='relative';x.appendChild(d)}if(d)d.style.display=on?'':'none'})});\n document.querySelectorAll('.drw a,.shm a').forEach(function(a){var t=a.textContent.trim(),k=/^Retos/.test(t)?'Retos':/^Insignias/.test(t)?'Insignias':/^Amigos/.test(t)?'Amigos':'',on=!!(k&&o[k]),d=a.querySelector('i.nd');if(on&&!d){d=document.createElement('i');d.className='nd';a.appendChild(d)}if(d)d.style.display=on?'':'none'})}\n"
 MENU.append(("function paint(){if(!ST)return;badge();pips();nums()}", NDJS + "setInterval(function(){if(ST)dots()},1500);" + "function paint(){if(!ST)return;badge();pips();nums();dots()}"))
 MENU.append(("document.body.appendChild(m);requestAnimationFrame(function(){requestAnimationFrame(function(){m.classList.add('on')})});", "document.body.appendChild(m);dots();requestAnimationFrame(function(){requestAnimationFrame(function(){m.classList.add('on')})});"))
+
+PATCH['codigos-app.html'].append(("s.querySelector('#op').onclick=function(){srv(function(r){", "s.querySelector('#op').onclick=function(){if(c.kind=='sobre'){closeSheet();setTimeout(function(){CDPOPS(code,c)},260);return}srv(function(r){"))  # va después de los parches que arman #op
 
 for p in PAGES:
     s = open(ROOT + p, encoding='utf8').read()

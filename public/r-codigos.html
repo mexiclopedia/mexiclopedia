@@ -301,9 +301,9 @@ function redeem(code){cin.blur();var c;
   var u=c.used||USED.filter(function(x){return x.c==code})[0];
   if(u){err('#8a817b',CK,c.type=='uni'?'Este código ya se usó':'Ya lo canjeaste',c.type=='uni'?'Era un código de un solo uso y ya fue canjeado.':'Cada cuenta puede usar este código una sola vez. Lo canjeaste el '+u.d+'.','Entendido');return}
   valid(code,c)},function(){bt.classList.remove('ld');bt.textContent='Canjear';toast('Sin conexión · intenta de nuevo')})}
-function valid(code,c){var s=sheet('<span class="src">'+GIFT(14)+'Te lo regala '+c.who+'</span><h4>¡Código válido!</h4><p>Este código te da</p><div class="prz"><div class="pz">'+c.label+'<small>'+c.sub+'</small></div></div><button class="btn" id="op">'+(c.kind=='carta'||c.kind=='sobre'?'Abrir ahora':'Recibir')+'</button>'+(c.kind=='sobre'?'<button class="btn gh" id="lt">Guardar para después</button><p class="sm">Se suma a tus sobres del inicio.</p>':''),'ok');
+function valid(code,c){var s=sheet('<span class="src">'+GIFT(14)+'Te lo regala '+c.who+'</span><h4>¡Código válido!</h4><p>Este código te da</p><div class="prz"><div class="pz">'+c.label+'<small>'+c.sub+'</small></div></div><button class="btn" id="op">'+(c.kind=='carta'||c.kind=='sobre'?'Abrir ahora':'Recibir')+'</button>'+(c.kind=='sobre'?'<p class="sm">Se abre en este momento.</p>':''),'ok');
  function srv(fn){var b=s.querySelector('#op'),b2=s.querySelector('#lt');if(b.disabled)return;b.disabled=true;if(b2)b2.disabled=true;CDUSE(code,function(r){use(code);closeSheet();fn(r)},function(){b.disabled=false;if(b2)b2.disabled=false;toast('No se pudo canjear · intenta de nuevo')})}
- s.querySelector('#op').onclick=function(){srv(function(r){
+ s.querySelector('#op').onclick=function(){if(c.kind=='sobre'){closeSheet();setTimeout(function(){CDPOPS(code,c)},260);return}srv(function(r){
   if(c.kind=='carta'){var k=r.carta;CARD[k.id]={n:k.nombre,r:CDRN[k.rareza]||'',v:r.valor,rc:CDRC[k.rareza]||'#fff'};if(r.repetida)OWN[k.id]=1;c.card=k.id;setTimeout(function(){send('cd:gift:'+k.id+':'+(r.repetida?0:1)+':'+(r.valor||0)+':'+c.who)},250)}
   else if(c.kind=='sobre')setTimeout(function(){send('open:s')},250);
   else if(c.kind=='ambar'){send('earn:'+c.n);celebrate(c,'hA',AM,AM+c.n);AM+=c.n}

@@ -69,7 +69,7 @@ function shState() {
     ms: { i: mi || 0, ok: !!(mi && ST.mision_ok), k: ST ? ST.cal_k || 0 : 0, kok: !!(MISIONES_ON && ST && !ST.mision && ST.cal_ok), am: !!(AGD && AGD.ms_amigos) } });
 }
 function base() { return '-a' + ST.ambar + '-m' + ST.amatista + '-pva-ow' + ownIds().join('~'); }
-function packH() { return PACK ? '-c6-dw' + PACK.cartas.join('~') + '-nf' + PACK.nf + '-mc' + PACK.mc + (PACK.np ? '-p' + PACK.np + '-pkSx' + PACK.np : '') : ''; }
+function packH() { return PACK ? '-c6-dw' + PACK.cartas.join('~') + '-nf' + PACK.nf + '-mc' + PACK.mc + (PACK.np ? '-p' + PACK.np + '-pkSx' + PACK.np : '') + (PACK.reg ? '-rg' : '') : ''; }
 function url(k) {
   const sm = '-sm' + (ST.saldo_m || 0);
   if (k === 'inicio') return 'r-escena.html#demo-r' + res() + base() + sm + packH();
@@ -277,8 +277,14 @@ function pushSh() { // avisa a las pantallas abiertas (campana, banner de misió
 }
 async function toInicio() {
   // premio de insignia que se abre al momento: al terminar vuelve a Insignias (Luis 24/12)
-  if (INSQ) { INSQ = null; try { await refresh(); } catch (_) {} go('insignias'); return; }
+  if (INSQ) { const b = INSQ.back || 'insignias'; INSQ = null; PACK = null; try { await refresh(); if (b === 'codigos') window.CDH = await rpc('mis_codigos'); } catch (_) {} go(b); return; }
   GIFT = null; try { await refresh(); await prepare(); } catch (e) { toast('Sin conexión, intenta de nuevo'); } go('inicio'); }
+// Sobres regalados (Luis 24/12): código de sobres o insignia con premio de sobres. Se abren en ese momento y el regalo se cobra
+// al abrir (regalo_confirmar); si sale antes, el regalo sigue esperando. Varios sobres = el pack de 10 adaptado a N.
+async function toRegalo(reg, back, src) {
+  let q; try { await refresh(); q = await rpc('regalo_preparar', reg); } catch (x) { toast(/codigo_usado|no_disponible/.test(x.message) ? 'Este regalo ya se abrió' : 'No se pudo abrir el regalo'); try { src && src.postMessage(back === 'codigos' ? 'cd:err' : 'ins:err', '*'); } catch (_) {} return; }
+  PACK = q; PACK.reg = reg; PACK.np = q.n > 1 ? q.n : 0; INSQ = { back }; RES = null; go('abrir');
+}
 async function toAbrir() {
   try { await refresh(); await prepare(); } catch (e) { toast('Sin conexión'); return; }
   if (!PACK) { toast('No tienes sobres por ahora'); go('inicio'); return; }
@@ -297,7 +303,7 @@ const PRONTO = { 'tienda:amatista': 1, 'buy:s1': 1 };
 // Varias pestañas: lo que se anima tiene que ser el sobre que el servidor va a guardar (Luis 22/12)
 async function vigente() {
   if (!PACK) return;
-  let q; try { q = PACK.np ? await rpc('preparar_n', { n: PACK.np }) : PACK.universo ? await rpc('preparar_sobre_uni', { univ: PACK.universo }) : await rpc('preparar_sobre'); } catch (_) { return; }
+  let q; try { q = PACK.reg ? await rpc('regalo_preparar', PACK.reg) : PACK.np ? await rpc('preparar_n', { n: PACK.np }) : PACK.universo ? await rpc('preparar_sobre_uni', { univ: PACK.universo }) : await rpc('preparar_sobre'); } catch (_) { return; }
   if (!q || !q.fuente || (q.cartas || []).join('~') !== PACK.cartas.join('~')) cambio();
 }
 function cambio() { PACK = null; RES = null; busy = false; toast('Este sobre ya se abrió en otra pestaña'); toInicio(); }
@@ -316,7 +322,7 @@ window.addEventListener('message', async e => {
   if (m === 'stage:cartas') {
     if (busy) return; busy = true;
     if (GIFT) { RES = { cartas: [{ id: GIFT.id, nueva: GIFT.nueva, m: GIFT.m }], m: GIFT.m }; try { await refresh(); } catch (_) {} STEP = 'cartas'; preload('album'); busy = false; return; }
-    try { RES = await rpc(PACK && PACK.np ? 'confirmar_n' : 'confirmar_sobre', { esperado: PACK ? PACK.cartas : null }); PACK = null; await refresh(); RK = await rpc('mi_ranking').catch(() => null); STEP = 'cartas'; preload('album'); }
+    try { RES = await rpc(PACK && PACK.reg ? 'regalo_confirmar' : PACK && PACK.np ? 'confirmar_n' : 'confirmar_sobre', { esperado: PACK ? PACK.cartas : null }); PACK = null; await refresh(); RK = await rpc('mi_ranking').catch(() => null); STEP = 'cartas'; preload('album'); }
     catch (x) { RES = null; if (/sobre_cambio/.test(x.message)) { cambio(); return; } toast(x.message === 'sin_sobres' ? 'No tienes sobres por ahora' : 'No se pudo guardar el sobre'); }
     finally { busy = false; }
     return;
@@ -356,16 +362,13 @@ window.addEventListener('message', async e => {
     if (m === 'ins:ver') { const p = insPend()[0]; INSRC = p ? p.k + '_' + p.nivel : ''; }
     go('insignias'); return;
   }
+  if (m.indexOf('ins:abrir:') === 0) { const q = m.split(':'); toRegalo({ origen: 'insignia', ref: q[2], niv: +q[3] }, 'insignias', e.source); return; }
+  if (m.indexOf('cd:sobre:') === 0) { toRegalo({ origen: 'codigo', ref: m.slice(9), niv: 0 }, 'codigos', e.source); return; }
   if (m.indexOf('ins:rec:') === 0) { // ins:rec:<clave>:<nivel>[:abrir] // Recoger: el servidor da el premio una sola vez; la página anima desde el saldo de antes
     const q = m.split(':'), src = e.source, antes = { ambar: ST.ambar, m: ST.saldo_m || 0, sobres: res() };
     let r; try { r = await rpc('insignias_recoger', { clave: q[2], niv: +q[3] }); } catch (_) { try { src.postMessage('ins:err', '*'); } catch (x) {} return; }
     await loadIns();
-    if (q[4] === 'abrir') { // sobres que no caben o pack de 10: se abren al momento; varios = el pack de 10 adaptado a N (Luis 24/12)
-      INSQ = { n: r.n };
-      if (r.n > 1) { try { await refresh(); PACK = await rpc('preparar_n', { n: Math.min(10, r.n) }); } catch (_) { PACK = null; }
-        if (PACK && PACK.fuente) { PACK.np = PACK.n; go('abrir'); return; } PACK = null; }
-      await toAbrir(); return;
-    }
+
     try { src.postMessage('ins:ok:' + JSON.stringify({ k: q[2], nivel: +q[3], premio: r.premio, n: r.n, antes: antes[r.premio] }), '*'); } catch (_) {}
     setTimeout(async () => { await loadState().catch(() => {}); pushSh(); }, 2600); return;
   }
