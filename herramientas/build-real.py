@@ -49,8 +49,8 @@ PATCH = {
                  ("pc.width=ENG.CW*dpr;pc.height=ENG.CH*dpr;",
                   "ENG.fit(RR.offsetWidth,RR.offsetHeight);pc.width=ENG.CW*dpr;pc.height=ENG.CH*dpr;"),
                  # el marco cambia de ancho en computadora (columna ↔ ventana completa): los lienzos se ajustan en cada cuadro,
-                 # si no, el sobre y las partículas de la explosión salían aplastados o estirados (23/12); en la columna de computadora las orillas se difuminan para que no se corten de golpe
-                 (" function loop(ts){var dt=last", " try{if(parent.document.body.classList.contains('pc'))pc.style.webkitMaskImage=pc.style.maskImage='linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)'}catch(_){}\n var fw=RR.offsetWidth,fh=RR.offsetHeight;function refit(){var w=RR.offsetWidth,h=RR.offsetHeight;if(!w||!h||(w===fw&&h===fh))return;fw=w;fh=h;ENG.fit(w,h);pc.width=ENG.CW*dpr;pc.height=ENG.CH*dpr}\n function loop(ts){refit();var dt=last"),
+                 # si no, el sobre y las partículas de la explosión salían aplastados o estirados (23/12)
+                 (" function loop(ts){var dt=last", " var fw=RR.offsetWidth,fh=RR.offsetHeight;function refit(){var w=RR.offsetWidth,h=RR.offsetHeight;if(!w||!h||(w===fw&&h===fh))return;fw=w;fh=h;ENG.fit(w,h);pc.width=ENG.CW*dpr;pc.height=ENG.CH*dpr}\n function loop(ts){refit();var dt=last"),
                  ("function loop(t){t=t||performance.now();", "function loop(t){var w0=cv.width/Math.min(2,devicePixelRatio||1);sizeFx();var dw=(R.clientWidth-w0)/2;if(Math.abs(dw)>1)parts.forEach(function(p){p.x+=dw});t=t||performance.now();"),
                  ("var tw=262/360*W,tcx", "var tw=262*Math.min(W/360,H/780),tcx"),
                  # computadora: los fondos y efectos de las cartas especiales llenan toda la ventana (Luis 22/12), dibujados a ese tamaño sin estirarse
@@ -104,6 +104,24 @@ PATCH = {
    'q0=pk.offsetParent.getBoundingClientRect(),dx=tcx-(q0.left+pk.offsetLeft+pk.offsetWidth/2),dy=tcy-(q0.top+pk.offsetTop+pk.offsetHeight/2)'),
   ('s0=(262*.74*1.12*Math.min(kx,ky))/SW.offsetWidth*1.015,',
    's0=.94,'),
+  # Computadora (Luis 24/12): la escena usa la ventana entera desde el inicio; el sobre viaja al centro mientras el menú se va, y la explosión se abre a lo ancho (KX = 1 en teléfono)
+  ("var W=P.clientWidth,H=P.clientHeight,pk=P.querySelector('.stage .pk')", "var PB=P.getBoundingClientRect(),RW=document.getElementById('R').clientWidth,W=PB.width,H=PB.height,pk=P.querySelector('.stage .pk')"),
+  ("var tw=262*Math.min(W/360,H/780),tcx=180/360*W,", "var tw=262*Math.min(RW/360,H/780),tcx=PB.left+W/2,"),
+  ("setTimeout(enterOpen,window.P10?1250:860)}", "document.documentElement.classList.add('abre');try{if(parent.PCABRE)parent.PCABRE()}catch(_){}\n setTimeout(enterOpen,window.P10?1250:860)}"),
+  ("kx=W/360,ky=H/780,s0=.94,dx=180*kx-W/2,", "ky=H/780,kx=Math.min(W/360,ky*1.4),s0=.94,dx=0,"),
+  ("(pos<deck.length-1?'Toca o desliza hacia arriba · inclina el mazo':", "(document.documentElement.classList.contains('pcm')?(pos<deck.length-1?'Haz clic en la carta para seguir':'Haz clic para ver tu sobre'):pos<deck.length-1?'Toca o desliza hacia arriba · inclina el mazo':"),
+  ("lay();drawMats();build();", "lay();if(document.documentElement.classList.contains('pcm'))setTimeout(drawMats,700);else drawMats();build();"),
+  ("c.clearRect(0,0,CW,CH);if(!RDY)return;", "c.clearRect(0,0,CW,CH);if(!RDY)return;var KX=Math.max(1,Math.min(2.4,1+(CW/360-1.4)*.45)),KY=1+(KX-1)*.3,KS=1+(KX-1)*.35;"),
+  ("PX.y,10,PX.x,PX.y,240)", "PX.y,10,PX.x,PX.y,240*KS)"),
+  ("window.P10?520:260)", "(window.P10?520:260)*KX)"),
+  ("createRadialGradient(PX.x,PX.y,0,PX.x,PX.y,200)", "createRadialGradient(PX.x,PX.y,0,PX.x,PX.y,200*KX)"),
+  ("var q=pos(p,ep);var flip", "var q=pos(p,ep);q[0]=p.x+(q[0]-p.x)*KX;q[1]=p.y+(q[1]-p.y)*KY;var flip"),
+  ("rr=p.s*p.v[m]", "rr=p.s*KS*p.v[m]"),
+  ("var q=pos(p,ep*.85);var tw", "var q=pos(p,ep*.85);q[0]=p.x+(q[0]-p.x)*KX;q[1]=p.y+(q[1]-p.y)*KY;var tw"),
+  ("N=window.P10?2500:1500;", "N=window.P10?2500:innerWidth>=1100?2200:1500;"),
+  ("position:absolute;left:78%;top:64px;", "position:absolute;left:'+(SX*100)+'%;top:64px;"),
+  ("sbp={x:W*.78,", "sbp={x:W*SX,"),
+  ("gone=true;var W=R.clientWidth,ico", "gone=true;var W=R.clientWidth,SX=W>700?.5+130/W:.78,ico"),
   # Entrada rápida (Luis 24/12): bienvenida.html carga la escena mientras el servidor sortea y le entrega aquí las cartas, antes de abrir
   ('Object.assign(F,window.VF||{});var CARDS=', 'Object.assign(F,window.VF||{});window.MXCARTAS=function(v){CARDS=v;if(phase=="intro")intro()};var CARDS='),
   ("SW.animate([{transform:T0+' translateY(34px) scale(.42)',opacity:0},{transform:T0+' translateY(-8px) scale(1.08)',opacity:1,offset:.5},{transform:T0+' scale(.97)',offset:.78},{transform:T0}]",
@@ -137,7 +155,10 @@ PATCH = {
                  ("if(k==2*i&&pe.scrollTop)pe.scrollTop=0;", "if(k==2*i&&pe.scrollTop)pe.scrollTop=0;if(k==2*i+1&&f<=700){var ty=Math.max(0,G.t.y+G.t.w*88/63-(H-150));if(ty>0){var want=Math.round(ez(Math.min(1,f/550))*ty);if(Math.abs(pe.scrollTop-want)>1)pe.scrollTop=want}}"),
                  ("var U=D.U[c.u],r=rnd(31+i*7),o='';for(var k=0;k<NS;k++){", "var U=D.U[c.u],r=rnd(31+i*7),o='';if(window.VP&&VP[c.img]&&c.u!=TPA)o=RSLOTS(c,i);else for(var k=0;k<NS;k++){"),
                  ("((location.hash.match(/-dw[v0-9~]+/)||[''])[0])+'/*RSALDO*/", "((location.hash.match(/-dw[v0-9~]+/)||[''])[0])+" + UN + "+'/*RSALDO*/")],
-  'wrapped.html': [('<head>', '<head><script>function WUN(){return decodeURIComponent((location.hash.match(/-un([A-Za-z0-9_.%]*)/)||[0,"jugador"])[1])}'
+  'wrapped.html': [
+    # computadora: la caja de «Donde más destaco» entraba vacía antes que su texto (Luis 24/12)
+    ("E(q('.xsub .xl'),3500);", "if(q('.xsub'))E(q('.xsub'),3400);E(q('.xsub .xl'),3500);"),
+    ('<head>', '<head><script>function WUN(){return decodeURIComponent((location.hash.match(/-un([A-Za-z0-9_.%]*)/)||[0,"jugador"])[1])}'
                     # probabilidad real de que salga UNA carta concreta en un sobre (hoja: cartas 1-3 C, carta 4 R80/UR20, carta 5 UR37 M36.5 L21 UL4.5)
                     'function WDT(){var L=["Arte","Deportes","Naturaleza","Internet y cultura pop","Sabores y hogar","Genio mexicano","Música","Patrimonio y cultura","Cine","Oficios","Televisión","Historia","Mitos y leyendas"],m=location.hash.match(/-dt([^-&/]*)/);'
                     'return m&&m[1]?m[1].split("~").map(function(x){var q=x.split("!").map(decodeURIComponent);return [L.indexOf(q[0]),q[1],q[0],"Top "+q[2]+" %"]}):[]}'

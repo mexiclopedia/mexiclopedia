@@ -66,7 +66,7 @@
   function ancho() { return PC ? g.clientWidth : tel.clientWidth; }
   function alto() { return PC ? g.clientHeight : tel.clientHeight; }
   function pant() { var o = juego(); return { x: o.x, y: o.y + 64, w: o.w, h: o.h - 64, cx: o.x + o.w / 2, r: 0 }; } // toda la pantalla del juego, menos la franja de arriba (cerrar, saldos)
-  function juego() { var r = tel.getBoundingClientRect(); return PC ? { x: r.left, y: r.top, w: r.width, h: r.height } : { x: 0, y: 0, w: tel.clientWidth, h: tel.clientHeight }; }
+  function juego() { var r = ((PC && tel.querySelector('iframe.on')) || tel).getBoundingClientRect(); return PC ? { x: r.left, y: r.top, w: r.width, h: r.height } : { x: 0, y: 0, w: tel.clientWidth, h: tel.clientHeight }; }
   function rect(e) { if (!e) return null; var r = e, o = juego(); if (e.getBoundingClientRect) { r = e.getBoundingClientRect(); r = { x: r.left, y: r.top, w: r.width, h: r.height, top: e.ownerDocument == document }; } if (r.top) return r; if (PC) { var x = Math.max(0, r.x), y = Math.max(0, r.y); r = { x: x, y: y, w: Math.min(o.w, r.x + r.w) - x, h: Math.min(o.h, r.y + r.h) - y, red: r.red }; } return { x: r.x + o.x, y: r.y + o.y, w: r.w, h: r.h, red: r.red }; }
   function marca(e, i, m) { var r = rect(e); if (!r) return null; var W = ancho(), p = r.w > W * .8 || r.h > 90 ? 5 : 7, x = Math.max(4, r.x - p), y = Math.max(4, r.y - p), X = Math.min(W - 4, r.x + r.w + p), Y = Math.min(alto() - 4, r.y + r.h + p), h = Y - y; return { x: x, y: y, w: X - x, h: h, cx: (x + X) / 2, r: r.red ? h / 2 : h < 66 ? h / 2 : 18 }; }
   function cierra(h, mas) { // bloquea todo menos los huecos: h y los de «mas»

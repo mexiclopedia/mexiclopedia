@@ -121,7 +121,7 @@ function rkH() {
   return '-rk' + RK.pos + '-pop' + RK.pop + (RK.temas && RK.temas.length ? '-dt' + RK.temas.map(t => enc(t.u) + '!' + enc(t.t) + '!' + t.top).join('~') : '');
 }
 function swapTo(n, start) {
-  const o = cur; n.classList.add('on'); if (o && o !== n) o.classList.remove('on'); cur = n; fi = fr.indexOf(n);
+  const o = cur; if (window.PCVER) window.PCVER(n); n.classList.add('on'); if (o && o !== n) o.classList.remove('on'); cur = n; fi = fr.indexOf(n);
   if (start) { try { n.contentWindow.postMessage('start', '*'); } catch (e) {} }
   sobreFijo(n); carga.classList.add('fuera');
   const vieja = o && o.src; // si en estos 600 ms ya se pidió otra pantalla en este iframe, no se borra
@@ -142,7 +142,7 @@ function go(k) {
   const u = url(k); if (!u) { toast('Muy pronto en el juego'); return; }
   STEP = k; PRE = null;
   const n = fr[1 - fi];
-  const abre = () => { n.onload = () => { n.onload = null; swapTo(n, k === 'album'); }; n.src = u + '&t=' + Date.now(); };
+  const abre = () => { n.onload = () => { n.onload = null; swapTo(n, k === 'album'); }; n.dataset.k = k; n.src = u + '&t=' + Date.now(); };
   // si el iframe todavía tiene esa misma página, cambiar solo el hash no la recarga: primero se vacía (el sitio quita .html)
   let misma = false; try { misma = n.contentWindow.location.pathname.replace(/\.html$/, '').endsWith('/' + u.split('#')[0].replace(/\.html$/, '')); } catch (e) {}
   if (misma) { n.onload = abre; n.src = 'about:blank'; } else abre();
@@ -152,7 +152,7 @@ Object.defineProperty(window, 'STEP', { get: () => STEP });
 const PCG = { inicio: 'home', mialbum: 'album' };
 window.SHGO = g => window.postMessage(PCG[g] || g, '*');
 function preload(k) { // carga la pantalla siguiente en el iframe oculto (como la demo)
-  const n = fr[1 - fi]; n.onload = null; n.src = url(k) + '&t=' + Date.now(); PRE = n;
+  const n = fr[1 - fi]; n.onload = null; n.dataset.k = k; n.src = url(k) + '&t=' + Date.now(); PRE = n;
 }
 
 let EMAIL = '';
