@@ -51,7 +51,7 @@
     reto_salir: function () { rt.estado = 'salio'; return null; },
     mercado_estado: mercado,
     mercado_cotizar: function () { var c = (window.DEMO_MK || { cot: 35 }).cot; return { cot: c, precio: c, hasta: new Date(Date.now() + 60e3).toISOString(), server_now: st.server_now }; },
-    mercado_comprar: function (a) { var C = (window.DEMO_MK || { cot: 35 }).cot, m = a.monto, p = +(m / C * 100).toFixed(2); mk.av += m; mk.pct = Math.min(100, mk.pct + p); st.saldo_m -= m; mk.or.push({ h: '12:24', m: m, pct: p, cot: C }); return { m: m, pct: p, avance_pct: mk.pct, gano: false, saldo_m: st.saldo_m, sobrante: 0, cot: C }; },
+    mercado_comprar: function (a) { var C = (window.DEMO_MK || { cot: 35 }).cot, m = a.monto, p = +(m / C * 100).toFixed(2); mk.av += m; mk.pct = Math.min(100, mk.pct + p); st.saldo_m -= m; mk.or.push({ h: '12:24', m: m, pct: p, cot: C }); return { m: m, pct: p, avance_pct: mk.pct, avance_m: mk.av, gano: false, saldo_m: st.saldo_m, sobrante: 0, cot: C }; },
     amigos_estado: function () { return { inv: 'DEMO', i: 0, cobrado: 0, ms_amigos: false, amigos: DEMO.amigos, solicitudes: [], enviadas_hoy: 0, recibidas: [], ganadas: [] }; },
     confiar: function (a) { DEMO.amigos.forEach(function (x) { if (x.id === a.amigo_id) x.confiado = true; }); return { id: 1, token: 'demo' }; },
     mis_codigos: function () { return []; },
