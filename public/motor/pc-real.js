@@ -74,7 +74,8 @@ var oph='',yh='';
 function opn(){var E=window.STEP=='cartas'?esc():null;if(E&&E.pos>=E.deck.length)E=null;document.body.classList.toggle('opn',!!E);if(!E)return;var D=E.deck,P=E.pos,N=D.length,q=N-P-1;
  var h=q>0?'<div class="mz">'+[0,1,2].slice(0,Math.min(3,q)).map(function(k){return '<img src="'+cbk(D[N-1])+'" style="transform:translate('+(k*4)+'px,'+(-k*4)+'px)">'}).join('')+'</div><p>Quedan '+q+' · clic en el mazo o <kbd>→</kbd></p>':'<p style="margin-top:120px">Es la última carta<br>clic en ella o <kbd>→</kbd> para ver tu resumen</p>';
  if(h!=oph){OP.innerHTML=h;oph=h}
- var y='<div class="cap">YA SALIERON</div><div class="gr">';for(var i=0;i<N;i++){var c=D[i];if(i<P||(i==P&&!c.el.classList.contains('veiled')&&!(c.r>=3&&E.busy)))y+='<img data-i="'+i+'" src="'+cimg(c)+'"'+(i==P?' class="on"':'')+'>';else y+='<i>'+(i+1)+'</i>'}
+ var g0=N>6?Math.floor(P/6)*6:0,g1=Math.min(N,g0+6); // varios sobres (pack de N): solo las 6 del sobre que se está viendo
+ var y='<div class="cap">YA SALIERON'+(N>6?' · SOBRE '+(g0/6+1)+' DE '+Math.ceil(N/6):'')+'</div><div class="gr">';for(var i=g0;i<g1;i++){var c=D[i];if(i<P||(i==P&&!c.el.classList.contains('veiled')&&!(c.r>=3&&E.busy)))y+='<img data-i="'+i+'" src="'+cimg(c)+'"'+(i==P?' class="on"':'')+'>';else y+='<i>'+(i-g0+1)+'</i>'}
  y+='</div><small>Haz clic en una carta para verla otra vez · <kbd>←</kbd></small>';if(y!=yh){YS.innerHTML=y;yh=y}}
 setInterval(opn,90);
 /* Efectos de Mística, Legendaria, UL y FA, y «¿Salir ahora?»: los paneles y los saldos se quitan para no tapar nada */

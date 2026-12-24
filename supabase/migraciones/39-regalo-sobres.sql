@@ -88,3 +88,5 @@ end $$;
 
 revoke execute on function public.regalo_preparar(text, text, int) from anon;
 revoke execute on function public.regalo_confirmar(text[]) from anon;
+
+-- m40 (24/12): refill arranca el reloj si la reserva tiene espacio y estaba parado (cuenta nueva que aún no abre un sobre real)
