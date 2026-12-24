@@ -211,6 +211,8 @@ PATCH = {
     ("send('cd:pend:pSx10');toast('Pack de 10 guardado en «Por abrir»')", "toast('Tus 10 sobres ya están en tu reserva')"),
   ],
   'retos-app.html': [
+    # Computadora (Luis 24/12): la foto ocupa todo el alto de su columna; si la pregunta es larga se achica la letra, no la foto
+    ('if(!pb||!ti||!qb.getBoundingClientRect().height)return;', 'if(!pb||!ti||!qb.getBoundingClientRect().height)return;if(document.documentElement.classList.contains("pc")){pb.style.removeProperty("height");qb.style.removeProperty("top");var tq=qb.querySelector(".q"),fs=46;if(tq&&document.documentElement.classList.contains("rplay")&&tq._w!=innerWidth+"x"+innerHeight){tq._w=innerWidth+"x"+innerHeight;tq.style.removeProperty("font-size");while(fs>20&&qb.offsetTop+qb.offsetHeight+18>ti.offsetTop){fs-=2;tq.style.setProperty("font-size",fs+"px","important")}}return}'),
     # Fotos de Wikimedia Commons para preguntas sin carta (Luis 23/12): crédito del autor y licencia sobre la foto
     ("background-size:cover;background-repeat:no-repeat\"></div></div>'}", "background-size:cover;background-repeat:no-repeat\"></div>'+(window.QCRED&&QCRED[im.bg]?'<div style=\"position:absolute;right:12px;bottom:9px;max-width:78%;font:500 9px/1.25 system-ui,sans-serif;color:#fff;opacity:.85;text-shadow:0 1px 3px rgba(0,0,0,.8);text-align:right\">Foto: '+QCRED[im.bg]+'</div>':'')+'</div>'}"),
     # «Confían en ti» en pantallas bajas (iPhone con barras de Safari): la tarjeta tapaba «JUGAR POR LOS DOS» (Luis 22/12)
