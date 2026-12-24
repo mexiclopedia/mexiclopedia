@@ -252,14 +252,14 @@ async function agMsg(m) {
 function openConf(id) {
   const r = (AGD && AGD.recibidas) || [];
   CONF = r.find(x => x.id === id) || r[0] || null;
-  if (!CONF) { toast('Esta confianza ya no está disponible'); go('retos'); return; }
+  if (!CONF) { toast('Este Reto ya no está disponible'); go('retos'); return; }
   go('retos'); CONF = null;
 }
 // enlaces de invitación (?i=) y de confianza (?c=) guardados por index.html antes de entrar
 async function enlaces() {
   let i = null, c = null; try { i = localStorage.getItem('mxinv'); c = localStorage.getItem('mxconf'); localStorage.removeItem('mxinv'); localStorage.removeItem('mxconf'); } catch (_) {}
   if (i) { try { const r = await rpc('invitacion_usar', { c: i }); if (r && r.ok) toast('@' + r.de + ' te invitó: recibiste 20 ámbar'); } catch (_) {} }
-  if (c) { try { const r = await rpc('confianza_tomar', { t: c }); if (r && r.ok) return r.id; if (r && r.ya) setTimeout(() => toast('Ya jugaste una confianza de esa persona en las últimas 24 h'), 1500); } catch (_) {} }
+  if (c) { try { const r = await rpc('confianza_tomar', { t: c }); if (r && r.ok) return r.id; if (r && r.ya) setTimeout(() => toast('Ya jugaste un Reto de esta persona hace poco. Vuelve mañana'), 1500); } catch (_) {} }
   return 0;
 }
 function rdStr() { // respuestas de hoy en el formato de la pantalla: o acierto, x error, aaaaaaaaa = se salió
