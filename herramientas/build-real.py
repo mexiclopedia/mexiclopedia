@@ -180,6 +180,12 @@ PATCH = {
     ("var UNIV=[2,0,3,4,7,11,12];", "var UNIV=[2,0,4,7,11,12];"),
     # la estantería de sobres de universo también solo con los universos activos (salía Arte, Historia…)
     ("'<div class=\"ssec\">Sobres de universo<i>Ver los 7 ›</i></div><div class=\"shelf\">'+[2,0,3,4,7,11].map", "'<div class=\"ssec\">Sobres de universo</div><div class=\"shelf\">'+UNIV.map"),
+    # sobres de tema: solo universos y temas que ya tienen cartas (salían Deportes, Cine… y «Portada» vacíos, como «Completo»)
+    ("function temasPage(){var U=CIF.U;", "function temasPage(){var U=CIF.U.map(function(u){return [u[0],u[1].filter(function(t){return t[1]>0})]}).filter(function(u){return u[1].length});"),
+    ("Los 7 universos · 5 cartas", "Los '+UNIV.length+' universos · 5 cartas"),
+    # pack de 10: los 6 universos activos caben todos; sin «Ver los 7 universos»
+    ("PL.filter(function(k,i){return i<6||COMP[k]})", "PL.filter(function(k,i){return i<7||COMP[k]})"),
+    ("'<div class=\"cr x13\" style=\"justify-content", "'<div class=\"cr x13\" style=\"'+(PL.length<8?'display:none;':'')+'justify-content"),
     # pagos aún no conectados (amatista y Socio): no se simula ningún cobro
     ("function buyAma(n,tot,price,first,lvl){", "function buyAma(n,tot,price,first,lvl){toast('Los pagos llegan muy pronto · aún no se cobra nada');return;"),
     ("function confirmAma(art,q,unit,price,btn,onOk,label,retry){", "function confirmAma(art,q,unit,price,btn,onOk,label,retry){toast('Los pagos con amatista llegan muy pronto');return;"),
@@ -226,6 +232,8 @@ PATCH = {
     # Tocar la carta de al lado: el puntero solo se captura al arrastrar (si se captura al pulsar, el clic se pierde)
     ("dx=0;DRAG=false;try{c.setPointerCapture(e.pointerId)}catch(_){}});", "dx=0;DRAG=false});"),
     ("if(Math.abs(dx)>8)DRAG=true;if(DRAG)set(dx)", "if(!DRAG&&Math.abs(dx)>8){DRAG=true;try{c.setPointerCapture(e.pointerId)}catch(_){}}if(DRAG)set(dx)"),
+    # Mitos y leyendas aún no tiene 5 preguntas (el servidor responde «sin_preguntas»): no se ofrece al confiar en un amigo
+    ("function amU(){render(SCR.amU,'amU');app.querySelectorAll('.ut').forEach(function(t){", "function amU(){render(SCR.amU,'amU');app.querySelectorAll('.ut').forEach(function(t){if(/^Mitos/.test(t.textContent.trim())){t.remove();return}"),
     # Computadora: los textos se cruzan con fundido (no salen de la pantalla como en el teléfono)
     ("var tx=xx*PW/D;txt.forEach(function(t){t.style.translate=tx+'px 0'});", "var pc=document.documentElement.classList.contains('pc');if(pc)PW=130;var tx=xx*PW/D;txt.forEach(function(t){t.style.translate=tx+'px 0';if(pc)t.style.opacity=Math.max(0,1-1.7*p)});if(pc&&ok){mk();nx.forEach(function(t){t.style.opacity=Math.max(0,1.7*p-.7)})}"),
     # Confiar (Amigos, hoja): amigos reales, confianza en el servidor, enlace real, confianza recibida y su ámbar
