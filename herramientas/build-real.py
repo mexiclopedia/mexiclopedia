@@ -109,7 +109,12 @@ PATCH = {
   ("SW.animate([{transform:T0+' translateY(34px) scale(.42)',opacity:0},{transform:T0+' translateY(-8px) scale(1.08)',opacity:1,offset:.5},{transform:T0+' scale(.97)',offset:.78},{transform:T0}]",
    "var a0=Math.min(.86,240*Math.min(INTRO.kx,INTRO.ky)/(SW.offsetWidth*INTRO.s0));SW.animate([{transform:T0+' translateY(10px) scale('+a0+')',opacity:0},{transform:T0+' scale('+(a0+.06)+')',opacity:1,offset:.16},{transform:T0+' translateY(-6px) scale(1.05)',offset:.56},{transform:T0+' scale(.985)',offset:.8},{transform:T0}]"),
   ],
-  'album.html': [("var CD=GFM?[", "var CD=GFM&&window.VP&&VP[GFM[1]]?[{img:GFM[1],u:0,s:0,n:+VP[GFM[1]].n,pos:5,rz:VP[GFM[1]].rz}]:GFM?["),
+  'album.html': [
+                 # computadora (Luis 24/12): colocar las cartas usa el ancho de la pantalla (10 casillas por fila en pc-css.js); la carta en grande no pasa de media altura y las medidas se rehacen al cambiar el ancho
+                 ("NS=28;", "PCA=(function(){try{return parent!==window&&parent.document.body.classList.contains('pc')}catch(e){return false}})(),NS=PCA?30:28;"),
+                 ("var bw=W*.66,", "var bw=PCA?Math.min(W*.66,H*.46):W*.66,"),
+                 ("(function loop(now){/*UNTOQUE*/", "if(PCA)window.addEventListener('resize',function(){var vp=LIVE.querySelector('.vp'),R=vp.getBoundingClientRect();if(!R.width)return;LIVE._g={vp:{w:R.width,h:R.height},pn:CD.map(function(c,i){var pe=LIVE.querySelector('.pgx'+i),a=pe.getBoundingClientRect(),b=LIVE.querySelector('.tg'+i).getBoundingClientRect();return {p:{x:a.left-R.left,y:a.top-R.top,w:a.width,h:a.height},t:{x:b.left-a.left,y:b.top-a.top+pe.scrollTop,w:b.width}}})}});\n(function loop(now){/*UNTOQUE*/"),
+                 ("var CD=GFM?[", "var CD=GFM&&window.VP&&VP[GFM[1]]?[{img:GFM[1],u:0,s:0,n:+VP[GFM[1]].n,pos:5,rz:VP[GFM[1]].rz}]:GFM?["),
                  ("src=\"wrapped.html#inapp'", "src=\"r-wrapped.html#inapp'"),
                  ("' Reserva vacía · el próximo en 01:12'", "' Tu próximo sobre llega en 01:12'"),
                  ("' Reserva vacía · el próximo gratis en 01:12'", "' Tu próximo sobre llega en 01:12'"),
