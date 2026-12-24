@@ -73,7 +73,7 @@ function shState() {
     ms: { i: mi || 0, ok: !!(mi && ST.mision_ok), k: ST ? ST.cal_k || 0 : 0, kok: !!(MISIONES_ON && ST && !ST.mision && ST.cal_ok), am: !!(AGD && AGD.ms_amigos) } });
 }
 function base() { return '-a' + ST.ambar + '-m' + ST.amatista + '-pva-ow' + ownIds().join('~'); }
-function packH() { return PACK ? '-c6-dw' + PACK.cartas.join('~') + '-nf' + PACK.nf + '-mc' + PACK.mc + (PACK.np ? '-p' + PACK.np + '-pkSx' + PACK.np : '') + (PACK.reg ? '-rg' : '') : ''; }
+function packH() { return PACK ? '-c6-dw' + PACK.cartas.join('~') + '-nf' + PACK.nf + '-mc' + PACK.mc + (PACK.np ? '-p' + PACK.np + '-pkSx' + PACK.np : '') + (PACK.reg ? '-rg' + (PACK.reg.origen === 'extra' ? 'x' : PACK.reg.origen === 'codigo' ? 'c' : '') : '') : ''; }
 function url(k) {
   const sm = '-sm' + (ST.saldo_m || 0);
   if (k === 'inicio') return 'r-escena.html#demo-r' + res() + base() + sm + packH();
@@ -115,7 +115,7 @@ function url(k) {
   if (k === 'album') {
     const c = RES ? RES.cartas : [];
     const nn = c.filter(x => x.nueva).length, rn = c.length - nn, rv = c.reduce((a, x) => a + (x.m || 0), 0);
-    return 'r-album.html#demo' + base() + '-r' + Math.min(ST.reserve, 9) + '-rx' + (ST.extra || 0) + '-aw-rq' + nn + '.' + rn + '.' + rv + '.' + (ST.saldo_m || 0) +
+    return 'r-album.html#demo' + base() + '-r' + Math.min(ST.reserve, 9) + '-aw-rq' + nn + '.' + rn + '.' + rv + '.' + (ST.saldo_m || 0) +
       '-nw' + c.filter(x => x.nueva).map(x => x.id).join('~') + '-dw' + c.map(x => x.id).join('~') + '-ow' + ownIds().join('~') + (RT && (RT.estado === 'terminado' || RT.estado === 'salio') ? '-rh' : '') + giftH() + (MKW ? '-mk' + MKW.q + '-mkc' + MKW.id : '') + '-un' + enc(ST.username || 'jugador') + rkH();
   }
   return null;
@@ -281,6 +281,7 @@ function pushSh() { // avisa a las pantallas abiertas (campana, banner de misió
 }
 async function toInicio() { MKW = null;
   // premio de insignia que se abre al momento: al terminar vuelve a Insignias (Luis 24/12)
+  if (INSQ && INSQ.back === 'inicio') INSQ = null; // regalo que no cabía en la reserva (Luis 24/12): al terminar, Inicio normal
   if (INSQ) { const b = INSQ.back || 'insignias'; INSQ = null; PACK = null; try { await refresh(); if (b === 'codigos') window.CDH = await rpc('mis_codigos'); } catch (_) {} go(b); return; }
   GIFT = null; try { await refresh(); await prepare(); } catch (e) { toast('Sin conexión, intenta de nuevo'); } go('inicio'); }
 // Sobres regalados (Luis 24/12): código de sobres o insignia con premio de sobres. Se abren en ese momento y el regalo se cobra
@@ -427,7 +428,7 @@ function next() {
     if (!SIM) { const resto = Promise.all([loadReto(), loadMk(), loadAg(), loadIns(), loadCat().catch(() => {})]).then(pushSh); if (cf) await resto; else resto.catch(() => {}); }
   }
   catch (e) { carga.textContent = /cuenta_borrada/.test(e.message) ? 'Esta cuenta está en proceso de borrarse.' : 'No se pudo cargar tu partida. Recarga la página.'; return; }
-  if (cf) openConf(cf); else if (!SIM && /[?&]ir=mercado/.test(location.search)) { history.replaceState(null, '', location.pathname); toMercado(); } else { go('inicio'); posDemo(); }
+  if (cf) openConf(cf); else if (!SIM && /[?&]ir=mercado/.test(location.search)) { history.replaceState(null, '', location.pathname); toMercado(); } else if (ST && ST.extra > 0) { toast(ST.extra == 1 ? 'Tienes un sobre de regalo: ábrelo ahora' : 'Tienes ' + Math.min(ST.extra, 10) + ' sobres de regalo: ábrelos ahora'); toRegalo({ origen: 'extra', ref: '', niv: 0 }, 'inicio'); } else { go('inicio'); posDemo(); }
   setInterval(() => { if (STEP === 'inicio' && ST && ST.next_at && clk() === 0) toInicio(); }, 15000);
   nueva(); setInterval(() => nueva(true), 5 * 60000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') nueva(true); });

@@ -284,7 +284,7 @@ function P10F(P,pk){var st=pk.parentNode,W=P.clientWidth,s=104/pk.offsetWidth,L=
   e.innerHTML=p10svg(L[k]);e.firstChild.style.cssText='width:100%;display:block';st.insertBefore(e,pk);
   e._f='translate('+(a*SP)+'px,'+(-70+a*a*1.6*(SP/29))+'px) rotate('+(a*4.2*(SP/29))+'deg) scale('+s+')';e.style.transform=e._f}
  var ui=document.createElement('div');ui.className='p10s';
- ui.innerHTML='<div class="p10t"><span class="x">✕</span><span>'+(NP==10?'Tu pack de 10':'Tus '+NP+' sobres')+'</span><span style="width:30px"></span></div><div class="p10b"><div class="t">'+(NP==10?'Pack de 10 sobres':'Premio de tu insignia')+'</div><h3>Listo para abrir</h3><div class="ch">'+(window.P10C||[[null,6],[2,4]]).map(function(c){return '<span style="background:'+(c[0]===null?'#5a4a2a':D.U[c[0]][1])+'">'+c[1]+' '+(c[0]===null?'Sorpresa':D.U[c[0]][0])+'</span>'}).join('')+'</div><div class="pk10">Abrir los '+NP+'</div></div>';
+ ui.innerHTML='<div class="p10t"><span class="x">✕</span><span>'+(NP==10?'Tu pack de 10':'Tus '+NP+' sobres')+'</span><span style="width:30px"></span></div><div class="p10b"><div class="t">'+(NP==10?'Pack de 10 sobres':/-rgx/.test(location.hash)?'Sobres de regalo':/-rgc/.test(location.hash)?'Premio de tu código':'Premio de tu insignia')+'</div><h3>Listo para abrir</h3><div class="ch">'+(window.P10C||[[null,6],[2,4]]).map(function(c){return '<span style="background:'+(c[0]===null?'#5a4a2a':D.U[c[0]][1])+'">'+c[1]+' '+(c[0]===null?'Sorpresa':D.U[c[0]][0])+'</span>'}).join('')+'</div><div class="pk10">Abrir los '+NP+'</div></div>';
  P.appendChild(ui);return ui}
 function P10G(P,pk,dx,dy,sc,W){var E='cubic-bezier(.45,0,.2,1)',o=12*W/360/sc;
  P.querySelectorAll('.p10g').forEach(function(e){var k=+e.dataset.k,vis=Math.min(k,4),a=k-(NP-1)/2;
