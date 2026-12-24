@@ -288,6 +288,8 @@ PATCH = {
     ("var WK=[['M',2],['J',0],['V',0],['S',2],['D',1],['L',2]];", "var WK=[['M',2],['J',0],['V',0],['S',2],['D',1],['L',2]];(function(){var w=(location.hash.match(/-wk([012]{6})/)||[])[1]||'000000';WK.forEach(function(x,k){x[1]=+w.charAt(k)})})();DIA.forEach(function(q,k){q.v=[2,2,3,3,4,5,6,7,8][k]});"),
   ],
   'como-app.html': [
+    # Luis 24/12: los premios por completar tema/universo/álbum los reemplazan las insignias
+    ("Completa un <b>tema</b> y ganas un sobre de ese universo. Completa un <b>universo</b> y ganas un pack de 10 sobres. Completa el <b>álbum</b> y ganas la carta secreta y tu nombre en el Salón de la fama.", "Cuando completas un tema o un universo ganas una <b>insignia</b>, y cada insignia trae su premio. Las encuentras en el Menú, en Insignias."),
     # ya no hay sorteo: al cierre, lo que no llega al 100 % pasa a mañana (regla actual del Mercado)
     ("Al 100 % es tuya; si no, tu parte es tu probabilidad en el sorteo de las 19:00.", "Al llegar al 100 % es tuya. Si no llegas, a las 19:00 tu avance se guarda y pasa a mañana."),
     (" Los sobres gratis suman hasta 30 M al día.", ""),
