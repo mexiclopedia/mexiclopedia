@@ -202,7 +202,8 @@ PATCH = {
     # las nuevas aseguradas son solo para lo pagado con amatista (hoja sec. 3); con ámbar es regalo
     ("(o.t?'Al menos 4 de 5 · 1 por semana':'Al menos 4 de 5')", "(o.t?'Al menos 4 de 5 con amatista · 1 por semana':'Al menos 4 de 5 con amatista')"),
     # solo los universos que ya tienen cartas activas (orden de lib.js; lanzamiento 22/12: Naturaleza, Arte, Sabores y hogar, Patrimonio y cultura, Historia, Mitos y leyendas)
-    ("var UNIV=[2,0,3,4,7,11,12];", "var UNIV=[2,0,4,7,11,12];"),
+    # 25/12: sin Mitos y leyendas (12) mientras le falten Comunes y UL: el sobre salía con cartas vacías (m46 lo rechaza). Para volver a venderlo, regresar el 12.
+    ("var UNIV=[2,0,3,4,7,11,12];", "var UNIV=[2,0,4,7,11];"),
     # la estantería de sobres de universo también solo con los universos activos (salía Arte, Historia…)
     ("'<div class=\"ssec\">Sobres de universo<i>Ver los 7 ›</i></div><div class=\"shelf\">'+[2,0,3,4,7,11].map", "'<div class=\"ssec\">Sobres de universo</div><div class=\"shelf\">'+UNIV.map"),
     # sobres de tema: solo universos y temas que ya tienen cartas (salían Deportes, Cine… y «Portada» vacíos, como «Completo»)
